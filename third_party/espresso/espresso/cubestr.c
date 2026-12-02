@@ -135,3 +135,43 @@ void restore_cube_struct(void) {
     cube = temp_cube_save;   /* structure copy ! */
     cdata = temp_cdata_save; /*      ""          */
 }
+
+/*
+ * esp_tls_clone_cube_from -- initialize a worker thread's TLS cube/cdata
+ * by sharing the read-only geometry arrays from src and allocating private
+ * scratch buffers (cube.temp[] and cdata.*).
+ */
+void esp_tls_clone_cube_from(const struct cube_struct *src) {
+    int i;
+    cube = *src;
+    cube.temp = ALLOC(pset, CUBE_TEMP);
+    for (i = 0; i < CUBE_TEMP; i++)
+        cube.temp[i] = new_cube();
+    cdata.part_zeros = ALLOC(int, cube.size);
+    cdata.var_zeros = ALLOC(int, cube.num_vars);
+    cdata.parts_active = ALLOC(int, cube.num_vars);
+    cdata.is_unate = ALLOC(int, cube.num_vars);
+    cdata.vars_active = 0;
+    cdata.vars_unate = 0;
+    cdata.best = 0;
+    esp_in_worker = 1;
+}
+
+void esp_tls_free_worker_cube(void) {
+    int i;
+    if (cube.temp != (pcube *)NULL) {
+        for (i = 0; i < CUBE_TEMP; i++)
+            free_cube(cube.temp[i]);
+        FREE(cube.temp);
+        cube.temp = (pcube *)NULL;
+    }
+    FREE(cdata.part_zeros);
+    FREE(cdata.var_zeros);
+    FREE(cdata.parts_active);
+    FREE(cdata.is_unate);
+    cdata.part_zeros = cdata.var_zeros = cdata.parts_active = (int *)NULL;
+    cdata.is_unate = (bool *)NULL;
+    sf_cleanup();
+    sm_cleanup();
+    esp_in_worker = 0;
+}

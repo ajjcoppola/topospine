@@ -41,7 +41,7 @@ void cover_cost(IN pcover F, INOUT pcost cost)
 /* fmt_cost -- return a string which reports the "cost" of a cover */
 char *fmt_cost(IN pcost cost)
 {
-    static char s[200];
+    static ESP_TLS char s[200];
 
     if (cube.num_binary_vars == cube.num_vars - 1)
         (void)sprintf(s, "c=%d(%d) in=%d out=%d tot=%d", cost->cubes,
@@ -91,10 +91,12 @@ void print_trace(pcover T, char *name, long time)
 void totals(long time, int i, pcover T, pcost cost)
 {
     time = ptime() - time;
-    total_time[i] += time;
-    total_calls[i]++;
+    if (!esp_in_worker) {
+        total_time[i] += time;
+        total_calls[i]++;
+    }
     cover_cost(T, cost);
-    if (trace) {
+    if (trace && !esp_in_worker) {
         printf("# %s\tTime was %s, cost is %s\n", total_name[i],
                print_time(time), fmt_cost(cost));
         (void)fflush(stdout);

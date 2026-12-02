@@ -42,6 +42,10 @@ enum keys {
     KEY_d1merge_in,
     KEY_fsm,
     KEY_signature,
+    KEY_horn,
+    KEY_horn_sparse,
+    KEY_horn_exact,
+    KEY_horn_fuzzy,
     KEY_unknown
 };
 
@@ -64,6 +68,10 @@ struct {
     {"simplify", KEY_simplify, 1, FALSE, FALSE},
     {"echo", KEY_echo, 1, FALSE, FALSE},
     {"signature", KEY_signature, 1, TRUE, TRUE},
+    {"horn", KEY_horn, 1, TRUE, TRUE},
+    {"horn_sparse", KEY_horn_sparse, 1, TRUE, TRUE},
+    {"horn_exact", KEY_horn_exact, 1, TRUE, TRUE},
+    {"horn_fuzzy", KEY_horn_fuzzy, 1, TRUE, TRUE},
 
     /* output phase assignment and assignment of inputs to two-bit decoders */
     {"opo", KEY_opo, 1, TRUE, TRUE},

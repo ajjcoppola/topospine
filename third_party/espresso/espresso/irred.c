@@ -4,7 +4,7 @@ static void fcube_is_covered(pcube *T, pcube c, sm_matrix *table);
 static void ftautology(pcube *T, sm_matrix *table);
 static bool ftaut_special_cases(pcube *T, sm_matrix *table);
 
-static int Rp_current;
+static ESP_TLS int Rp_current;
 
 /*
  *   irredundant -- Return a minimal subset of F

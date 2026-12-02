@@ -1,3 +1,5 @@
+#include <pthread.h>
+#include <pthread.h>
 #include "mincov_int.h"
 
 /*
@@ -21,6 +23,13 @@ static int verify_cover(sm_matrix *A, sm_row *cover);
 
 sm_row *sm_minimum_cover(sm_matrix *A, int *weight, int heuristic, int debug_level)
 {
+    return sm_minimum_cover_ex(A, weight, heuristic, debug_level, 0.0, 1, NIL(mincov_cert_t));
+}
+
+sm_row *sm_minimum_cover_ex(sm_matrix *A, int *weight, int heuristic,
+                            int debug_level, double rel_gap, int nthreads,
+                            mincov_cert_t *cert)
+{
     stats_t stats;
     solution_t *best, *select;
     sm_row *prow, *sol;
@@ -31,6 +40,13 @@ sm_row *sm_minimum_cover(sm_matrix *A, int *weight, int heuristic, int debug_lev
 
     /* Avoid sillyness */
     if (A->nrows <= 0) {
+        if (cert != NIL(mincov_cert_t)) {
+            cert->lower_bound = 0;
+            cert->upper_bound = 0;
+            cert->nodes = 0;
+            cert->components = 0;
+            cert->gap_stopped = 0;
+        }
         return sm_row_alloc(); /* easy to cover */
     }
 
@@ -44,6 +60,9 @@ sm_row *sm_minimum_cover(sm_matrix *A, int *weight, int heuristic, int debug_lev
     stats.gimpel = stats.gimpel_count = 0;
     stats.no_branching = heuristic != 0;
     stats.lower_bound = -1;
+    stats.rel_gap = rel_gap > 0.0 ? rel_gap : 0.0;
+    stats.gap_stopped = 0;
+    stats.nthreads = nthreads > 1 ? nthreads : 1;
 
     /* Check the matrix sparsity */
     nelem = 0;
@@ -64,6 +83,14 @@ sm_row *sm_minimum_cover(sm_matrix *A, int *weight, int heuristic, int debug_lev
     best = sm_mincov(dup_A, select, weight, 0, bound, 0, &stats);
     sm_free(dup_A);
     solution_free(select);
+
+    if (cert != NIL(mincov_cert_t)) {
+        cert->lower_bound = stats.lower_bound >= 0 ? stats.lower_bound : best->cost;
+        cert->upper_bound = best->cost;
+        cert->nodes = stats.nodes;
+        cert->components = stats.comp_count;
+        cert->gap_stopped = stats.gap_stopped;
+    }
 
     if (stats.debug) {
         if (stats.no_branching) {
@@ -98,6 +125,26 @@ sm_row *sm_minimum_cover(sm_matrix *A, int *weight, int heuristic, int debug_lev
  *    - if any solution meets 'lower_bound', then it is the optimum solution
  *      and can be returned without further work.
  */
+
+typedef struct {
+    sm_matrix *M;
+    int *weight;
+    int bound;
+    int depth;
+    stats_t local_stats;
+    solution_t *result;
+} mincov_comp_job_t;
+
+static void *mincov_comp_worker(void *arg) {
+    mincov_comp_job_t *job = (mincov_comp_job_t *)arg;
+    solution_t *sel = solution_alloc();
+    job->result = sm_mincov(job->M, sel, job->weight, 0, job->bound,
+                            job->depth, &job->local_stats);
+    solution_free(sel);
+    sm_free(job->M);
+    sm_cleanup();
+    return NULL;
+}
 
 solution_t *sm_mincov(sm_matrix *A, solution_t *select, int *weight, int lb, int bound, int depth, stats_t *stats)
 {
@@ -181,29 +228,88 @@ solution_t *sm_mincov(sm_matrix *A, solution_t *select, int *weight, int lb, int
             (void)printf("comp %d %d\n", L->nrows, R->nrows);
         stats->comp_count++;
 
-        /* Solve problem for L */
-        select1 = solution_alloc();
-        stats->component++;
-        best1 = sm_mincov(L, select1, weight, 0, bound - select->cost,
-                          depth + 1, stats);
-        stats->component--;
-        solution_free(select1);
-        sm_free(L);
+        /* Parallel independent component solve when nthreads > 1 and both blocks non-trivial */
+        if (stats->nthreads > 1 && L->nrows >= 8 && R->nrows >= 8 && depth <= 3) {
+            mincov_comp_job_t jobL;
+            jobL.M = L;
+            jobL.weight = weight;
+            jobL.bound = bound - select->cost;
+            jobL.depth = depth + 1;
+            jobL.local_stats = *stats;
+            jobL.local_stats.nodes = 0;
+            jobL.local_stats.comp_count = 0;
+            jobL.local_stats.gimpel_count = 0;
+            jobL.local_stats.component = stats->component + 1;
+            jobL.local_stats.nthreads = stats->nthreads / 2;
+            jobL.result = NIL(solution_t);
 
-        /* Add best solution to the selected set */
-        if (best1 == NIL(solution_t)) {
-            best = NIL(solution_t);
-        } else {
-            for (p = best1->row->first_col; p != 0; p = p->next_col) {
-                solution_add(select, weight, p->col_num);
+            pthread_t tid;
+            int saved_nt = stats->nthreads;
+            stats->nthreads = saved_nt - jobL.local_stats.nthreads;
+            if (stats->nthreads < 1)
+                stats->nthreads = 1;
+
+            pthread_create(&tid, NULL, mincov_comp_worker, &jobL);
+
+            /* Solve R concurrently on this thread */
+            solution_t *selR = solution_alloc();
+            stats->component++;
+            solution_t *bestR = sm_mincov(R, selR, weight, 0, bound - select->cost,
+                                          depth + 1, stats);
+            stats->component--;
+            solution_free(selR);
+            sm_free(R);
+
+            pthread_join(tid, NULL);
+            stats->nthreads = saved_nt;
+            stats->nodes += jobL.local_stats.nodes;
+            stats->comp_count += jobL.local_stats.comp_count;
+            stats->gimpel_count += jobL.local_stats.gimpel_count;
+            if (jobL.local_stats.gap_stopped)
+                stats->gap_stopped = 1;
+
+            best1 = jobL.result;
+            if (best1 == NIL(solution_t) || bestR == NIL(solution_t) ||
+                select->cost + best1->cost + bestR->cost >= bound) {
+                if (best1 != NIL(solution_t))
+                    solution_free(best1);
+                if (bestR != NIL(solution_t))
+                    solution_free(bestR);
+                best = NIL(solution_t);
+            } else {
+                best = solution_dup(select);
+                for (p = best1->row->first_col; p != 0; p = p->next_col)
+                    solution_add(best, weight, p->col_num);
+                for (p = bestR->row->first_col; p != 0; p = p->next_col)
+                    solution_add(best, weight, p->col_num);
+                solution_free(best1);
+                solution_free(bestR);
             }
-            solution_free(best1);
+        } else {
+            /* Solve problem for L */
+            select1 = solution_alloc();
+            stats->component++;
+            best1 = sm_mincov(L, select1, weight, 0, bound - select->cost,
+                              depth + 1, stats);
+            stats->component--;
+            solution_free(select1);
+            sm_free(L);
 
-            /* recur for the remaining block */
-            best =
-                sm_mincov(R, select, weight, lb_new, bound, depth + 1, stats);
+            /* Add best solution to the selected set */
+            if (best1 == NIL(solution_t)) {
+                best = NIL(solution_t);
+            } else {
+                for (p = best1->row->first_col; p != 0; p = p->next_col) {
+                    solution_add(select, weight, p->col_num);
+                }
+                solution_free(best1);
+
+                /* recur for the remaining block */
+                best =
+                    sm_mincov(R, select, weight, lb_new, bound, depth + 1, stats);
+            }
+            sm_free(R);
         }
-        sm_free(R);
 
         /* We've tried as hard as possible, but now we must split and recur */
     } else {
@@ -228,9 +334,18 @@ solution_t *sm_mincov(sm_matrix *A, solution_t *select, int *weight, int lb, int
             return best1;
         }
 
-        /* Check for reaching lower bound -- if so, don't actually branch */
-        if (best1 != NIL(solution_t) && best1->cost == lb_new) {
-            return best1;
+        /* Check for reaching lower bound (or relative gap tolerance) -- don't branch */
+        if (best1 != NIL(solution_t)) {
+            if (best1->cost == lb_new) {
+                return best1;
+            }
+            if (stats->rel_gap > 0.0) {
+                double denom = (double)(lb_new > 0 ? lb_new : 1);
+                if ((double)(best1->cost - lb_new) <= stats->rel_gap * denom) {
+                    stats->gap_stopped = 1;
+                    return best1;
+                }
+            }
         }
 
         /* Now assume we cannot have that column */

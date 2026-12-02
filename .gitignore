@@ -16,6 +16,11 @@ data/*.npz
 lake-packages/
 .lake/
 
-# Classic Espresso build
+# Classic Espresso build & test logs
 third_party/espresso/build/
+third_party/espresso/test_results_*.txt
+
+# Berkeley ABC upstream clone (reproduced via scripts/build_abc_horn.sh)
+third_party/abc/
+abc.history
 

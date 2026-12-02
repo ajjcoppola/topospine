@@ -9,7 +9,7 @@
 
 #include "espresso.h"
 
-static bool toggle = TRUE;
+static ESP_TLS bool toggle = TRUE;
 
 /*
     reduce -- replace each cube in F with its reduction
@@ -97,7 +97,7 @@ pcube sccc(INOUT pcube *T) /* T will be disposed of */
     pcube r;
     register pcube cl, cr;
     register int best;
-    static int sccc_level = 0;
+    static ESP_TLS int sccc_level = 0;
 
     if (debug & REDUCE1) {
         debug_print(T, "SCCC", sccc_level++);

@@ -14,6 +14,7 @@
  */
 
 #include "espresso.h"
+#include "horn.h"
 #include "main.h" /* table definitions for options */
 
 #if defined(_WIN32) || defined(_MSC_VER)
@@ -73,7 +74,7 @@ int main(int argc, char *argv[])
     backward_compatibility_hack(&argc, argv, &option, &out_type);
 
     /* parse command line options*/
-    while ((i = getopt(argc, argv, "D:S:de:o:r:stv:xV")) != EOF) {
+    while ((i = getopt(argc, argv, "D:S:de:o:r:stv:xVj:K:g:E:C:")) != EOF) {
         switch (i) {
             case 'D': /* -Dcommand invokes a subcommand */
                 for (j = 0; option_table[j].name != 0; j++) {
@@ -165,6 +166,34 @@ int main(int argc, char *argv[])
             case 'V':
                 printf("%s\n", VERSION);
                 exit(0);
+
+            case 'j': /* worker threads for parallel Horn / make_sparse / mincov */
+                horn_cfg.nthreads = atoi(optarg);
+                if (horn_cfg.nthreads < 1)
+                    horn_cfg.nthreads = 1;
+                break;
+
+            case 'K': /* H4 probabilistic Horn chain count */
+                horn_cfg.chains = atoi(optarg);
+                if (horn_cfg.chains < 1)
+                    horn_cfg.chains = 1;
+                break;
+
+            case 'g': /* relative optimality gap for -Dhorn_exact */
+                horn_cfg.mincov_gap = atof(optarg);
+                if (horn_cfg.mincov_gap < 0.0)
+                    horn_cfg.mincov_gap = 0.0;
+                break;
+
+            case 'E': /* fuzzy DC budget ratio for -Dhorn_fuzzy */
+                horn_cfg.fuzzy_eps = atof(optarg);
+                if (horn_cfg.fuzzy_eps < 0.0)
+                    horn_cfg.fuzzy_eps = 0.0;
+                break;
+
+            case 'C': /* optional JSON certificate path */
+                horn_cfg.cert_path = optarg;
+                break;
 
             default:
                 usage();
@@ -297,7 +326,10 @@ int main(int argc, char *argv[])
             break;
 
         case KEY_make_sparse: /* make_sparse step of Espresso */
-            PLA->F = make_sparse(PLA->F, PLA->D, PLA->R);
+            if (horn_cfg.nthreads > 1)
+                PLA->F = make_sparse_parallel(PLA->F, PLA->D, PLA->R, horn_cfg.nthreads);
+            else
+                PLA->F = make_sparse(PLA->F, PLA->D, PLA->R);
             break;
 
         case KEY_exact:
@@ -339,6 +371,56 @@ int main(int argc, char *argv[])
                 free_cover(Fold);
             }
             break;
+
+        case KEY_horn:
+        case KEY_horn_sparse: {
+            horn_stats_t hst;
+            horn_cfg.sparse_mode = (option_table[option].key == KEY_horn_sparse) ? 1 : 0;
+            Fold = sf_save(PLA->F);
+            PLA->F = espresso_horn(PLA->F, PLA->D, PLA->R, &horn_cfg, &hst);
+            EXECUTE(error = verify(PLA->F, Fold, PLA->D), VERIFY_TIME, PLA->F, cost);
+            hst.verified_ok = error ? 0 : 1;
+            if (horn_cfg.cert_path)
+                horn_write_cert_json(horn_cfg.cert_path, option_table[option].name,
+                                     PLA->filename, &hst);
+            if (error) {
+                print_solution = FALSE;
+                PLA->F = Fold;
+                (void)check_consistency(PLA);
+            } else {
+                free_cover(Fold);
+            }
+            break;
+        }
+
+        case KEY_horn_exact: {
+            horn_stats_t hst;
+            Fold = sf_save(PLA->F);
+            PLA->F = minimize_exact_horn(PLA->F, PLA->D, PLA->R, &horn_cfg, &hst);
+            EXECUTE(error = verify(PLA->F, Fold, PLA->D), VERIFY_TIME, PLA->F, cost);
+            hst.verified_ok = error ? 0 : 1;
+            if (horn_cfg.cert_path)
+                horn_write_cert_json(horn_cfg.cert_path, "horn_exact",
+                                     PLA->filename, &hst);
+            if (error) {
+                print_solution = FALSE;
+                PLA->F = Fold;
+                (void)check_consistency(PLA);
+            } else {
+                free_cover(Fold);
+            }
+            break;
+        }
+
+        case KEY_horn_fuzzy: {
+            horn_stats_t hst;
+            PLA->F = espresso_horn_fuzzy(PLA->F, PLA->D, PLA->R, &horn_cfg, &hst);
+            error = hst.verified_ok ? FALSE : TRUE;
+            if (horn_cfg.cert_path)
+                horn_write_cert_json(horn_cfg.cert_path, "horn_fuzzy",
+                                     PLA->filename, &hst);
+            break;
+        }
 
             /******************** Output phase and bit pairing
              * ********************/

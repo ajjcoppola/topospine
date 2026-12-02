@@ -1,3 +1,4 @@
+#pragma once
 /*
  *  espresso.h -- header file for Espresso-mv
  */
@@ -580,8 +581,13 @@ struct cdata_struct {
 };
 
 extern struct pla_types_struct pla_types[];
-extern struct cube_struct cube, temp_cube_save;
-extern struct cdata_struct cdata, temp_cdata_save;
+extern ESP_TLS struct cube_struct cube, temp_cube_save;
+extern ESP_TLS struct cdata_struct cdata, temp_cdata_save;
+extern ESP_TLS int esp_in_worker;
+
+/* cubestr.c worker TLS helpers */
+extern void esp_tls_clone_cube_from(const struct cube_struct *src);
+extern void esp_tls_free_worker_cube(void);
 
 #ifdef lint
 #define DISJOINT 0x5555

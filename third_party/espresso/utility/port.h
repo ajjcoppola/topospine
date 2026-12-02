@@ -209,4 +209,15 @@ extern VOID_HACK sleep();
 #define LONG_MAX  ((long int)(ULONG_MAX >> 1))
 #endif
 
+/* thread-local storage qualifier for parallel Espresso workers */
+#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L && !defined(__STDC_NO_THREADS__)
+#define ESP_TLS _Thread_local
+#elif defined(__GNUC__) || defined(__clang__)
+#define ESP_TLS __thread
+#elif defined(_MSC_VER)
+#define ESP_TLS __declspec(thread)
+#else
+#define ESP_TLS
+#endif
+
 #endif /* PORT_H */

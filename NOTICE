@@ -24,3 +24,14 @@ Build docs: see third_party/espresso/README.md (CMake / Make).  TopoSpine
 adapters look for an `espresso` binary on PATH or under
 third_party/espresso/build; the binary is not the only supported path —
 source is vendored for reproducibility.
+
+---------------------------------------------------------------------------
+Third-party: Berkeley ABC (third_party/abc_horn, scripts/build_abc_horn.sh)
+---------------------------------------------------------------------------
+
+TopoSpine includes an optional patch and build script (`scripts/build_abc_horn.sh`
+and `third_party/abc_horn/`) targeting UC Berkeley ABC
+(https://github.com/berkeley-abc/abc), Copyright (c) The Regents of the
+University of California (MIT-style ABC license).  The upstream ABC source
+tree is fetched into `third_party/abc/` (gitignored) on demand and is not
+vendored in the TopoSpine git repository.

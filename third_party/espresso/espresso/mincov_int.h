@@ -16,6 +16,9 @@ struct stats_struct {
     long start_time;     /* cpu time when the covering started */
     int no_branching;
     int lower_bound;
+    double rel_gap;      /* early-stop relative optimality gap (0.0 = exact) */
+    int gap_stopped;     /* set to 1 if stopped via rel_gap */
+    int nthreads;        /* thread budget for parallel block partitions */
 };
 
 typedef struct solution_struct solution_t;

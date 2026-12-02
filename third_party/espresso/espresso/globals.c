@@ -51,8 +51,9 @@ struct pla_types_struct pla_types[] = {{"-f",        F_type},
                                        {0,           0}}; // ?
 // clang-format on
 
-struct cube_struct cube, temp_cube_save;
-struct cdata_struct cdata, temp_cdata_save;
+ESP_TLS struct cube_struct cube, temp_cube_save;
+ESP_TLS struct cdata_struct cdata, temp_cdata_save;
+ESP_TLS int esp_in_worker = 0;
 
 int bit_count[256] = {
     0, 1, 1, 2, 1, 2, 2, 3, 1, 2, 2, 3, 2, 3, 3, 4, 1, 2, 2, 3, 2, 3, 3, 4,

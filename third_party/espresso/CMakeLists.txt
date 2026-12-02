@@ -25,6 +25,7 @@ add_executable(
   espresso/gimpel.c
   espresso/globals.c
   espresso/hack.c
+  espresso/horn.c
   espresso/indep.c
   espresso/irred.c
   espresso/main.c
@@ -52,9 +53,10 @@ add_executable(
   espresso/canonical.c
   espresso/essentiality.c
   espresso/sigma.c)
-target_link_libraries(espresso utility)
+find_package(Threads REQUIRED)
+target_link_libraries(espresso utility Threads::Threads m)
 target_include_directories(espresso PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/utility)
-set_property(TARGET espresso PROPERTY C_STANDARD 99)
+set_property(TARGET espresso PROPERTY C_STANDARD 11)
 
 include(GNUInstallDirs)
 install(TARGETS espresso RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})

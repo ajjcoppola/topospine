@@ -5,7 +5,7 @@
 /* LINTLIBRARY */
 
 #include "espresso.h"
-static pset_family set_family_garbage = NULL;
+static ESP_TLS pset_family set_family_garbage = NULL;
 
 static void intcpy(register unsigned int *d, register unsigned int *s, register long n) {
     register int i;
@@ -437,7 +437,7 @@ pset_family sf_bm_read(FILE *fp) {
 
 /* ps1 -- convert a set into a printable string */
 #define largest_string 120
-static char s1[largest_string];
+static ESP_TLS char s1[largest_string];
 char *ps1(register pset a) {
     register int i, num, l, len = 0, n = NELEM(a);
     char temp[20];

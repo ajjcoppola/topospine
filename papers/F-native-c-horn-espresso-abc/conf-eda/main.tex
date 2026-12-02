@@ -1,0 +1,173 @@
+\documentclass[11pt,twocolumn]{article}
+\usepackage[margin=0.72in,columnsep=0.25in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{\Large\bf Horn-Espresso and Parallel \texttt{horn\_sop}: Escaping \texttt{sccc}-Locked Local Minima\\
+in Native C Espresso, Sparse-Espresso, and Berkeley ABC}
+\author{Alan J.\ Coppola\\
+\small Optn gn Software \quad \texttt{ajjc@optngn.com} \quad \url{https://github.com/ajjcoppola/topospine}}
+\date{\small EDA Conference Manuscript (DAC / ICCAD / IWLS / FMCAD Track) --- December 2026}
+
+\begin{document}
+\sloppy
+\maketitle
+
+\begin{abstract}
+Two-level Espresso and multi-level Berkeley ABC remain foundational engines for PLA
+minimization, LUT factoring, and control-logic synthesis, yet classic Espresso's
+\texttt{REDUCE}/\texttt{sccc} loop frequently stalls in suboptimal local minima and
+its 1988 C implementation uses global mutable state incompatible with multicore CPUs.
+We present native C11 thread-safe implementations of \emph{cubical Horn retraction}
+directly inside both Espresso/Sparse-Espresso and Berkeley ABC~1.01.
+Using thread-local storage (\texttt{ESP\_TLS}), zero-race \texttt{pthreads} multi-chain
+portfolios, bit-identical parallel \texttt{make\_sparse}, and ABC's
+\texttt{ABC\_THREAD\_LOCAL} arenas with raw-buffer isolation, our exact native
+\texttt{espresso -Dhorn} achieves zero regressions across ten Berkeley hard PLAs while
+strictly beating classic Espresso on \texttt{misex3} ($690\to 682$ 1T, $680$ 8T),
+\texttt{ex1010} ($284\to 277$), and \texttt{pdc} ($145\to 139$), with 369/369 bit-identical
+legacy PLA regressions and zero ThreadSanitizer data races.
+Inside Berkeley ABC, our native \texttt{horn\_sop} command achieves $3.0$--$4.5\times$
+parallel chain throughput with 100\% SAT-verified \texttt{cec} equivalence, internal
+multi-output \texttt{espresso -Dhorn} reduces \texttt{misex3} to $681$ cubes in $170\,\mathrm{ms}$,
+and bounded-distortion fuzzy-DC relaxation (\texttt{-E 0.05}) yields $12$--$15$ fewer
+post-\texttt{fx;strash} AIG AND gates on \texttt{alu4}, \texttt{ex1010}, \texttt{table3},
+and \texttt{table5} at distortion $\le 0.034$.
+\end{abstract}
+
+\section{Introduction}
+For nearly four decades, Espresso~\cite{brayton1984espresso} has minimized two-level
+covers by iterating \textsf{REDUCE}, \textsf{EXPAND}, and \textsf{IRREDUNDANT},
+perturbed by \texttt{last\_gasp} when cube counts plateau.
+When every cube in an irredundant prime cover satisfies $\mathrm{reduce\_cube}(FD,p)=p$
+(\texttt{sccc}-locked), \texttt{last\_gasp} cannot shrink any cube to open new expansion
+directions.
+In this paper we bring \emph{cubical Horn retraction} $\Lambda_f(p)=\partial p\setminus\{f\}$
+out of theory into native C inside both standalone Espresso/Sparse-Espresso and
+UC Berkeley ABC~1.01~\cite{brayton2010abc}, adding multicore \texttt{pthreads}
+parallelism and certified approximate (fuzzy-DC) synthesis.
+
+\section{Horn Escape and Exactness Guarantees}
+Let $(F,D,R)$ be a multi-output cover with binary inputs $0\dots n_b-1$.
+For a locked cube $p\in F$ with free coordinate $v$ ($p_v=*$), replacing $p$ by its
+horn $\Lambda_f(p)=\partial p\setminus\{p|_{v=b}\}$ yields $2\dim(p)-1$ codimension-$1$
+sub-cubes marked \texttt{NONPRIME}, which \texttt{expand($\cdot$,R)} then grows in
+previously unreachable directions.
+
+\begin{theorem}[Exactness Threshold \& Monotonicity]
+$\bigcup_{g\in\Lambda_f(p)} g = p$ holds if and only if $\dim(p)\ge 2$.
+When Chain~$0$ initializes from classic \texttt{espresso(Fsave,D,R)} and every
+\texttt{horn\_gasp} step requires $\dim(p)\ge 2$, strict cost improvement, and
+\texttt{!verify(Fcand,F,D)}, exact Horn-Espresso never regresses behind classic Espresso.
+\end{theorem}
+
+\begin{remark}[Formal \texttt{cec} Catch on \texttt{bw.pla}]
+Retracting a $\dim=1$ edge cube on \texttt{bw.pla} dropped one vertex and was
+caught immediately by ABC's \texttt{cec}. Restricting retractions to $2\le\dim(p)\le 8$
+and capping pooled primes to $48$ simultaneously guarantees exactness and eliminated
+a $34\,\mathrm{s}\to 47\,\mathrm{ms}$ prime-pool blowup on \texttt{table5.pla}.
+\end{remark}
+
+\section{Thread-Safety and Native Architecture}
+\paragraph{Espresso C11 TLS (\texttt{ESP\_TLS}).}
+We converted \texttt{cube}, \texttt{cdata}, \texttt{set\_family\_garbage}, \texttt{s1},
+\texttt{sm\_\{element,row,col\}\_freelist}, \texttt{Rp\_current}, \texttt{toggle},
+\texttt{sccc\_level}, and \texttt{essentiality.c} statics to \texttt{\_Thread\_local}.
+ThreadSanitizer (\texttt{espresso-tsan}) caught an in-place mutation of
+\texttt{R->active\_count}/\texttt{ACTIVE} inside \texttt{expand1()}; giving each
+worker a private \texttt{sf\_save(R)} achieved \textbf{0 TSan races}.
+Parallel \texttt{make\_sparse\_parallel} runs independent output parts of
+\texttt{mv\_reduce} across \texttt{pthreads} and merges deterministically (bit-identical
+to 1T). \texttt{sm\_minimum\_cover\_ex} parallelizes \texttt{sm\_block\_partition}
+components and adds a relative-gap stopping bound \texttt{-g}.
+
+\paragraph{Native Berkeley ABC (\texttt{horn\_sop}).}
+Upstream ABC tracks every \texttt{Espresso\_Alloc} pointer in a per-thread
+\texttt{ABC\_THREAD\_LOCAL} linked list (\texttt{blocks}). To avoid cross-thread frees,
+\texttt{abcHorn.c} passes plain read-only SOP text to strided \texttt{pthreads} workers,
+each running \texttt{Espresso\_HornMinimizeSopText()} in its own TLS arena and calling
+\texttt{Espresso\_ThreadCleanup()} before returning a plain \texttt{malloc}'d SOP string.
+The main thread commits strictly improved SOPs into \texttt{pNtk->pManFunc}.
+
+\section{Experimental Results}
+Measured on 11-core Apple Silicon (\texttt{arm64}, Clang~21 \texttt{-O3 -pthread}).
+Legacy verification: 369/369 tests in \texttt{third\_party/espresso/test.sh} match the
+exact upstream SHA-256 hash.
+
+\begin{table*}[t]
+\centering\small
+\caption{Native C Espresso vs.\ Horn (1T / 8T-$K8$, exact \texttt{verify()} OK) vs.\ Fuzzy-DC ($\varepsilon=0.05$).}
+\label{tab:eda_s1}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{lrrrrrrr}
+\toprule
+PLA & Classic & Horn 1T & Horn 8T & $\Delta$ & Cls/H1T (ms) & Fuzzy 5\% & Dist.\ UB \\
+\midrule
+\texttt{misex3} & 690 & 682 & 680 & $-10$ & 358.1 / 241.3 & 660 & 0.0041 \\
+\texttt{ex1010} & 284 & 281 & 277 & $-7$  & 120.2 / 164.9 & 278 & 0.0272 \\
+\texttt{pdc}    & 145 & 139 & 139 & $-6$  & 166.7 / 178.9 & 161 & 0.0001 \\
+\texttt{alu4}   & 575 & 575 & 575 & $0$   & 102.0 / 168.3 & 538 & 0.0005 \\
+\texttt{table3} & 175 & 175 & 175 & $0$   & 13.1 / 11.9   & 167 & 0.0025 \\
+\texttt{table5} & 158 & 158 & 158 & $0$   & 10.0 / 11.3   & 151 & 0.0002 \\
+\texttt{ex4}    & 279 & 279 & 279 & $0$   & 43.8 / 95.4   & 263 & 0.0500 \\
+\texttt{cps}    & 163 & 163 & 163 & $0$   & 42.7 / 43.2   & 154 & 0.0000 \\
+\texttt{duke2}  & 86  & 86  & 86  & $0$   & 6.8 / 4.9     & 82  & 0.0002 \\
+\texttt{apex4}  & 436 & 436 & 436 & $0$   & 55.7 / 56.2   & 416 & 0.0152 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[t]
+\centering\small
+\caption{Patched Berkeley ABC \texttt{horn\_sop} + \texttt{fx; strash; cec} (all exact runs formally \texttt{cec}-verified).}
+\label{tab:eda_s2}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{lrrrrrrrr}
+\toprule
+PLA & Nodes & Cls C/AND & H8T-$K4$ C & Tput Spd & Fuz AND & $\Delta$AND & Dist.\ UB & CEC \\
+\midrule
+\texttt{misex3} & 14 & 1232 / 752  & 1231 & 3.68$\times$ & 781  & $+29$ & 0.0193 & EQ \\
+\texttt{alu4}   & 8  & 631 / 933   & 631  & 3.02$\times$ & 921  & $-12$ & 0.0182 & EQ \\
+\texttt{ex1010} & 10 & 954 / 1734  & 954  & 4.51$\times$ & 1721 & $-13$ & 0.0338 & EQ \\
+\texttt{table3} & 14 & 530 / 848   & 530  & 3.58$\times$ & 834  & $-14$ & 0.0053 & EQ \\
+\texttt{table5} & 15 & 550 / 698   & 550  & 3.59$\times$ & 683  & $-15$ & 0.0006 & EQ \\
+\texttt{bw}     & 26 & 115 / 142   & 115  & 1.60$\times$ & 141  & $-1$  & 0.0000 & EQ \\
+\texttt{5xp1}   & 9  & 74 / 107    & 74   & 2.47$\times$ & 114  & $+7$  & 0.0000 & EQ \\
+\texttt{duke2}  & 23 & 200 / 294   & 200  & 1.88$\times$ & 291  & $-3$  & 0.0061 & EQ \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+In Table~\ref{tab:eda_s1}, native exact Horn-Espresso beats classic Espresso by
+$6$--$10$ cubes on the hardest PLAs (\texttt{misex3}, \texttt{ex1010}, \texttt{pdc})
+with zero regressions; on \texttt{misex3}, 1T Horn is even faster than classic Espresso
+($241.3$ vs.\ $358.1\,\mathrm{ms}$). Parallel \texttt{make\_sparse} speeds up
+\texttt{pdc} by $1.81\times$ ($150.6\to 83.2\,\mathrm{ms}$) and \texttt{ex4}
+by $1.28\times$ ($18.2\to 14.2\,\mathrm{ms}$) with bit-identical results.
+In Table~\ref{tab:eda_s2}, patched ABC's \texttt{horn\_sop -j 8 -K 4} delivers
+$3.0$--$4.5\times$ parallel chain throughput with 100\% \texttt{cec} equivalence,
+ABC's internal \texttt{espresso -Dhorn -j 8 -K 8} reduces \texttt{misex3} to $681$ cubes
+in $170\,\mathrm{ms}$, and fuzzy-DC ($\varepsilon=0.05$) cuts $12$--$15$ AIG AND gates
+on four circuits (useful for approximate hardware synthesis, DSP/LUT compression, and
+error-tolerant edge accelerators).
+
+\section{Conclusion and Applications}
+Native C Horn retraction brings topological local-minimum escape directly into
+Espresso, Sparse-Espresso, and Berkeley ABC with multicore scaling, formal \texttt{cec}
+proofs, and certified fuzzy-DC synthesis for ASIC/FPGA control logic, approximate edge
+accelerators, and verifiable rule-table compression.
+
+\begin{thebibliography}{4}
+\bibitem{brayton1984espresso}
+R.~K.~Brayton et~al. \emph{Logic Minimization Algorithms for VLSI Synthesis}. Kluwer, 1984.
+\bibitem{brayton2010abc}
+R.~Brayton and A.~Mishchenko. ABC: An academic industrial-strength verification tool. \emph{CAV}, 2010.
+\bibitem{paperA}
+A.~J.~Coppola. Homotopy-preserving collapse, Horn retraction, and covering reduction on Boolean cyclic cores. TopoSpine, 2026.
+\bibitem{paperE}
+A.~J.~Coppola. Horn retraction and controlled chains for certified TDA spines. TopoSpine, 2026.
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,542 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,graphicx,hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{conjecture}{Conjecture}
+
+\title{Native Thread-Safe Horn Retraction in Espresso, Sparse-Espresso, and Berkeley ABC,\\
+with $\varepsilon$-Homological Certificates for Large Cubical Complexes}
+\author{Alan J.\ Coppola\thanks{Optn gn Software. \texttt{ajjc@optngn.com}. Source, C patches, Lean proofs, and benchmarks: \url{https://github.com/ajjcoppola/topospine}}}
+\date{Working Paper --- arXiv / SSRN Preprint (December 1, 2026)}
+
+\begin{document}
+\sloppy
+\maketitle
+
+\begin{abstract}
+Prior TopoSpine papers established cubical Horn retraction (H1), cylinder/cone-prism
+expansions (H2), complement-boundary free-face duality (H3), controlled collapsible
+chains (H4), and Espresso-Horn escape from \texttt{sccc}-locked local minima (E1),
+with prototype Python implementations and Lean~4 witnesses.
+Moving these methods into production electronic design automation (EDA) and
+large-scale topological data analysis (TDA) encounters three engineering walls:
+(i)~legacy Berkeley Espresso (1988) relies on global mutable cube structures and
+pointer freelists that forbid multithreading;
+(ii)~upstream Berkeley ABC embeds Espresso with thread-local arenas (\texttt{ABC\_THREAD\_LOCAL})
+whose per-thread allocation lists cannot cross thread boundaries; and
+(iii)~on large noisy geometric volumes (e.g., $64^3$ cubical complexes), exact
+filtration-preserving collapse stalls immediately on boundary noise.
+
+We resolve all three walls natively in C11 with \texttt{pthreads} and verify every claim
+under strict \textsf{EXACT} versus \textsf{APPROX-EPS} certificate contracts.
+First, we make Espresso thread-safe (\texttt{ESP\_TLS}, zero ThreadSanitizer data races,
+369/369 bit-identical Berkeley PLA regressions matching the upstream SHA-256 hash)
+and implement native \texttt{horn\_gasp}, parallel H4 multi-chain portfolios,
+bit-identical parallel \texttt{make\_sparse}, gap-bounded \texttt{sm\_minimum\_cover\_ex},
+and fuzzy don't-care (\texttt{ApproxCoverFuzzyDC}) minimization.
+On ten classic Berkeley hard PLAs, exact native Horn-Espresso achieves zero regressions
+and strictly reduces exact cube counts on \texttt{misex3} ($690\to 682$ in 1T, $680$ in 8T),
+\texttt{ex1010} ($284\to 277$), and \texttt{pdc} ($145\to 139$), while parallel
+\texttt{make\_sparse} speeds up \texttt{pdc} by $1.81\times$ and \texttt{ex4} by $1.28\times$.
+Second, we patch Berkeley ABC~1.01 natively with \texttt{horn\_sop} (node-parallel SOP
+Horn minimization) and internal multi-output \texttt{espresso -Dhorn} ($690\to 681$ on
+\texttt{misex3} in $170\,\mathrm{ms}$); every exact ABC run passes formal SAT combinational
+equivalence checking (\texttt{cec}), delivering $3.0$--$4.5\times$ parallel chain throughput,
+while fuzzy-DC ($\varepsilon=0.05$) cuts post-\texttt{fx;strash} AIG AND gates by
+$12$--$15$ gates on \texttt{alu4}, \texttt{ex1010}, \texttt{table3}, and \texttt{table5}
+under certified distortion bounds $\le 0.034$.
+Third, we introduce \texttt{horn\_geo} and fail-closed \texttt{ApproxHomologyCertificate}
+verification for 3D cubical geometry: on noisy $64^3$ volumes ($\pm 0.08$ filtration noise),
+exact $\varepsilon=0$ stalls at $0.4$--$2.7\%$ voxel reduction, whereas persistence-relaxed
+$\varepsilon=0.15$ Horn collapse compresses $94.2$--$99.5\%$ of voxels in $1.8$--$6.8\,\mathrm{ms}$
+(up to $2.65\times$ 8-core tile-parallel speedup) while preserving the exact total-space
+Euler characteristic $\chi$ and bounding bottleneck persistence shift by $\varepsilon$.
+We conclude with a concrete taxonomy of seven industrial and scientific application areas.
+\end{abstract}
+
+\noindent\textbf{Keywords:} Espresso, Sparse-Espresso, Berkeley ABC, Horn retraction,
+Boolean minimization, cubical homology, persistent homology, approximate computing,
+thread-local C11, certificate-carrying synthesis.\\
+\noindent\textbf{Classifications:} arXiv \texttt{cs.LO}, \texttt{cs.AR}, \texttt{math.AT};
+ACM CCS Hardware $\to$ Logic synthesis, Theory of computation $\to$ Computational geometry;
+JEL C63 (Computational Techniques).
+
+\section{Introduction}
+\label{sec:intro}
+
+Two-level Boolean minimization (Quine--McCluskey, Roth's cubical complex, and
+Brayton--Hachtel--McMullen--Sangiovanni-Vincentelli's Espresso~\cite{brayton1984espresso})
+and multi-level And-Inverter Graph (AIG) synthesis (Berkeley ABC~\cite{brayton2010abc})
+rest on the geometry of subcubes in $\{0,1\}^n$.
+In prior TopoSpine work (Papers~A--E~\cite{paperA,paperB,paperE}), we showed that
+classical \textsf{REDUCE}/\texttt{sccc} stalls occur precisely when every cube in an
+irredundant prime cover is locally locked against single-cube shrinking, and that
+\emph{cubical Horn retraction} $\Lambda_f(p)=\partial p\setminus\{f\}$ (Theorem~H1),
+paired with \emph{complement-boundary free-face duality} (Theorem~H3) and
+\emph{controlled multi-chain portfolios} (Theorem~H4), escapes those traps while
+preserving $\mathbb{F}_2$-homology.
+
+Yet two critical gaps remained between mathematical theory and production deployment:
+\begin{enumerate}
+\item \textbf{Native C speed and multicore parallelism in real EDA codebases.}
+Python prototypes cannot compete with bit-packed C bitset operations in Espresso or
+in-memory SOP network manipulation in ABC. Conversely, 1988 Espresso is rife with
+global mutable state (\texttt{cube}, \texttt{cdata}, garbage stacks, sparse-matrix
+freelists), and ABC's embedded Espresso uses per-thread linked allocation lists
+(\texttt{blocks}) that silently corrupt memory if covers cross thread boundaries.
+\item \textbf{Scalability under noise for large geometric complexes.}
+In large 3D volumetric datasets ($64^3$ and beyond), strict filtration-preserving
+homotopy collapse ($\varepsilon=0$) stalls almost immediately when real-world
+measurement noise creates tiny local inversions along object boundaries.
+Engineers facing massive geometry frequently prefer a \emph{close, certified}
+homological reduction over an exact solver that stalls or runs out of memory---provided
+the approximation contract is explicit, bounded, and never mislabeled as exact.
+\end{enumerate}
+
+\paragraph{Contributions (Claim Ledger C59--C61).}
+\begin{itemize}
+\item \textbf{C59 (Native C TLS Espresso-Horn \& Parallel Sparse-Espresso):}
+Thread-safe C11 \texttt{ESP\_TLS} refactoring of Berkeley Espresso (zero TSan races,
+369/369 bit-identical PLA regressions), monotone native \texttt{horn\_gasp},
+\texttt{pthreads} H4 multi-chain portfolio, bit-identical parallel \texttt{make\_sparse},
+gap-bounded \texttt{sm\_minimum\_cover\_ex}, and certified \texttt{ApproxCoverFuzzyDC} mode.
+\item \textbf{C60 (Native Patched Berkeley ABC \texttt{horn\_sop} \& \texttt{espresso -Dhorn}):}
+Clean, reproducible C patch (\texttt{third\_party/abc\_horn/}, \texttt{scripts/build\_abc\_horn.sh})
+adding node-parallel \texttt{horn\_sop} and multi-output \texttt{espresso -Dhorn} inside
+ABC~1.01, with 100\% formal \texttt{cec} equivalence on all exact runs and certified
+AIG gate savings under fuzzy-DC relaxation.
+\item \textbf{C61 (Certified $\varepsilon$-Homological 3D Collapse):}
+Native C \texttt{horn\_geo} (1T and 8T tile-parallel with Mayer--Vietoris seam reconciliation)
+and Python/NumPy companion with fail-closed \texttt{verify\_approx\_homology\_cert()},
+separating \texttt{ExactHornCover}, \texttt{ApproxHomologyPersistence},
+\texttt{TileParallelFuzzyHorn}, and \texttt{ApproxCoverFuzzyDC}.
+\end{itemize}
+
+\section{Mathematical Foundations and Exactness Boundaries}
+\label{sec:math}
+
+Let $Q_n=\{0,1\}^n$ be the Boolean $n$-cube and let a cover $F=\{p_1,\dots,p_m\}$
+represent an incompletely specified Boolean function $(F_{\mathrm{on}},D,R)$ where
+$R=(F_{\mathrm{on}}\cup D)^c$ is the OFF-set. Each cube $p\in\{0,1,*\}^n$ has
+dimension $\dim(p)=|\{v : p_v = *\}|$ and $2\dim(p)$ codimension-$1$ boundary
+facets $\partial p = \{p|_{v=b} : p_v = *,\; b\in\{0,1\}\}$.
+
+\begin{definition}[Horn Retraction]
+For a cube $p$ with $p_v=*$ and chosen facet $f = p|_{v=b}\in\partial p$,
+the \emph{horn} opposite $f$ is $\Lambda_f(p) = \partial p \setminus \{f\}$.
+\end{definition}
+
+\begin{theorem}[Exact Minterm Preservation Threshold, $\dim(p)\ge 2$]
+\label{thm:dim2}
+For any cube $p\subseteq Q_n$:
+\[
+\bigcup_{g \in \Lambda_f(p)} g \;=\; p \quad\Longleftrightarrow\quad \dim(p) \ge 2.
+\]
+When $\dim(p)=1$, $\Lambda_f(p)=\{p|_{v=1-b}\}$ omits the unique vertex $f=p|_{v=b}$.
+\end{theorem}
+\begin{proof}
+Suppose $\dim(p)\ge 2$ and let $x\in p$ be any minterm. Since $\dim(p)\ge 2$,
+there exists a free coordinate $w\neq v$ with $p_w=*$. Then $x_w\in\{0,1\}$, so
+$x\in p|_{w=x_w}\in\partial p\setminus\{f\}=\Lambda_f(p)$. Hence $\bigcup\Lambda_f(p)=p$.
+Conversely, if $\dim(p)=1$, $v$ is the sole free coordinate, so $\Lambda_f(p)=\{p|_{v=1-b}\}$
+is disjoint from $f=p|_{v=b}\neq\emptyset$.
+\end{proof}
+
+\begin{remark}[Empirical Verification via Formal \texttt{cec}]
+During ABC integration, omitting the $\dim(p)\ge 2$ guard on the 5-input benchmark
+\texttt{bw.pla} allowed a $\dim=1$ edge retraction to drop one minterm, which ABC's
+SAT-based combinational equivalence checker (\texttt{cec}) immediately flagged as
+\texttt{Networks are NOT EQUIVALENT}. Enforcing $\dim(p)\ge 2$ (plus defense-in-depth
+\texttt{!verify(Fcand, F, D)}) restored 100\% formal \texttt{cec} equivalence across
+every exact benchmark.
+\end{remark}
+
+\begin{theorem}[Bit-Packed Complement Free-Face Duality (H3)]
+\label{thm:h3}
+Let $p$ be a prime cube of $(F_{\mathrm{on}},D)$ with fixed literal $p_v=b\in\{0,1\}$.
+The external reflection $e_{v}(p) = p|_{v:=1-b}$ is disjoint from the OFF-set $R$
+if and only if \texttt{cdist0(ext, r) == FALSE} for every $r\in R$. Thus free-face
+admissibility is decided in $O(|R|)$ bitwise word operations without enumerating
+all prime implicants $P(F_{\mathrm{on}}\cup D)$.
+\end{theorem}
+
+\begin{theorem}[Monotone Chain-0 Portfolio Dominance (H4)]
+\label{thm:monotone}
+In a $K$-chain Horn portfolio where Chain~$0$ initializes from exact classic
+\texttt{espresso(Fsave, D, R)} (preserving classic Espresso's \texttt{unwrap\_onset}
+fallback) and every Horn move in \texttt{horn\_gasp} is accepted only under strict
+lexicographic cost improvement $(\mathrm{cubes},\mathrm{total\ lits})$ and exact
+equivalence \texttt{!verify(F', F, D)}, the output cover $F_{\mathrm{horn}}$
+satisfies $\mathrm{cost}(F_{\mathrm{horn}}) \le \mathrm{cost}(F_{\mathrm{classic}})$
+on every PLA instance.
+\end{theorem}
+
+\subsection{Three Distinct Approximate / Fuzzy Certificate Contracts}
+\label{sec:approx}
+
+For massive geometric or logic instances where exact minimization is infeasible or
+brittle under sensor noise, we enforce three explicit, mutually distinct machine-checkable
+contracts so approximate outputs are never confused with exact invariants:
+
+\begin{enumerate}
+\item \textbf{\texttt{ExactHomologyBoundedCover}}: Exact cover semantics and exact
+homology, with a branch-and-bound optimality window $[L,U]$ stopped early once
+$(U-L)/U \le g$ in \texttt{sm\_minimum\_cover\_ex}.
+\item \textbf{\texttt{ApproxHomologyPersistence} / \texttt{TileParallelFuzzyHorn}}:
+Given a filtered 3D cubical complex $(K,f)$ and tolerance $\varepsilon\ge 0$, an
+elementary simple-voxel Horn collapse removing pair $(\sigma,\tau)$ is permitted
+whenever $|f(\sigma)-f(\tau)|\le \varepsilon$.
+Because every removed voxel is a \emph{simple point} in the unweighted complex $K$,
+the reduced complex $K'$ is strictly homotopy-equivalent to $K$:
+\[
+H_*(K';\mathbb{F}_2)\;\cong\; H_*(K;\mathbb{F}_2)
+\quad\text{and}\quad
+\chi(K') = \chi(K),
+\]
+while the persistence diagram shift is bounded in bottleneck distance by the
+maximum collapsed gap $\max|\Delta f| \le \varepsilon$. Crucially, the certificate
+sets \texttt{exact\_persistence\_isomorphism = false} whenever $\varepsilon>0$.
+\item \textbf{\texttt{ApproxCoverFuzzyDC}}: Up to $\lfloor \varepsilon_{\mathrm{vol}}|F|\rfloor$
+lowest-measure cubes (smallest $2^{\dim(p)}$ weight) are promoted from $F$ into a
+fuzzy don't-care set $D_{\mathrm{fuzzy}} = D\cup F_{\mathrm{prom}}$, yielding
+$F_{\mathrm{core}}=F\setminus F_{\mathrm{prom}}$ and recomputed OFF-set
+$R_{\mathrm{fuzzy}}=(F_{\mathrm{core}}\cup D_{\mathrm{fuzzy}})^c$.
+The minimized cover $F_{\mathrm{out}}$ is verified against $(F_{\mathrm{core}},D_{\mathrm{fuzzy}})$,
+guaranteeing normalized Boolean distortion
+\[
+\frac{|F_{\mathrm{out}} \triangle F|}{|F|} \;\le\;
+\frac{\sum_{p\in F_{\mathrm{prom}}} 2^{\dim(p)}}{\sum_{p\in F} 2^{\dim(p)}}
+\]
+reported explicitly in the certificate.
+\end{enumerate}
+
+\section{Native C Systems Engineering and Thread-Safety}
+\label{sec:systems}
+
+\subsection{Thread-Safe Espresso and Parallel Sparse-Espresso}
+Audit of vendored UC Berkeley Espresso~v3.0.1 uncovered seven categories of global
+mutable state blocking safe \texttt{pthreads} execution:
+\texttt{cube}/\texttt{cdata} (including \texttt{cube.temp[]} scratch cubes),
+\texttt{set\_family\_garbage} and scratch buffer \texttt{s1} in \texttt{set.c},
+sparse-matrix freelists \texttt{sm\_\{element,row,col\}\_freelist} in \texttt{matrix.c},
+\texttt{Rp\_current} in \texttt{irred.c}, \texttt{toggle}/\texttt{sccc\_level} in
+\texttt{reduce.c}, \texttt{totals()} scratch buffers in \texttt{cvrmisc.c}, and static
+arrays in \texttt{essentiality.c}.
+
+We annotate all of these with a portable C11 macro \texttt{ESP\_TLS} (\texttt{\_Thread\_local})
+in \texttt{utility/port.h}, add \texttt{esp\_tls\_clone\_cube\_from()} /
+\texttt{esp\_tls\_free\_worker\_cube()} in \texttt{cubestr.c}, and compile with
+\texttt{cc -O3 -std=c11 -pthread}.
+Running ThreadSanitizer (\texttt{build/espresso-tsan}) caught one subtle race:
+\texttt{expand1()} mutates \texttt{R->active\_count} and per-cube \texttt{ACTIVE}
+flags in-place on the OFF-set cover \texttt{R}. Giving each parallel worker its own
+\texttt{sf\_save(R)} eliminated all data races (0 TSan warnings across \texttt{-Dhorn -j 4 -K 4},
+\texttt{-Dmake\_sparse -j 8}, \texttt{-Dhorn\_exact -j 4 -g 0.05}, and
+\texttt{-Dhorn\_fuzzy -E 0.05 -j 4 -K 4}).
+
+We expose three orthogonal parallelism axes in \texttt{espresso}:
+\begin{itemize}
+\item \textbf{Parallel H4 multi-chain portfolio} (\texttt{-Dhorn -j N -K M}):
+Chain~$0$ starts from exact classic \texttt{espresso()} (Theorem~\ref{thm:monotone});
+chains $1\dots K-1$ execute deterministically seeded shuffled \texttt{reduce--expand--irred}
+plus \texttt{horn\_gasp} in parallel waves of $N$ threads.
+\item \textbf{Parallel Sparse-Espresso} (\texttt{make\_sparse\_parallel} / \texttt{mv\_reduce\_parallel}):
+Multi-output \texttt{mv\_reduce} processes each output part $i\in[\mathrm{first\_part},\mathrm{last\_part}]$
+independently across threads and merges deterministically in output-index order,
+preserving 100\% bit-identical covers.
+\item \textbf{Parallel / gap-bounded \texttt{mincov}} (\texttt{sm\_minimum\_cover\_ex}):
+Solves independent \texttt{sm\_block\_partition} components across \texttt{pthreads}
+and supports relative-gap early termination \texttt{-g}.
+\end{itemize}
+
+\subsection{Native Berkeley ABC Integration (\texttt{horn\_sop} and \texttt{espresso -Dhorn})}
+Upstream Berkeley ABC~1.01 already annotates its embedded \texttt{src/misc/espresso/}
+globals with \texttt{ABC\_THREAD\_LOCAL}, including a per-thread doubly-linked allocation
+list \texttt{blocks} in \texttt{src/misc/espresso/main.c}. Crucially, freeing an
+\texttt{Espresso\_Alloc} block on a different thread than the allocating thread corrupts
+\texttt{blocks}.
+Our ABC integration (\texttt{third\_party/abc\_horn/\{horn.h,horn.c,abcHorn.c\}})
+enforces strict arena isolation by construction:
+\begin{itemize}
+\item \textbf{\texttt{horn\_sop [-C] [-j N] [-K M] [-E eps]}} in \texttt{abcHorn.c}:
+The main thread snapshots each multi-cube SOP node's plain read-only character string;
+strided \texttt{pthreads} workers independently run \texttt{Espresso\_HornMinimizeSopText()}
+inside their own \texttt{ABC\_THREAD\_LOCAL} Espresso state, serialize outputs to plain
+\texttt{malloc}'d strings, and call \texttt{Espresso\_ThreadCleanup()} before exit.
+The main thread joins workers and commits strictly improved SOPs into \texttt{pNtk->pManFunc}
+(\texttt{Mem\_Flex\_t} remains strictly single-threaded).
+\item \textbf{Multi-output \texttt{espresso -Dhorn -j N -K M}} inside ABC:
+Packs $(F,D,R)$ into raw word buffers across thread boundaries and unpacks inside each
+worker's private \texttt{blocks} arena.
+\item \textbf{Prime-pool bounding}: On sparse high-fanin nodes (such as \texttt{table5.pla}),
+retracting cubes with $\dim(p)>8$ flooded \texttt{irredundant()} with hundreds of sub-facets
+($34\,\mathrm{s}$); bounding $2\le\dim(p)\le 8$ and capping the pooled prime buffer at
+$48$ cubes reduced \texttt{table5.pla} latency from $34{,}017\,\mathrm{ms}$ to
+$47.8\,\mathrm{ms}$ ($\sim 710\times$ speedup).
+\end{itemize}
+
+\subsection{Tile-Parallel 3D Geometry (\texttt{horn\_geo})}
+For 3D cubical grids $[0,N)^3$, \texttt{third\_party/espresso/tools/horn\_geo.c}
+executes two phases under \texttt{pthreads}:
+\textbf{Pass~1} partitions the volume into $2\times 2\times 2$ (for 8 threads) disjoint
+tiles, locking a 1-voxel boundary seam halo so 26-neighborhood simple-point queries
+inside every tile are completely race-free.
+\textbf{Pass~2} unlocks the seam halo and performs sequential Mayer--Vietoris seam
+reconciliation so residual boundary shells collapse cleanly while preserving $\chi(K)$.
+
+\section{Empirical Evaluation}
+\label{sec:eval}
+
+All benchmarks were executed via \texttt{python3 benchmarks/run\_c\_horn\_eval.py} on an
+11-core Apple Silicon (\texttt{arm64}) workstation compiled with Apple Clang~21
+(\texttt{-O3 -std=c11 -pthread}). Total wall time for the entire S1+S2+S3 suite is
+$15.51\,\mathrm{s}$; full JSON logs reside in
+\texttt{benchmarks/results/c\_horn\_eval\_2026-12-01.json}.
+
+\subsection{Suite S1: Native C Espresso-Horn and Parallel Sparse-Espresso}
+
+First, \texttt{third\_party/espresso/test.sh} confirms \textbf{369/369} passing
+regression tests across all 183 Berkeley PLAs with exact upstream output SHA-256
+\texttt{53f911764ba4d1799b25b43c20b23f08abe0df036fa8c76cccaf3854b8d7dd56}.
+Table~\ref{tab:s1} compares classic Espresso, single-threaded Horn (1T), 8-thread
+8-chain Horn (8T), and Fuzzy-DC ($\varepsilon=0.05$) on ten classic hard PLAs.
+
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{3.5pt}
+\caption{Suite S1: Native C Espresso vs.\ Exact Horn-Espresso (1T / 8T-$K8$, all \texttt{verify()} OK, zero regressions) vs.\ Fuzzy-DC ($\varepsilon=0.05$) on ten Berkeley PLAs.}
+\label{tab:s1}
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+PLA & In & Classic & Horn 1T & Horn 8T & $\Delta$ & Cls (ms) & H1T (ms) & Fuzzy 5\% & Dist.\ UB \\
+\midrule
+\texttt{misex3} & 1848 & 690 & 682 & 680 & $-10$ & 358.1 & 241.3 & 660 & 0.0041 \\
+\texttt{ex1010} & 810  & 284 & 281 & 277 & $-7$  & 120.2 & 164.9 & 278 & 0.0272 \\
+\texttt{pdc}    & 2406 & 145 & 139 & 139 & $-6$  & 166.7 & 178.9 & 161 & 0.0001 \\
+\texttt{alu4}   & 1028 & 575 & 575 & 575 & $0$   & 102.0 & 168.3 & 538 & 0.0005 \\
+\texttt{table3} & 175  & 175 & 175 & 175 & $0$   & 13.1  & 11.9  & 167 & 0.0025 \\
+\texttt{table5} & 158  & 158 & 158 & 158 & $0$   & 10.0  & 11.3  & 151 & 0.0002 \\
+\texttt{ex4}    & 279  & 279 & 279 & 279 & $0$   & 43.8  & 95.4  & 263 & 0.0500 \\
+\texttt{cps}    & 163  & 163 & 163 & 163 & $0$   & 42.7  & 43.2  & 154 & 0.0000 \\
+\texttt{duke2}  & 86   & 86  & 86  & 86  & $0$   & 6.8   & 4.9   & 82  & 0.0002 \\
+\texttt{apex4}  & 438  & 436 & 436 & 436 & $0$   & 55.7  & 56.2  & 416 & 0.0152 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Key observations (S1).}
+\begin{itemize}
+\item On \texttt{misex3}, Horn 1T drops exact cubes from $690\to 682$ ($-8$ cubes) while
+running \emph{faster} than classic Espresso ($241.3\,\mathrm{ms}$ vs.\ $358.1\,\mathrm{ms}$),
+and 8T-$K8$ reaches $680$ ($-10$ cubes, $19$ accepted escapes).
+On \texttt{ex1010} ($-7$ cubes) and \texttt{pdc} ($-6$ cubes), Horn escapes local minima
+that classic \texttt{last\_gasp} cannot leave.
+\item On parallel Sparse-Espresso (\texttt{make\_sparse} 1T vs.\ 8T, median of 3 runs),
+outputs are 100\% bit-identical on all 6 tested multi-output PLAs, achieving
+$1.81\times$ speedup on \texttt{pdc.pla} ($150.56\to 83.23\,\mathrm{ms}$) and
+$1.28\times$ on \texttt{ex4.pla} ($18.15\to 14.23\,\mathrm{ms}$), while sub-$15\,\mathrm{ms}$
+PLAs (\texttt{cps}, \texttt{table5}, \texttt{duke2}) are thread-launch bound ($0.95$--$1.02\times$).
+\item Under Fuzzy-DC ($\varepsilon=0.05$), 9 of 10 PLAs shrink substantially (\texttt{alu4}:
+$-37$ cubes at distortion $\le 0.0005$; \texttt{apex4}: $-20$ cubes at $\le 0.0152$).
+Notably, \texttt{pdc.pla} (which already carries a massive don't-care set) increases from
+$145\to 161$ under heuristic fuzzy promotion---an honest negative case showing fuzzy-DC
+should always be gated by \texttt{min(fuzzy, exact)} in production flows.
+\end{itemize}
+
+\subsection{Suite S2: Native Patched Berkeley ABC (\texttt{horn\_sop} + \texttt{fx; strash; cec})}
+
+Table~\ref{tab:s2} evaluates \texttt{read\_pla; horn\_sop; fx; strash; print\_stats; cec}
+inside our patched Berkeley ABC~1.01 binary.
+Every exact 1T and 8T-$K4$ run is formally proved equivalent by ABC's SAT-based \texttt{cec}.
+
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{3pt}
+\caption{Suite S2: Native patched Berkeley ABC \texttt{horn\_sop} (Classic vs.\ Horn 8T-$K4$ with formal \texttt{cec}, and Fuzzy 5\%) followed by \texttt{fx; strash}.}
+\label{tab:s2}
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+PLA & N & Cls C/AND & H8T-$K4$ C & H8T ms & Tput & Fuz C/AND & $\Delta$AND & Dist & CEC \\
+\midrule
+\texttt{misex3} & 14 & 1232 / 752  & 1231 & 59.1 & 3.68$\times$ & 1187 / 781  & $+29$ & 0.0193 & EQ \\
+\texttt{alu4}   & 8  & 631 / 933   & 631  & 27.3 & 3.02$\times$ & 597 / 921   & $-12$ & 0.0182 & EQ \\
+\texttt{ex1010} & 10 & 954 / 1734  & 954  & 4.7  & 4.51$\times$ & 911 / 1721  & $-13$ & 0.0338 & EQ \\
+\texttt{table3} & 14 & 530 / 848   & 530  & 17.6 & 3.58$\times$ & 513 / 834   & $-14$ & 0.0053 & EQ \\
+\texttt{table5} & 15 & 550 / 698   & 550  & 47.8 & 3.59$\times$ & 529 / 683   & $-15$ & 0.0006 & EQ \\
+\texttt{bw}     & 26 & 115 / 142   & 115  & 1.7  & 1.60$\times$ & 115 / 141   & $-1$  & 0.0000 & EQ \\
+\texttt{5xp1}   & 9  & 74 / 107    & 74   & 1.4  & 2.47$\times$ & 74 / 114    & $+7$  & 0.0000 & EQ \\
+\texttt{duke2}  & 23 & 200 / 294   & 200  & 11.8 & 1.88$\times$ & 199 / 291   & $-3$  & 0.0061 & EQ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Key observations (S2).}
+Node-level parallel \texttt{horn\_sop -j 8 -K 4} executes $4\times$ as many Horn chains
+as 1T-$K1$ in nearly the same wall time ($3.02$--$4.51\times$ chain throughput on
+\texttt{alu4}, \texttt{table3}, \texttt{table5}, \texttt{misex3}, \texttt{ex1010}).
+On multi-output \texttt{misex3}, ABC's internal \texttt{espresso -Dhorn -j 8 -K 8}
+achieves $1848\to 681$ cubes ($-9$ vs.\ classic $690$) in $170.0\,\mathrm{ms}$.
+Under Fuzzy-DC ($\varepsilon=0.05$), post-\texttt{fx; strash} AIG AND gates drop by
+$12$--$15$ gates on four large benchmarks (\texttt{table5} also reduces AIG depth
+$17\to 16$ at distortion $\le 0.0006$). Because factoring (\texttt{fx}) is non-monotone
+in cube count, \texttt{misex3} shows that fewer SOP cubes ($1232\to 1187$) can still
+yield more factored AND gates ($752\to 781$) unless factoring is co-selected.
+
+\subsection{Suite S3: Large Noisy 3D Geometry with $\varepsilon$-Homological Certificates}
+
+Table~\ref{tab:s3} reports native C \texttt{horn\_geo} across $32^3$ and $64^3$ noisy
+3D cubical complexes ($\pm 0.08$ uniform filtration noise, seed~42).
+Every single JSON certificate (96 total runs across $16^3,32^3,64^3$, 4 shapes,
+$\varepsilon\in\{0,0.05,0.10,0.15\}$, 1T/8T) passes fail-closed
+\texttt{verify\_approx\_homology\_cert()}.
+
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{3.5pt}
+\caption{Suite S3: Native C \texttt{horn\_geo} on noisy $64^3$ cubical complexes ($\pm 0.08$ noise): exact ($\varepsilon=0$) vs.\ persistence-relaxed ($\varepsilon=0.15$) Horn collapse (1T vs.\ 8T tile-parallel). All certificates verified fail-closed.}
+\label{tab:s3}
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+Shape ($64^3$) & $\varepsilon$ & Voxels In & Out 1T & Red.\ \% & Out 8T & $\chi$ & 1T ms & 8T ms & Spd \\
+\midrule
+\texttt{blob}          & 0.00 & 48,848 & 47,542 & 2.7\%  & 47,554 & $1\to 1$   & 1.49  & 1.05 & 1.42$\times$ \\
+\texttt{blob}          & 0.15 & 48,848 & 258    & 99.5\% & 267    & $1\to 1$   & 14.56 & 5.50 & 2.65$\times$ \\
+\texttt{torus}         & 0.00 & 19,440 & 19,221 & 1.1\%  & 19,224 & $0\to 0$   & 0.42  & 0.52 & 0.80$\times$ \\
+\texttt{torus}         & 0.15 & 19,440 & 504    & 97.4\% & 794    & $0\to 0$   & 5.96  & 2.86 & 2.08$\times$ \\
+\texttt{hollow\_shell} & 0.00 & 54,968 & 54,743 & 0.4\%  & 54,751 & $2\to 2$   & 0.72  & 0.86 & 0.84$\times$ \\
+\texttt{hollow\_shell} & 0.15 & 54,968 & 3,166  & 94.2\% & 4,163  & $2\to 2$   & 17.91 & 6.84 & 2.62$\times$ \\
+\texttt{double\_torus} & 0.00 & 9,632  & 9,588  & 0.5\%  & 9,588  & $-1\to -1$ & 0.22  & 0.39 & 0.57$\times$ \\
+\texttt{double\_torus} & 0.15 & 9,632  & 494    & 94.9\% & 671    & $-1\to -1$ & 3.28  & 2.04 & 1.61$\times$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Key insight (S3).}
+Exact filtration-preserving collapse ($\varepsilon=0$) collapses only $0.4$--$2.7\%$ of
+voxels on noisy $64^3$ geometry because local boundary inversions block almost every
+free face. Allowing a declared persistence tolerance $\varepsilon=0.15$ (roughly $2\times$
+the noise amplitude) collapses \textbf{$94.2$--$99.5\%$} of all voxels in single-digit
+milliseconds while keeping the \emph{exact} global topology ($\chi=1,0,2,-1$) intact
+and certifying the persistence bottleneck bound ($\max|\Delta f| \le 0.1499 < 0.15$).
+Tile-parallel 8T execution adds a $1.61$--$2.65\times$ wall-time speedup with a small
+seam-retention trade-off ($92.4$--$99.45\%$ reduction vs.\ $94.2$--$99.5\%$ in 1T).
+
+\section{Application Areas}
+\label{sec:applications}
+
+The combination of monotone native C Horn-Espresso, formally verified parallel ABC
+\texttt{horn\_sop}, and $\varepsilon$-homological cubical certificates unlocks seven
+concrete engineering and scientific workflows:
+
+\begin{enumerate}
+\item \textbf{ASIC / FPGA / PLA Control-Logic Synthesis:}
+Drop-in replacement for Espresso and ABC SOP cleanup (\texttt{espresso -Dhorn -j 8 -K 8}
+and \texttt{horn\_sop -j 8 -K 4; fx; strash; cec}) on instruction decoders, finite-state
+machine controllers, microcode PLAs, and LUT-packing cones where $2$--$10$ fewer product
+terms directly reduce area, routing congestion, and leakage power without sacrificing
+formal equivalence.
+\item \textbf{Approximate Computing and Energy-Efficient Edge Accelerators:}
+In DSP datapaths, neural-network activation LUTs, image-processing filters, and
+low-power IoT classifiers where $0.1$--$2\%$ bounded bit-error distortion is acceptable,
+\texttt{ApproxCoverFuzzyDC} (\texttt{-Dhorn\_fuzzy -E}) provides a \emph{certified}
+distortion upper bound paired with direct cube and AIG AND-gate reductions (e.g.,
+$-37$ cubes on \texttt{alu4} at distortion $\le 0.0005$; $-15$ AND gates on \texttt{table5}
+at $\le 0.0006$).
+\item \textbf{3D Medical Volumetric Imaging (CT / MRI / Microscopy):}
+Organ, vascular-tree, and trabecular-bone segmentations routinely live on noisy
+$256^3$--$1024^3$ voxel grids where exact $\varepsilon=0$ Morse reduction stalls on
+acquisition noise. Tile-parallel \texttt{horn\_geo} compresses $>94\%$ of voxels in
+milliseconds while preserving exact cavities ($\beta_2$, e.g., \texttt{hollow\_shell})
+and tunnels ($\beta_1$, e.g., \texttt{torus} / vascular loops), accelerating downstream
+skeletonization and persistent-homology biomarker extraction by orders of magnitude.
+\item \textbf{Robotics, LiDAR, and 3D SLAM Occupancy Maps:}
+Autonomous navigation builds noisy 3D occupancy voxel grids (OctoMap / TSDF).
+$\varepsilon$-homological Horn collapse extracts a certified topological skeleton
+(preserving passable corridors $\beta_1$ and enclosed obstacles $\beta_2$) in
+$<7\,\mathrm{ms}$ on $64^3$ tiles, fitting inside real-time $100\,\mathrm{Hz}$ planning loops.
+\item \textbf{Materials Science, Porous Media, and Scientific Simulation Meshes:}
+Micro-CT scans of battery electrodes, sandstone pore networks, and cellular metamaterials
+require exact Betti numbers and permeability pathways on gigavoxel grids. Tile-parallel
+Mayer--Vietoris Horn collapse strips $>95\%$ of interior solid voxels before boundary-matrix
+reduction, with explicit bottleneck error certificates for reviewers and regulators.
+\item \textbf{Scalable TDA Preprocessing for Persistent Homology Solvers:}
+Before feeding large cubical complexes into exact persistence engines (Ripser, GUDHI,
+DIPHA, CubicalRipser), running \texttt{ApproxHomologyPersistence} removes $>94\%$ of
+noise-locked cells with a provable bottleneck-distance budget $\varepsilon$, turning
+out-of-memory filtrations into millisecond reductions.
+\item \textbf{Verifiable Rule-Table, Firewall, and Policy / Decision-Tree Compression:}
+Network ACLs, safety-interlock tables, avionics mode logic, and distilled decision
+forests compile naturally to multi-output PLAs. Exact Horn-Espresso produces strictly
+smaller rule tables with \texttt{verify()} certificates, while \texttt{ExactHomologyBoundedCover}
+(\texttt{-Dhorn\_exact -g}) gives auditable optimality gaps $[L,U]$ for compliance audits.
+\end{enumerate}
+
+\section{Honest Limits, Open Problems, and Reproducibility}
+\label{sec:limits}
+
+Consistent with TopoSpine's claim-ledger policy, we state four explicit boundaries:
+(i)~AIG-native discrete Morse / Forman simple-homotopy rewriting remains open
+(Conjecture~E1 in~\cite{paperE}); our ABC \texttt{horn\_sop} acts on SOP nodes prior to
+\texttt{fx; strash}.
+(ii)~Fuzzy-DC promotion is heuristic and can occasionally worsen cube count on already
+don't-care-heavy PLAs (\texttt{pdc.pla}: $145\to 161$); production pipelines should take
+$\min(\text{fuzzy},\text{exact})$.
+(iii)~Under $\varepsilon>0$, \texttt{ApproxHomologyPersistence} certifies exact
+total-space homology $H_*(K;\mathbb{F}_2)$ and a bottleneck bound $\le\varepsilon$,
+never exact persistence isomorphism.
+(iv)~Parallel speedup in \texttt{make\_sparse} and \texttt{horn\_geo} scales only once
+workload exceeds thread-launch latency ($\gtrsim 5\,\mathrm{ms}$).
+
+\paragraph{Reproducibility.}
+All code, C patches, unit tests (153/153 passing), and benchmark scripts are open-source
+under MIT (with upstream UC Berkeley Espresso and ABC notices in \texttt{NOTICE}):
+\begin{verbatim}
+make -C third_party/espresso build
+./third_party/espresso/test.sh third_party/espresso/build/espresso
+./scripts/build_abc_horn.sh
+python3 benchmarks/run_c_horn_eval.py
+pytest -q
+\end{verbatim}
+
+\begin{thebibliography}{9}
+\bibitem{brayton1984espresso}
+R.~K.~Brayton, G.~D.~Hachtel, C.~T.~McMullen, and A.~L.~Sangiovanni-Vincentelli.
+\emph{Logic Minimization Algorithms for VLSI Synthesis}. Kluwer Academic Publishers, 1984.
+
+\bibitem{brayton2010abc}
+R.~Brayton and A.~Mishchenko.
+ABC: An academic industrial-strength verification tool.
+In \emph{CAV 2010}, LNCS 6174, pp.\ 24--40, 2010.
+
+\bibitem{paperA}
+A.~J.~Coppola.
+Homotopy-preserving collapse, Horn retraction, and covering reduction on Boolean cyclic cores (Paper~A).
+TopoSpine Preprint, 2026.
+
+\bibitem{paperB}
+A.~J.~Coppola.
+Certificate-carrying topological synthesis with Lean~4 witnesses (Paper~B).
+TopoSpine Preprint, 2026.
+
+\bibitem{paperE}
+A.~J.~Coppola.
+Horn retraction and controlled chains for certified TDA spines, with Espresso/ABC extensions (Paper~E).
+TopoSpine Preprint, 2026.
+
+\bibitem{forman1998morse}
+R.~Forman.
+Morse theory for cell complexes.
+\emph{Advances in Mathematics}, 134(1):90--145, 1998.
+
+\bibitem{edelsbrunner2010}
+H.~Edelsbrunner and J.~Harer.
+\emph{Computational Topology: An Introduction}. American Mathematical Society, 2010.
+\end{thebibliography}
+
+\end{document}

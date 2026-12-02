@@ -9,9 +9,9 @@
  */
 
 #ifdef FAST_AND_LOOSE
-sm_element *sm_element_freelist;
-sm_row *sm_row_freelist;
-sm_col *sm_col_freelist;
+ESP_TLS sm_element *sm_element_freelist;
+ESP_TLS sm_row *sm_row_freelist;
+ESP_TLS sm_col *sm_col_freelist;
 #endif
 
 sm_matrix *sm_alloc() {

@@ -75,9 +75,9 @@
     }
 
 #ifdef FAST_AND_LOOSE
-extern sm_element *sm_element_freelist;
-extern sm_row *sm_row_freelist;
-extern sm_col *sm_col_freelist;
+extern ESP_TLS sm_element *sm_element_freelist;
+extern ESP_TLS sm_row *sm_row_freelist;
+extern ESP_TLS sm_col *sm_col_freelist;
 
 #define sm_element_alloc(newobj)                             \
     if (sm_element_freelist == NIL(sm_element)) {            \
