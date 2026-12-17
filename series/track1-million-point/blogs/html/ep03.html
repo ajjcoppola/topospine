@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ep 03: CAD, Espresso &amp; Berkeley ABC (H3 Duality) — TopoSpine Track 1</title><style>
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #102A43; background: #F8FAFC; margin: 0; line-height: 1.65; }
+header { background: linear-gradient(135deg, #0B192C 0%, #102A43 100%); color: #fff; padding: 2.2rem 1.5rem; border-bottom: 4px solid #0E7C7B; }
+header .wrap { max-width: 1080px; margin: 0 auto; }
+header h1 { margin: 0 0 0.4rem 0; font-size: 1.95rem; }
+header p { margin: 0; color: #CBD5E1; font-size: 1.02rem; }
+main { max-width: 1080px; margin: 2rem auto; padding: 0 1.5rem 3rem 1.5rem; }
+.card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.15rem; margin: 1.2rem 0 2rem 0; }
+.card { background: #fff; border: 1px solid #E2E8F0; border-radius: 12px; padding: 1.15rem 1.25rem; box-shadow: 0 2px 8px rgba(16,42,67,0.05); }
+.card h3 { margin: 0 0 0.4rem 0; font-size: 1.08rem; color: #102A43; }
+.card p { margin: 0.3rem 0 0.7rem 0; font-size: 0.92rem; color: #334E68; }
+.tag { display: inline-block; font-size: 0.75rem; font-weight: 700; padding: 0.15rem 0.5rem; border-radius: 999px; background: #E6FFFA; color: #0E7C7B; margin-bottom: 0.45rem; }
+.tag.deferred { background: #FEF3C7; color: #B45309; }
+.btn { display: inline-block; font-size: 0.85rem; font-weight: 600; color: #fff; background: #0E7C7B; padding: 0.36rem 0.72rem; border-radius: 7px; text-decoration: none; margin: 0.2rem 0.3rem 0.2rem 0; }
+.btn.sec { background: #102A43; }
+.btn.amber { background: #D97706; }
+article { background: #fff; border: 1px solid #E2E8F0; border-radius: 12px; padding: 2rem 2.2rem; box-shadow: 0 2px 10px rgba(16,42,67,0.05); }
+img.hero { width: 100%; border-radius: 10px; border: 1px solid #CBD5E1; margin: 1rem 0; }
+video { width: 100%; border-radius: 10px; border: 1px solid #1E293B; background: #0B192C; margin: 0.8rem 0; }
+table { width: 100%; border-collapse: collapse; margin: 1.1rem 0; font-size: 0.92rem; }
+th, td { border: 1px solid #CBD5E1; padding: 0.5rem 0.65rem; text-align: left; }
+th { background: #102A43; color: #fff; }
+tr:nth-child(even) { background: #F8FAFC; }
+pre { background: #0F172A; color: #E2E8F0; padding: 1rem; border-radius: 8px; overflow-x: auto; font-size: 0.88rem; }
+code { background: #EEF2F6; color: #0F172A; padding: 0.1rem 0.32rem; border-radius: 4px; font-size: 0.88em; }
+pre code { background: transparent; color: inherit; padding: 0; }
+blockquote { border-left: 4px solid #0E7C7B; background: #F0FDFA; margin: 1rem 0; padding: 0.65rem 1rem; color: #134E4A; border-radius: 0 8px 8px 0; }
+nav.top { margin-bottom: 1.2rem; font-size: 0.92rem; }
+nav.top a { color: #0E7C7B; font-weight: 600; text-decoration: none; margin-right: 1rem; }
+</style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'$',right:'$',display:false}]});"></script>
+</head>
+<body>
+<header><div class="wrap"><h1>Ep 03: CAD, Espresso &amp; Berkeley ABC (H3 Duality)</h1><p>TopoSpine Track 1: The Million-Point &amp; Million-Cube Trace</p></div></header>
+<main>
+<nav class="top"><a href="../../index.html">&larr; Back to Media &amp; Series Portal</a> <a href="../../youtube/ep03_script.md">YouTube Teleprompter Script (.md)</a> <a href="../ep03_cad_abc_h3_duality.md">Raw Markdown (.md)</a></nav>
+<article><img class="hero" src="../../whiteboards/wb03_cad_abc_h3_duality.jpg" alt="Ep 03: CAD, Espresso &amp; Berkeley ABC (H3 Duality)"/><h1>Episode 03: H3 Complement Duality &amp; Breaking <code>sccc</code>-Lock in Berkeley Espresso &amp; ABC</h1>
+<p><strong>Track 1 (Million-Point &amp; Million-Cube Trace) — Blog Article 3 of 6</strong></p>
+<p><strong>Whiteboard:</strong> <code>series/track1-million-point/whiteboards/wb03_cad_abc_h3_duality.jpg</code> · three-pillar follow-on: <code>wb05_three_pillar_cad.jpg</code></p>
+<p><strong>Claim Ledger:</strong> C48, C51, C54, C59, C60</p>
+<hr/>
+<h2>Two Classic Walls in CAD Logic Synthesis</h2>
+<p>If you have ever looked inside <strong>Berkeley Espresso</strong> (1984/1988) or <strong>Berkeley ABC</strong> (<code>sop</code> / <code>fx</code> / <code>strash</code>), you quickly run into two famous bottlenecks:</p>
+<ol>
+<li><strong>The Prime Enumeration Wall:</strong> Classical exact minimization enumerates all prime implicants $P(F)$ before solving a huge unate covering table. At $n = 20$ to $n = 32$ variables ($10^6$ to $4\times 10^9$ minterms), enumerating primes or minterms is dead on arrival.</li>
+<li><strong>The <code>sccc</code>-Lock Wall (Claim C54):</strong> Espresso&#x27;s workhorse <code>REDUCE → EXPAND → IRREDUNDANT</code> loop relies on the <em>smallest cube containing the complement</em> (<code>sccc</code>) to shrink cubes. On cyclic cores, irredundant prime covers can lock <code>REDUCE</code> into a suboptimal plateau—even when a single free-face Horn split immediately drops the cost!</li>
+</ol>
+<hr/>
+<h2>Mechanism 1: H3 Complement-Boundary Free-Face Duality (Zero Prime Enumeration!)</h2>
+<p>To check whether a codimension-1 face $f &lt; p$ is a <strong>free face</strong> in the full prime complex $\mathcal{C}(F)$, the naive way is to enumerate all neighboring primes and test whether any other prime contains $f$.</p>
+<p><strong>Theorem (H3 Complement Duality, Claim C51, Lean 4 <code>HornChains.extension_blocked_iff_meets_complement</code>):</strong></p>
+<p>For a prime $p \in P(F)$ and codimension-1 face $f &lt; p$, $f$ is free in $\mathcal{C}(F)$ <strong>if and only if</strong> every external normal reflection of $f$ across each bound coordinate $j$ of $p$ intersects the OFF-set $F^c$:</p>
+<p>\[</p>
+<p>f \text{ is free in } \mathcal{C}(F)</p>
+<p>\;\Longleftrightarrow\;</p>
+<p>\forall j \notin \mathrm{free}(p),\quad f\big|_{x_j := 1 - p_j} \cap F^c \neq \emptyset.</p>
+<p>\]</p>
+<p>Why is this a game-changer inside Espresso and ABC?</p>
+<ul>
+<li><strong>Espresso ALREADY stores the OFF-set cover $R$!</strong></li>
+<li>Deciding whether $f$ is free takes at most <strong>$n - \dim(p)$ cube-intersection checks against $R$</strong>—completely bypassing prime enumeration!</li>
+<li>Verified with <strong>0 / 14,682 mismatches</strong> on $n=5$ cores and exhaustively on $n=3$.</li>
+</ul>
+<hr/>
+<h2>Mechanism 2: Thread-Safe Native C11 Espresso-Horn (<code>ESP_TLS</code>) &amp; Patched Berkeley ABC</h2>
+<p>We took the 1988 Berkeley Espresso C codebase (<code>third_party/espresso/</code>) and refactored its global mutable state (<code>cube</code>, <code>cdata</code>, freelists, sparse-matrix pools) into C11 <code>_Thread_local</code> (<code>ESP_TLS</code>), verified <strong>zero data races under ThreadSanitizer</strong>, and verified <strong>369 / 369 bit-identical Berkeley PLA regressions</strong> matching the exact upstream SHA-256 hash (Claim <strong>C59</strong>).</p>
+<p>On top of that clean thread-safe core, we added:</p>
+<ul>
+<li><code>horn_gasp</code> (H1) + H3 complement free-face testing + multi-threaded H4 $K$-chain portfolios (<code>-H -j 8 -K 4</code>)</li>
+<li>Parallel bit-identical <code>make_sparse</code> (<strong><code>1.81×</code></strong> speedup on <code>pdc</code>, <strong><code>1.41×</code></strong> on <code>ex4</code>)</li>
+<li>Native patched <strong>Berkeley ABC 1.01</strong> (<code>third_party/abc_horn/</code>, command <code>horn_sop</code> and internal <code>espresso -Dhorn</code>) with <code>ABC_THREAD_LOCAL</code> raw-buffer handoff and <strong>100% formal SAT <code>cec</code> certification</strong> (Claim <strong>C60</strong>).</li>
+</ul>
+<hr/>
+<h2>Live Verified CAD Results (Zero Regressions, Honest Tradeoffs)</h2>
+<h3>Native C11 Exact Espresso-Horn (10 Hard Berkeley PLAs, Claim C59)</h3>
+<table>
+<tr><th>PLA</th><th>Inputs / Outputs</th><th>Classic Espresso</th><th>Native Horn 1T</th><th>Native Horn 8T-$K4$</th><th>Exact Cube Savings</th></tr>
+<tr><td><code>misex3</code></td><td>14 / 14</td><td>690</td><td>682</td><td><strong>680</strong></td><td><strong><code>-10</code> cubes</strong></td></tr>
+<tr><td><code>ex1010</code></td><td>10 / 10</td><td>284</td><td>277</td><td><strong>277</strong></td><td><strong><code>-7</code> cubes</strong></td></tr>
+<tr><td><code>pdc</code></td><td>16 / 40</td><td>145</td><td>139</td><td><strong>139</strong></td><td><strong><code>-6</code> cubes</strong></td></tr>
+<tr><td>All 10 hard PLAs</td><td>—</td><td>—</td><td><strong>0 regressions</strong></td><td><strong>0 regressions</strong></td><td><strong>100% exact</strong></td></tr>
+</table>
+<h3>Patched Berkeley ABC 1.01 <code>horn_sop</code> (Live Turn 2 &amp; Claim C60)</h3>
+<table>
+<tr><th>Benchmark PLA</th><th>Exact Horn 8T-$K4$ <code>cec</code></th><th>Parallel Chain Throughput</th><th>Fuzzy-DC 5% AIG AND Delta (vs. Classic SOP <code>fx; strash</code>)</th></tr>
+<tr><td><code>table5.pla</code></td><td><strong><code>EQ</code> (100% SAT)</strong></td><td><strong><code>3.59×</code></strong></td><td><strong><code>-15</code> ANDs</strong> (<code>698 → 683</code>, dist <code>0.0006</code>)</td></tr>
+<tr><td><code>table3.pla</code></td><td><strong><code>EQ</code> (100% SAT)</strong></td><td><strong><code>3.58×</code></strong></td><td><strong><code>-14</code> ANDs</strong> (<code>848 → 834</code>, dist <code>0.0053</code>)</td></tr>
+<tr><td><code>ex1010.pla</code></td><td><strong><code>EQ</code> (100% SAT)</strong></td><td><strong><code>4.51×</code></strong></td><td><strong><code>-13</code> ANDs</strong> (<code>1734 → 1721</code>, dist <code>0.0338</code>)</td></tr>
+<tr><td><code>alu4.pla</code></td><td><strong><code>EQ</code> (100% SAT)</strong></td><td><strong><code>3.02×</code></strong></td><td><strong><code>-12</code> ANDs</strong> (<code>933 → 921</code>; <strong><code>-131</code></strong> vs raw <code>1052</code>)</td></tr>
+</table>
+<blockquote><strong>Honest Engineering Note:</strong> On <code>misex3</code> (<code>+29</code> ANDs) and <code>5xp1</code> (<code>+7</code> ANDs), fewer SOP cubes do not always guarantee fewer post-<code>fx; strash</code> AIG ANDs because algebraic factoring is non-monotone. That observation directly drives Step 1 of our Episode 06 roadmap: <strong>co-selected factoring</strong> gating every proposal on post-<code>fx</code> AIG cost!</blockquote>
+<h3>Million-Minterm Implicit Boolean Cube Solving (<code>n = 20</code>, Live Turn 2)</h3>
+<p>Using Layer-0 blob partitioning (<code>minimize_cube_array</code>), TopoSpine solved a 3-block controller in $\{0,1\}^{20}$ (<strong><code>1,048,576</code> ambient minterms, <code>344,064</code> ON-minterms</strong>) from <strong><code>18 → 9</code> exact optimal cubes</strong> without ever enumerating a single minterm (<code>verified = True</code>).</p>
+<h3>Three-Pillar CAD Expansion (Claim C67)</h3>
+<p>Episode 03&#x27;s CAD/ABC story now expands into three cleanly separated industrial pillars under <code>python/topospine/applications/cad/</code>:</p>
+<ol>
+<li><strong>Physical CAD</strong> — 3-manifold geometries (cooling manifold, TPMS gyroid, aerospace flange) + pure-Python STL voxelizer → <code>horn_geo</code>.</li>
+<li><strong>VLSI CAD</strong> — 1M-gcell M1–M16 routing stack, macro floorplan channels, ISPD <code>.gr</code> parser, skeleton-vs-full routing (12/12 nets, ~56× speedup).</li>
+<li><strong>Functional CAD</strong> — Real Verilog RTL (CPU / GPU / TPU / compiler FSM) → Yosys → BLIF → ABC <code>horn_sop</code> with 100% SAT <code>cec</code> + co-selected <code>fx</code> gating; Layer-0 $n=20$/$n=32$ Boolean cubes.</li>
+</ol>
+<p>Reproduce: <code>python series/examples/run_cad_three_pillars.py</code> → <code>series/examples/cad_three_pillars_results.json</code> + <code>fig_cad_three_pillars.png</code>.</p>
+<hr/>
+<h2>Up Next: Breaking One Million 3D Voxels in Under 19 Milliseconds</h2>
+<p>In <strong>Episode 04</strong>, we cross from symbolic Boolean cubes into <strong>1,000,000 and 2,097,152 noisy 3D geometric cells</strong>—and show why naive exact persistence collapses stall at 0.6%, while <strong>$\varepsilon$-persistence + 2-pass Mayer–Vietoris tile parallelism</strong> shatters the barrier in milliseconds.</p></article>
+</main></body></html>

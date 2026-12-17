@@ -1,0 +1,577 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,graphicx,hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+
+\title{Metric-Weighted Sparse Hodge Laplacians on Horn-Minimized Cubical Spines:\\
+Self-Adjointness, Orthogonal Flow Decomposition, Conflict-Graph Parallelism, and Off-Grid Embeddings}
+\author{Alan J.\ Coppola\thanks{Optn gn Software. \texttt{ajjcoppola@gmail.com}. Source code, Lean~4 proofs, tests, and Tutorial~10: \url{https://github.com/ajjcoppola/topospine}}}
+\date{arXiv Preprint --- Working Paper (December 4, 2026)}
+
+\begin{document}
+\sloppy
+\maketitle
+
+\begin{abstract}
+Discrete Hodge Laplacians connect combinatorial topology to spectral graph theory,
+harmonic flow decomposition, and topological data analysis (TDA), yet three practical
+obstacles limit their deployment on cubical complexes derived from point clouds,
+decision rules, or Boolean logic arrays:
+(i)~dense $O(N^3)$ boundary and singular-value reductions blow up rapidly with ambient
+dimension;
+(ii)~na\"ive cell compression (such as unconstrained Boolean ON-set covering) silently
+alters Betti numbers $\beta_0$ and $\beta_1$; and
+(iii)~metric-weighted cochain Hodge Laplacians are easily mis-specified in practice---in
+particular, omitting the trailing weight factor $W_k$ from the down-Laplacian breaks
+$W_k$-self-adjointness and destroys up/down orthogonality under non-uniform cell weights.
+
+We resolve all three issues directly on Horn-minimized cubical spines in TopoSpine.
+First, we give a self-contained analytic proof of the explicit radial $\ell_\infty$
+strong deformation retraction onto cubical horns $\Lambda_f(p)=\partial p\setminus\{f\}$
+and assemble oriented Compressed Sparse Column (CSC) boundary operators $\partial_k$
+($\partial_{k-1}\partial_k = 0$) directly on reduced spines.
+Second, we establish the exact $W_k$-self-adjoint metric-weighted cochain Hodge Laplacian
+\[
+  L_k^{(W)} = W_k^{-1}\partial_{k+1}W_{k+1}\partial_{k+1}^T
+            + \partial_k^T W_{k-1}^{-1}\partial_k W_k,
+\]
+prove its exact commutator defect when the trailing $W_k$ is omitted, derive its
+strictly symmetric positive-semidefinite congruence
+$\widetilde{L}_k^{(W)} = W_k^{1/2}L_k^{(W)}W_k^{-1/2}$, and implement exact 3-way
+$W_k$-orthogonal discrete Hodge decomposition
+$f = f_{\mathrm{grad}} + f_{\mathrm{curl}} + f_{\mathrm{harm}}$ recovering
+$\dim\ker(L_k^{(W)}) = \beta_k(\mathcal{S};\mathbb{R})$ for arbitrary positive diagonal
+weights $W_k \succ 0$.
+Third, we pair Welsh--Powell conflict-graph coloring (for lock-free parallel sparse
+matrix-vector products) with three deterministic off-grid cubical embeddings
+($\Phi_{\mathrm{bool}}$, $\Phi_{\mathrm{box}}$, $\Phi_{\mathrm{rule}}$) and end-to-end
+point-cloud skeletonization.
+Across nine benchmark complexes scaling up to perforated $14\times 14$ grids, spine
+collapse plus CSC storage cuts boundary nonzeros by up to $961\times$ relative to dense
+matrices while preserving exact Betti vectors ($\beta=[1,9]$), achieving
+$\le 1.8\times 10^{-15}$ weighted self-adjointness error (versus $0.53$--$2.35$ for the
+missing-$W_k$ defect), $\le 9.4\times 10^{-14}$ Hodge orthogonality error, and
+$\le 8.9\times 10^{-16}$ conflict-batched matvec error.
+\end{abstract}
+
+\noindent\textbf{Keywords:} discrete Hodge Laplacian, metric-weighted cochains,
+Hodge decomposition, cubical homology, Horn retraction, radial deformation retraction,
+conflict-graph coloring, off-grid cubical embeddings, topological data analysis.\\
+\noindent\textbf{Classifications:} arXiv \texttt{math.AT}, \texttt{cs.CG}, \texttt{cs.NA}.
+
+% ============================================================================
+\section{Introduction and Motivation}
+\label{sec:intro}
+
+Higher-order network science, computational electromagnetics, and topological data
+analysis increasingly rely on the \emph{combinatorial} and \emph{metric-weighted}
+discrete Hodge Laplacian~\cite{eckmann1944harmonische,horak2013spectra,lim2020hodge,schaub2020random}
+to generalize the graph Laplacian $L_0 = \partial_1\partial_1^T$ to edge flows ($L_1$),
+face circulations ($L_2$), and arbitrary $k$-cochains ($L_k$).
+Unlike pure Betti-number computation over $\mathbb{F}_2$, the real Hodge Laplacian
+provides two richer analytical primitives simultaneously:
+\begin{enumerate}
+\item \textbf{Topological invariants from harmonic kernels:}
+$\ker(L_k) \cong H^k(K;\mathbb{R})$, so $\dim\ker(L_k) = \beta_k(K;\mathbb{R})$ counts
+independent $k$-dimensional voids while separating torsion-free homology from $\mathbb{F}_2$
+torsion (e.g., $\mathbb{RP}^2$ has real Betti $[1,0,0]$ vs.\ $\mathbb{F}_2$ Betti $[1,1,1]$;
+TopoSpine Claim~C30).
+\item \textbf{Orthogonal flow decomposition:}
+Any $k$-cochain signal $f \in C^k(K;\mathbb{R})$ (such as current on circuit edges,
+routing congestion on a mesh, or vector-field circulation on a grid) decomposes uniquely
+into a curl-free \emph{gradient} component $f_{\mathrm{grad}}$, a divergence-free
+\emph{curl} component $f_{\mathrm{curl}}$, and a globally circulating \emph{harmonic}
+component $f_{\mathrm{harm}} \in \ker(L_k)$.
+\end{enumerate}
+
+\paragraph{Why a dedicated sparse weighted Hodge paper on spines?}
+Early TopoSpine work (Paper~D~\cite{paperD}, Claim~C30) verified real combinatorial Hodge
+nullities using dense NumPy arrays and dense SVD. Moving from toy complexes to genuine
+TDA and engineering workloads exposed four concrete motivations:
+\begin{itemize}
+\item \textbf{Motivation 1 (Memory and runtime blowup without spine compression):}
+On a $14\times 14$ perforated cubical grid with $9$ holes ($832$ total cells), dense
+boundary matrices require $173{,}040$ floating-point entries and $O(N^3)$ dense SVD.
+Collapsing the complex to a homology-preserving cubical spine first reduces $832\to 172$
+cells and $173{,}040\to 180$ CSC nonzeros---a $961\times$ footprint reduction before any
+spectral solver runs.
+\item \textbf{Motivation 2 (Why arbitrary cube compression fails topology):}
+One cannot simply run an unconstrained Boolean or box-cover minimizer and compute Hodge
+spectra on the resulting cover. As formally proved in Lean~4 with zero custom axioms
+(\texttt{TopoSpine.CoverNonInvariance}, Claim~C62~\cite{paperH}), even two
+\emph{minimum-cardinality prime-implicant covers} of the same $10$-minterm Boolean
+function in $\{0,1\}^4$ have different $\beta_0$ ($[1,0,0]$ vs.\ $[2,0,0]$), and two
+strictly \emph{vertex-irredundant covers} of the same $12$-minterm function differ in
+$\beta_1$ ($[1,1,0]$ vs.\ $[1,0,0]$). Homology-preserving elementary collapses and
+Horn retractions are therefore mathematically essential before spectral analysis.
+\item \textbf{Motivation 3 (Anisotropic cell metrics and the missing-$W_k$ pitfall):}
+Once a cubical complex has been compressed or built from non-uniform rule boxes
+($\Phi_{\mathrm{rule}}$), cells of the same dimension carry unequal physical lengths,
+areas, or volumes ($W_k = \operatorname{diag}(w_c) \succ 0$). A subtle, frequently
+encountered formula error writes
+$L_k^{\mathrm{bad}} = W_k^{-1}\partial_{k+1}W_{k+1}\partial_{k+1}^T + \partial_k^T W_{k-1}^{-1}\partial_k$,
+omitting the trailing $W_k$ on the down-Laplacian. We prove in Proposition~\ref{prop:defect}
+that this breaks $W_k$-self-adjointness whenever $W_k$ does not commute with
+$\partial_k^T W_{k-1}^{-1}\partial_k$, producing self-adjointness defects of $0.53$--$2.35$
+across standard complexes.
+\item \textbf{Motivation 4 (Off-grid data and lock-free parallelism):}
+Real TDA inputs rarely arrive as pre-indexed hypercubes. We provide deterministic
+embeddings $\Phi_{\mathrm{bool}}$, $\Phi_{\mathrm{box}}$, and $\Phi_{\mathrm{rule}}$
+plus Welsh--Powell conflict-graph coloring so sparse boundary updates and Hodge
+matrix-vector products execute in lock-free parallel waves.
+\end{itemize}
+
+\paragraph{Contributions.}
+All results in this paper are implemented and tested in
+\texttt{python/topospine/core/sparse\_hodge.py},
+\texttt{python/topospine/embeddings/cubical\_embed.py},
+\texttt{tests/test\_sparse\_hodge\_and\_embeddings.py}, and runnable
+\texttt{tutorials/run\_tutorial\_10.py} (Claims~C63--C64).
+Specifically:
+(1)~an explicit analytic proof and executable witness for the radial $\ell_\infty$
+cubical horn deformation retraction (Theorem~\ref{thm:radial});
+(2)~the corrected $W_k$-self-adjoint metric-weighted Hodge Laplacian, commutator-defect
+analysis, and exact 3-way $W_k$-orthogonal Hodge decomposition
+(Theorems~\ref{thm:weighted-hodge}--\ref{thm:decomp});
+(3)~conflict-graph colored parallel sparse matvecs (Proposition~\ref{prop:color});
+(4)~off-grid cubical embeddings $\Phi_{\mathrm{bool}}, \Phi_{\mathrm{box}}, \Phi_{\mathrm{rule}}$
+with worked examples and live empirical benchmarks across nine complexes.
+
+% ============================================================================
+\section{Cubical Complexes, Horn Retractions, and Radial Retraction Proof}
+\label{sec:prelim}
+
+A finite \emph{cubical complex} $\mathcal{K}$ consists of elementary cubes
+$c = I_1 \times \cdots \times I_d \subset \mathbb{R}^d$ (where each $I_j$ is either a
+degenerate vertex $\{a_j\}$ or a unit interval $[a_j, a_j+1]$, or equivalently a ternary
+coordinate in $\{0,1,\star\}^d$ for Boolean cubes) closed under taking faces.
+The dimension $\dim(c)$ equals the number of non-degenerate (or $\star$) axes.
+
+For a $k$-cube $c$ with active (non-degenerate) axes ordered $i_0 < i_1 < \cdots < i_{k-1}$,
+let $c^{(r,0)}$ and $c^{(r,1)}$ denote the lower and upper codimension-$1$ faces obtained
+by fixing axis $i_r$ to its lower or upper endpoint. The oriented real boundary operator
+$\partial_k : C_k(\mathcal{K};\mathbb{R}) \to C_{k-1}(\mathcal{K};\mathbb{R})$ is
+\begin{equation}
+\label{eq:cubical-boundary}
+  \partial_k(c) = \sum_{r=0}^{k-1} (-1)^r \Big( c^{(r,1)} - c^{(r,0)} \Big),
+\end{equation}
+which satisfies $\partial_{k-1}\circ \partial_k = 0$ identically because every
+codimension-$2$ face appears twice with opposite signs $(-1)^{r+s}$ and $(-1)^{r+s-1}$.
+
+\begin{definition}[Free Face and Cubical Horn Retraction]
+A codimension-$1$ face $f < p$ of a maximal cube $p \in \mathcal{K}$ is \emph{free} if
+$p$ is the unique cube in $\mathcal{K}$ properly containing $f$.
+An \emph{elementary collapse} deletes the pair $\{f, p\}$, leaving the \emph{horn}
+$\Lambda_f(p) = \partial p \setminus \{f\}$ in $\mathcal{K}' = \mathcal{K}\setminus\{f,p\}$.
+\end{definition}
+
+While simple-homotopy equivalence of elementary collapses is classical~\cite{kaczynski2004computational},
+having an explicit, dimension-uniform, executable retraction formula is useful both for
+pedagogy and for geometric verification.
+
+\begin{theorem}[Explicit Radial $\ell_\infty$ Strong Deformation Retraction]
+\label{thm:radial}
+For any dimension $m \ge 1$, let $Q = [0,1]^m$ and let
+$\Lambda_0 = \partial Q \setminus (\{0\} \times (0,1)^{m-1})$ be the horn opposite the
+free face $f_0 = \{0\} \times [0,1]^{m-1}$.
+Fix the external focal point $p = (-\tfrac{1}{2}, \tfrac{1}{2}, \dots, \tfrac{1}{2}) \in \mathbb{R}^m$.
+For every $x = (x_1,\dots,x_m) \in Q$, define the continuous ray-scaling factor
+\begin{equation}
+\label{eq:radial-s}
+  s(x) = \min\!\left( \frac{3/2}{x_1 + 1/2},\; \min_{2 \le j \le m} \frac{1/2}{|x_j - 1/2|} \right),
+\end{equation}
+with the convention $1/0 = +\infty$.
+Then $H : Q \times [0,1] \to Q$ given by
+\[
+  H(x, t) = (1 - t)\,x + t\big(p + s(x)(x - p)\big)
+\]
+is a continuous strong deformation retraction of $Q$ onto $\Lambda_0$.
+\end{theorem}
+
+\begin{proof}
+Since $x_1 \in [0,1]$, we have $x_1 + \tfrac{1}{2} \in [\tfrac{1}{2}, \tfrac{3}{2}]$, so
+$\tfrac{3/2}{x_1 + 1/2} \in [1, 3]$. For every $j \ge 2$, $|x_j - \tfrac{1}{2}| \le \tfrac{1}{2}$,
+so $\tfrac{1/2}{|x_j - 1/2|} \ge 1$. Hence $s(x) \ge 1$ everywhere on $Q$, and $s(x)$ is
+continuous on $Q$ (the minimum of $1$ finite positive continuous function and $m-1$
+functions continuous into $[1, +\infty]$).
+Write $r(x) = p + s(x)(x - p)$. By definition of $s(x)$:
+(a)~$r_1(x) = -\tfrac{1}{2} + s(x)(x_1 + \tfrac{1}{2}) \le 1$ and since $s(x) \ge 1$ and
+$x_1 + \tfrac{1}{2} > 0$, $r_1(x) \ge x_1 \ge 0$;
+(b)~for each $j \ge 2$, $|r_j(x) - \tfrac{1}{2}| = s(x)|x_j - \tfrac{1}{2}| \le \tfrac{1}{2}$,
+so $r_j(x) \in [0,1]$. Thus $r(x) \in Q$, and by convexity of $Q$, $H(x,t) \in Q$ for all
+$t \in [0,1]$.
+Furthermore, the minimum in~\eqref{eq:radial-s} is attained by at least one coordinate:
+either $s(x) = \tfrac{3/2}{x_1 + 1/2}$ giving $r_1(x) = 1$, or
+$s(x) = \tfrac{1/2}{|x_j - 1/2|}$ for some $j \ge 2$ giving $r_j(x) \in \{0,1\}$.
+In every case $r(x) \in \Lambda_0$.
+Finally, $x \in \Lambda_0$ iff $x_1 = 1$ or $\exists j \ge 2$ with $x_j \in \{0,1\}$, which
+holds iff $s(x) = 1$, giving $r(x) = x$ and $H(x,t) = x$ for all $t \in [0,1]$.
+Because $H(x,0)=x$ and $H(x,1)=r(x)\in\Lambda_0$, $H$ is a strong deformation retraction.
+\end{proof}
+
+Figure~\ref{fig:horn-radial} (left) plots live trajectories of \texttt{radial\_horn\_retraction(x, t)}
+alongside TopoSpine's complement-boundary free-face duality (H3, right).
+Automated property tests verify Theorem~\ref{thm:radial} across $m \in \{1,2,3,4\}$ to
+$< 10^{-11}$ tolerance.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.96\textwidth]{../../docs/talks/figures/fig1_horn_retraction_geometry.png}
+\caption{Left: live trajectories of the radial $\ell_\infty$ strong deformation retraction
+(Theorem~\ref{thm:radial}) from focal point $p=(-\tfrac{1}{2},\tfrac{1}{2})$ onto the
+horn $\Lambda_f(p)=\partial p\setminus\{f\}$. Right: TopoSpine H3 complement-boundary
+free-face duality deciding free faces in $\le n-\dim(p)$ queries.}
+\label{fig:horn-radial}
+\end{figure}
+
+% ============================================================================
+\section{Metric-Weighted Sparse Hodge Laplacians and Orthogonal Decomposition}
+\label{sec:hodge}
+
+Let $\mathcal{S} = \bigsqcup_{k=0}^d \mathcal{S}_k$ be a reduced cubical spine with
+$n_k = |\mathcal{S}_k|$ cells in degree $k$ and CSC boundary matrices
+$B_k \in \mathbb{R}^{n_{k-1} \times n_k}$ representing $\partial_k$ ($B_{k-1} B_k = 0$).
+Equip the real cochain space $C^k(\mathcal{S};\mathbb{R}) \cong \mathbb{R}^{n_k}$ with a
+strictly positive diagonal metric matrix $W_k = \operatorname{diag}(w_c) \succ 0$
+(for example, combinatorial $W_k = I$, volume-scaled $w_c = 2^{\dim(c)}$, or anisotropic
+geometric lengths/areas) inducing the inner product
+\[
+  \langle u, v \rangle_{W_k} = u^T W_k v.
+\]
+The coboundary operator $d_k : C^k \to C^{k+1}$ is represented in the dual basis by
+$d_k = B_{k+1}^T$, satisfying $d_k \circ d_{k-1} = B_{k+1}^T B_k^T = (B_k B_{k+1})^T = 0$.
+
+\begin{theorem}[$W_k$-Self-Adjoint Weighted Hodge Laplacian and Symmetrization]
+\label{thm:weighted-hodge}
+With respect to the inner products $\langle\cdot,\cdot\rangle_{W_k}$, the adjoint of
+$d_k : (C^k, W_k) \to (C^{k+1}, W_{k+1})$ is
+\[
+  d_k^* = W_k^{-1} B_{k+1} W_{k+1}.
+\]
+Consequently, the $k$-th metric-weighted cochain Hodge Laplacian is
+\begin{equation}
+\label{eq:weighted-hodge}
+  L_k^{(W)} = d_k^* d_k + d_{k-1} d_{k-1}^*
+            = W_k^{-1} B_{k+1} W_{k+1} B_{k+1}^T \;+\; B_k^T W_{k-1}^{-1} B_k W_k.
+\end{equation}
+It satisfies:
+\begin{enumerate}
+\item \textbf{$W_k$-self-adjointness and positive semidefiniteness:}
+$W_k L_k^{(W)} = B_{k+1} W_{k+1} B_{k+1}^T + W_k B_k^T W_{k-1}^{-1} B_k W_k$ is symmetric
+and positive semidefinite over $\mathbb{R}$.
+\item \textbf{Exact up/down orthogonality:}
+$L_k^{\mathrm{up}} L_k^{\mathrm{down}} = 0$ and $L_k^{\mathrm{down}} L_k^{\mathrm{up}} = 0$.
+\item \textbf{Isospectral symmetric congruence:}
+Defining rescaled sparse boundaries $\widetilde{B}_k = W_{k-1}^{-1/2} B_k W_k^{1/2}$, we have
+$\widetilde{B}_{k-1}\widetilde{B}_k = 0$ and
+\begin{equation}
+\label{eq:sym-hodge}
+  \widetilde{L}_k^{(W)} = W_k^{1/2} L_k^{(W)} W_k^{-1/2}
+                        = \widetilde{B}_{k+1}\widetilde{B}_{k+1}^T + \widetilde{B}_k^T\widetilde{B}_k,
+\end{equation}
+which is strictly symmetric positive semidefinite and shares the exact spectrum of $L_k^{(W)}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For all $u \in C^k$ and $v \in C^{k+1}$,
+$\langle d_k u, v \rangle_{W_{k+1}} = (B_{k+1}^T u)^T W_{k+1} v = u^T W_k (W_k^{-1} B_{k+1} W_{k+1} v) = \langle u, d_k^* v \rangle_{W_k}$.
+Substituting $d_k^*$ and $d_{k-1}^* = W_{k-1}^{-1} B_k W_k$ into $d_k^* d_k + d_{k-1} d_{k-1}^*$
+yields~\eqref{eq:weighted-hodge}.
+Multiplying on the left by $W_k$ produces the sum of two symmetric positive-semidefinite
+matrices $B_{k+1} W_{k+1} B_{k+1}^T$ and $(B_k W_k)^T W_{k-1}^{-1} (B_k W_k)$, proving~(1).
+For~(2),
+$L_k^{\mathrm{up}} L_k^{\mathrm{down}} = W_k^{-1} B_{k+1} W_{k+1} (B_{k+1}^T B_k^T) W_{k-1}^{-1} B_k W_k = 0$
+since $B_k B_{k+1} = 0$, and similarly
+$L_k^{\mathrm{down}} L_k^{\mathrm{up}} = B_k^T W_{k-1}^{-1} (B_k B_{k+1}) W_{k+1} B_{k+1}^T = 0$
+because the trailing $W_k$ cancels $W_k^{-1}$!
+For~(3), direct substitution gives
+$W_k^{1/2} L_k^{(W)} W_k^{-1/2} = W_k^{-1/2} B_{k+1} W_{k+1} B_{k+1}^T W_k^{-1/2} + W_k^{1/2} B_k^T W_{k-1}^{-1} B_k W_k^{1/2} = \widetilde{B}_{k+1}\widetilde{B}_{k+1}^T + \widetilde{B}_k^T\widetilde{B}_k$,
+and $\widetilde{B}_{k-1}\widetilde{B}_k = W_{k-2}^{-1/2}(B_{k-1}B_k)W_k^{1/2} = 0$.
+\end{proof}
+
+\begin{proposition}[Commutator Defect of the Missing-$W_k$ Formula]
+\label{prop:defect}
+Suppose an implementation omits the trailing $W_k$ on the down-Laplacian, setting
+$L_k^{\mathrm{bad}} = W_k^{-1} B_{k+1} W_{k+1} B_{k+1}^T + B_k^T W_{k-1}^{-1} B_k$.
+Then:
+(a)~$W_k L_k^{\mathrm{bad}} - (W_k L_k^{\mathrm{bad}})^T = [W_k,\, B_k^T W_{k-1}^{-1} B_k]$,
+which is generically nonzero whenever $W_k$ is not a scalar multiple of $I$; and
+(b)~$L_k^{\mathrm{down,bad}} L_k^{\mathrm{up}} = B_k^T W_{k-1}^{-1} B_k W_k^{-1} B_{k+1} W_{k+1} B_{k+1}^T$,
+which fails to vanish when $W_k^{-1}$ does not commute with the incidence cancellation $B_k B_{k+1}=0$.
+\end{proposition}
+
+\begin{remark}
+This defect is invisible if one tests only combinatorial weights ($W_k = I$) or uniform
+per-dimension weights ($w_c = 2^{\dim(c)}$, where $W_k = 2^k I$ commutes with every
+matrix), which explains why it frequently slips past naive unit tests! Testing with
+anisotropic positive weights immediately exposes defects of $0.53$--$2.35$
+(Table~\ref{tab:weighted}).
+\end{remark}
+
+\begin{theorem}[Weighted Discrete Hodge Decomposition and Betti Recovery]
+\label{thm:decomp}
+For every positive diagonal weight family $W_k \succ 0$ on $\mathcal{S}$, the cochain
+space splits into three pairwise $\langle\cdot,\cdot\rangle_{W_k}$-orthogonal subspaces:
+\begin{equation}
+\label{eq:hodge-decomp}
+  C^k(\mathcal{S};\mathbb{R})
+  = \underbrace{\operatorname{im}(d_{k-1})}_{\text{gradient}}
+    \;\oplus_{W_k}\;
+    \underbrace{\ker\!\big(L_k^{(W)}\big)}_{\text{harmonic}}
+    \;\oplus_{W_k}\;
+    \underbrace{\operatorname{im}(d_k^*)}_{\text{curl}}.
+\end{equation}
+Every $f \in C^k(\mathcal{S};\mathbb{R})$ decomposes uniquely as
+$f = f_{\mathrm{grad}} + f_{\mathrm{curl}} + f_{\mathrm{harm}}$ satisfying the weighted
+Pythagorean identity
+$\|f\|_{W_k}^2 = \|f_{\mathrm{grad}}\|_{W_k}^2 + \|f_{\mathrm{curl}}\|_{W_k}^2 + \|f_{\mathrm{harm}}\|_{W_k}^2$.
+Moreover, $\ker(L_k^{(W)}) \cong H^k(\mathcal{S};\mathbb{R})$, so
+$\dim\ker(L_k^{(W)}) = \beta_k(\mathcal{S};\mathbb{R})$ is completely independent of the
+choice of positive weights $W_k \succ 0$ and invariant under all elementary collapses and
+Horn retractions.
+\end{theorem}
+
+\begin{proof}
+Under the unitary map $\Psi_k : (C^k, \langle\cdot,\cdot\rangle_{W_k}) \to (\mathbb{R}^{n_k}, \langle\cdot,\cdot\rangle_2)$
+given by $\Psi_k(u) = W_k^{1/2} u$, the three subspaces map to
+$\operatorname{im}(\widetilde{B}_k^T)$, $\ker(\widetilde{L}_k^{(W)})$, and
+$\operatorname{im}(\widetilde{B}_{k+1})$.
+Since $\widetilde{B}_k \widetilde{B}_{k+1} = 0$, $\operatorname{im}(\widetilde{B}_k^T) \perp_2 \operatorname{im}(\widetilde{B}_{k+1})$.
+And for any $\widetilde{u}$, $\widetilde{u}^T \widetilde{L}_k^{(W)} \widetilde{u} = \|\widetilde{B}_{k+1}^T\widetilde{u}\|_2^2 + \|\widetilde{B}_k\widetilde{u}\|_2^2 = 0$
+iff $\widetilde{u} \in \ker(\widetilde{B}_{k+1}^T) \cap \ker(\widetilde{B}_k) = (\operatorname{im}(\widetilde{B}_k^T) \oplus \operatorname{im}(\widetilde{B}_{k+1}))^\perp$.
+Pulling back via $\Psi_k^{-1} = W_k^{-1/2}$ gives~\eqref{eq:hodge-decomp}.
+Finally, $\dim\ker(L_k^{(W)}) = n_k - \operatorname{rank}(\widetilde{B}_k) - \operatorname{rank}(\widetilde{B}_{k+1}) = n_k - \operatorname{rank}(B_k) - \operatorname{rank}(B_{k+1}) = \beta_k(\mathcal{S};\mathbb{R})$
+because $W_k^{1/2}$ and $W_{k\pm 1}^{-1/2}$ are invertible diagonal matrices.
+\end{proof}
+
+% ============================================================================
+\section{Conflict-Graph Coloring for Lock-Free Parallel Sparse Waves}
+\label{sec:coloring}
+
+On large cubical spines, updating cell weights or accumulating sparse matrix-vector
+products $B_k x$ and $L_k^{(W)} x$ in parallel suffers write hazards whenever two
+concurrent $k$-cells share a boundary $(k-1)$-face (or a vertex).
+Define the \emph{cell conflict graph} $G_{\mathrm{conf}}(\mathcal{S}_k)$ whose vertices
+are the $k$-cells $\mathcal{S}_k$ and where $(c_i, c_j) \in E$ iff $c_i$ and $c_j$ share
+at least one codimension-$1$ face (\texttt{mode="shared\_face"}) or vertex
+(\texttt{mode="shared\_vertex"}).
+A Welsh--Powell degree-descending greedy coloring partitions $\mathcal{S}_k = \bigsqcup_{r=0}^{\chi_g - 1} \mathcal{B}_r$
+into $\chi_g$ independent sets (parallel waves).
+
+\begin{proposition}[Lock-Free Color-Batched Sparse Matvec Exactness]
+\label{prop:color}
+For any conflict-free partition $\mathcal{S}_k = \bigsqcup_{r=0}^{\chi_g - 1} \mathcal{B}_r$
+with respect to \texttt{shared\_face}, within each wave $\mathcal{B}_r$ no two columns of
+$B_k[:, \mathcal{B}_r]$ share a nonzero row index. Consequently, every wave executes
+embarrassingly in parallel without atomic row locks, and
+\[
+  B_k x = \sum_{r=0}^{\chi_g - 1} B_k[:, \mathcal{B}_r]\, x[\mathcal{B}_r]
+\]
+is exact up to floating-point rounding ($\le 10^{-15}$).
+\end{proposition}
+
+% ============================================================================
+\section{Off-Grid Cubical Embeddings ($\Phi_{\mathrm{bool}}$, $\Phi_{\mathrm{box}}$, $\Phi_{\mathrm{rule}}$)}
+\label{sec:embed}
+
+To apply sparse weighted Hodge operators beyond pre-gridded toy complexes,
+\texttt{topospine.embeddings.cubical\_embed} provides three deterministic cubical embeddings:
+\begin{enumerate}
+\item \textbf{Boolean cube embedding $\Phi_{\mathrm{bool}}$ (\texttt{embed\_bool}):}
+Maps ternary cube arrays over $\{0,1,\star\}^d$ directly into deduplicated
+\texttt{BooleanCube} complexes.
+\item \textbf{Off-grid box-cover embedding $\Phi_{\mathrm{box}}$ (\texttt{embed\_box\_cover}):}
+Given an arbitrary point cloud $X \subset \mathbb{R}^d$, mesh scale $h > 0$, and origin
+$o \in \mathbb{R}^d$, maps each $x \in X$ to the unit-indexed $d$-cube
+$\prod_{i=1}^d [k_i, k_i+1]$ with $k_i = \lfloor (x_i - o_i)/h \rfloor$ (with optional
+$3^d-1$ Chebyshev neighbor dilation). Paired with elementary free-face collapse and
+sparse Hodge verification, \texttt{skeletonize\_point\_cloud} extracts minimal
+homology-preserving 1D/2D spines directly from off-grid clouds.
+\item \textbf{Rule-region embedding $\Phi_{\mathrm{rule}}$ (\texttt{embed\_rule\_boxes}):}
+Given overlapping axis-aligned threshold boxes $\prod_{i=1}^d [a_i, b_i]$ (e.g.,
+decision-tree leaves or safety envelopes), collects all unique sorted breakpoints per
+axis, subdivides every rule box into elementary face-aligned \texttt{GridCube}s so
+overlaps meet strictly along shared faces (guaranteeing $\partial^2 = 0$), and drops
+non-maximal proper faces.
+\end{enumerate}
+
+\begin{example}[Off-Grid Ring + Outlier Whisker vs.\ Overlapping Rule Annulus]
+On the $9$-point off-grid collar + outlier whisker
+$X_9 = \{(0.2,0.2),(1.8,0.3),(2.2,1.2),(1.7,2.1),(0.3,2.2),(0.1,1.1),(-0.7,1.1),(2.4,0.4),(2.3,2.4)\}$,
+$\Phi_{\mathrm{box}}$ ($h=1$) produces $9$ unit squares ($54$ total cells, $\beta=[1,1,0]$).
+Twenty-one elementary free-face collapses strip both the outlier whisker and the $2$-cell
+collar interior, yielding a $12$-cell $1$-cycle spine ($-77.8\%$ cells) with exact
+$\beta=[1,1]$ verified under volume weights $w_c = 2^{\dim(c)}$ (Figure~\ref{fig:offgrid}).
+Similarly, four overlapping $2\text{D}$ rule boxes enclosing $[1,2]^2$ refine via
+$\Phi_{\mathrm{rule}}$ onto breakpoints $(0,1,2,3)\times(0,1,2,3)$ ($48$ cells,
+$\partial^2=0$, $\beta=[1,1,0]$) and collapse cleanly to $12$ cells preserving $\beta=[1,1]$.
+\end{example}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.98\textwidth]{../../docs/talks/figures/fig3_offgrid_skeletonization.png}
+\caption{Live TopoSpine off-grid embeddings: (1)~$\Phi_{\mathrm{box}}$ on the 9-point
+off-grid collar + outlier whisker ($54$ cells, $\beta=[1,1,0]$); (2)~after 21 free-face
+collapses ($12$ cells, $-77.8\%$, exact $\beta=[1,1]$); (3)~$\Phi_{\mathrm{rule}}$ on 4
+overlapping axis-aligned threshold boxes ($48$ cells, $\partial^2=0$, $\beta=[1,1,0]$).}
+\label{fig:offgrid}
+\end{figure}
+
+% ============================================================================
+\section{Empirical Evaluation}
+\label{sec:eval}
+
+All benchmarks below were executed live on \texttt{python/topospine/core/sparse\_hodge.py}
+and \texttt{python/topospine/embeddings/cubical\_embed.py} (Python~3.12, SciPy~1.15.2,
+NumPy, Apple Silicon \texttt{arm64}) across nine complexes ranging from elementary
+cycles to perforated $14\times 14$ multi-hole grids.
+
+\subsection{CSC Sparsity and Collapse Compression}
+
+Table~\ref{tab:csc} reports initial vs.\ collapsed cell counts, CSC boundary nonzeros
+versus dense boundary matrix entries, exact Betti vectors, and end-to-end runtime.
+On the $14\times 14$ $9$-hole grid, CSC storage alone reduces boundary storage from
+$173{,}040$ dense entries to $1{,}588$ nonzeros ($109\times$), and $330$ elementary
+collapses further compress the spine to $180$ nonzeros---a total \textbf{$961\times$}
+reduction relative to dense arrays while recovering exact $\beta = [1, 9]$.
+
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\caption{CSC boundary sparsity and collapse compression across nine cubical complexes
+(all verified $\partial_{k-1}\partial_k = 0$ and weight-invariant exact real Betti $\beta$).}
+\label{tab:csc}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Complex & Cells In & Cells Out & Steps & Dense Ent. & CSC In & CSC Out & Comp.\ vs.\ Dense & Exact $\beta$ \\
+\midrule
+Hollow 4-cycle       & 8   & 8   & 0   & 16      & 8     & 8   & $2.0\times$   & $[1, 1]$ \\
+Filled square        & 9   & 1   & 4   & 20      & 12    & 0   & $\infty$      & $[1]$ \\
+Cube boundary $S^2$  & 26  & 26  & 0   & 168     & 48    & 48  & $3.5\times$   & $[1, 0, 1]$ \\
+7-pt off-grid pinch  & 46  & 12  & 17  & 529     & 74    & 12  & $44.1\times$  & $[1, 1]$ \\
+9-pt off-grid collar & 54  & 12  & 21  & 729     & 90    & 12  & $60.8\times$  & $[1, 1]$ \\
+4-box rule annulus   & 48  & 12  & 18  & 576     & 80    & 12  & $48.0\times$  & $[1, 1]$ \\
+$6\times 6$ 1-hole grid  & 160 & 24  & 68  & 6,400   & 288   & 24  & $266.7\times$ & $[1, 1]$ \\
+$10\times 10$ 4-hole grid & 437 & 81  & 178 & 47,740  & 824   & 84  & $568.3\times$ & $[1, 4]$ \\
+$14\times 14$ 9-hole grid & 832 & 172 & 330 & 173,040 & 1,588 & 180 & $961.3\times$ & $[1, 9]$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\subsection{Weighted Self-Adjointness, Orthogonal Decomposition, and Conflict Coloring}
+
+Table~\ref{tab:weighted} audits anisotropic positive weights $w_c \sim \mathrm{Unif}(0.8, 3.2)$
+on degree-$1$ cochains across the same nine complexes. Our corrected operator
+$L_1^{(W)}$ maintains $\|W_1 L_1^{(W)} - (W_1 L_1^{(W)})^T\|_\infty \le 1.8\times 10^{-15}$
+on every complex, whereas omitting the trailing $W_1$ causes immediate breakdown
+($0.53$--$2.35$). Three-way weighted Hodge decomposition satisfies orthogonality to
+$\le 9.4\times 10^{-14}$, vanishes identically in the harmonic slot whenever $\beta_1=0$
+(filled square and $S^2$), and extracts exact harmonic loop energy whenever $\beta_1 \ge 1$
+(Figure~\ref{fig:hodge-decomp}). Conflict-graph coloring partitions all 1-cells into only
+$2$--$6$ parallel waves with batched sparse matvec error $\le 8.9\times 10^{-16}$.
+
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{3.6pt}
+\caption{Anisotropic weighted Hodge audit ($w_c \sim \mathrm{Unif}(0.8,3.2)$): fixed vs.\
+missing-$W_k$ self-adjointness error, 3-way Hodge orthogonality \& Pythagorean error,
+harmonic energy share, and Welsh--Powell parallel color waves.}
+\label{tab:weighted}
+\begin{tabular}{lrrrrrrr}
+\toprule
+Complex & SA Fixed & SA Bug & Orth.\ Err & Pyth.\ Err & Harm.\ \% & Waves & Batched MV Err \\
+\midrule
+Hollow 4-cycle        & $2.2\times 10^{-16}$ & 0.53 & $6.7\times 10^{-16}$ & $1.8\times 10^{-15}$ & 19.2\% & 2 & $0.0$ \\
+Filled square         & $4.4\times 10^{-16}$ & 0.57 & $1.5\times 10^{-15}$ & $3.6\times 10^{-15}$ & 0.0\%  & 2 & $0.0$ \\
+Cube boundary $S^2$   & $3.3\times 10^{-16}$ & 1.32 & $1.2\times 10^{-15}$ & $1.8\times 10^{-15}$ & 0.0\%  & 3 & $0.0$ \\
+7-pt off-grid pinch   & $8.9\times 10^{-16}$ & 2.10 & $3.1\times 10^{-15}$ & $7.1\times 10^{-15}$ & 0.2\%  & 4 & $5.6\times 10^{-17}$ \\
+9-pt off-grid collar  & $4.4\times 10^{-16}$ & 1.24 & $5.3\times 10^{-15}$ & $1.1\times 10^{-14}$ & 3.5\%  & 4 & $2.2\times 10^{-16}$ \\
+4-box rule annulus    & $4.4\times 10^{-16}$ & 1.41 & $2.3\times 10^{-15}$ & $1.8\times 10^{-15}$ & 0.6\%  & 4 & $1.1\times 10^{-16}$ \\
+$6\times 6$ 1-hole grid  & $1.3\times 10^{-15}$ & 1.68 & $5.8\times 10^{-14}$ & $5.7\times 10^{-14}$ & 2.5\%  & 6 & $4.4\times 10^{-16}$ \\
+$10\times 10$ 4-hole grid & $8.9\times 10^{-16}$ & 2.30 & $9.4\times 10^{-14}$ & $2.3\times 10^{-13}$ & 0.7\%  & 4 & $8.9\times 10^{-16}$ \\
+$14\times 14$ 9-hole grid & $1.8\times 10^{-15}$ & 2.35 & $5.1\times 10^{-14}$ & $0.0$                & 0.7\%  & 5 & $8.9\times 10^{-16}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.96\textwidth]{../../docs/talks/figures/fig4_weighted_hodge_decomposition.png}
+\caption{Left: live $W_1$-orthogonal Hodge energy decomposition on the 9-point collar
+under anisotropic weights, contrasting fixed self-adjointness error ($8.9\times 10^{-16}$)
+against the missing-$W_k$ bug ($1.12$). Right: Welsh--Powell 4-wave coloring of all 27
+collar 1-cells for lock-free parallel sparse matvecs ($2.2\times 10^{-16}$ error).}
+\label{fig:hodge-decomp}
+\end{figure}
+
+% ============================================================================
+\section{Next Steps and Research Roadmap}
+\label{sec:next}
+
+While \texttt{sparse\_hodge.py} and \texttt{cubical\_embed.py} close the dense-SVD and
+metric-weight gaps for small-to-medium spines, four concrete engineering and mathematical
+steps remain to scale weighted Hodge spectra to million-cell 3D volumes:
+\begin{enumerate}
+\item \textbf{Matrix-free iterative harmonic \& spectral-gap solvers ($10^5$--$10^6$ cells):}
+Replace the least-squares projection in \texttt{hodge\_decompose} with matrix-free
+preconditioned LSQR / conjugate-gradient-on-normal-equations (CGNR) and shift-invert
+LOBPCG on $\widetilde{L}_k^{(W)}$ using color-batched CSC matvecs.
+\item \textbf{Weighted persistent Hodge Laplacians on $\varepsilon$-relaxed spines:}
+Combine native C11 \texttt{horn\_geo} ($\varepsilon$-homological reduction of $100^3$--$128^3$
+volumes~\cite{paperH}) with weighted persistent Laplacians~\cite{memoli2022persistent} to
+track both harmonic kernels (Betti persistence) and non-harmonic spectral gaps (geometric
+bottlenecks) across filtration scales.
+\item \textbf{Native C11 / GPU color-wave kernels:}
+Port Welsh--Powell wave scheduling directly into \texttt{third\_party/espresso/tools/}
+so multi-threaded C11 or CUDA threads process every wave $\mathcal{B}_r$ without atomics.
+\item \textbf{Zero-axiom Lean~4 formalization over $\mathbb{Q}$:}
+Extend \texttt{TopoSpine.Boundary} and \texttt{TopoSpine.CoverNonInvariance} to prove
+rational weighted Hodge self-adjointness and up/down orthogonality formally inside Lean~4.
+\end{enumerate}
+
+\begin{thebibliography}{9}
+\bibitem{eckmann1944harmonische}
+B.~Eckmann, ``Harmonische Funktionen und Randwertaufgaben in einem Komplex,''
+\emph{Commentarii Mathematici Helvetici}, vol.~17, pp.~240--255, 1944.
+
+\bibitem{horak2013spectra}
+D.~Horak and J.~Jost, ``Spectra of combinatorial Laplace operators on simplicial complexes,''
+\emph{Advances in Mathematics}, vol.~244, pp.~303--336, 2013.
+
+\bibitem{kaczynski2004computational}
+T.~Kaczynski, K.~Mischaikow, and M.~Mrozek,
+\emph{Computational Homology}, Springer, 2004.
+
+\bibitem{lim2020hodge}
+L.-H.~Lim, ``Hodge Laplacians on graphs,''
+\emph{SIAM Review}, vol.~62, no.~3, pp.~685--715, 2020.
+
+\bibitem{memoli2022persistent}
+F.~M\'emoli, Z.~Wan, and Y.~Wang, ``Persistent Laplacians: properties, algorithms and implications,''
+\emph{SIAM Journal on Mathematics of Data Science}, vol.~4, no.~2, pp.~858--884, 2022.
+
+\bibitem{schaub2020random}
+M.~T.~Schaub, A.~R.~Benson, P.~Horn, G.~Lippner, and A.~Jadbabaie,
+``Random walks on simplicial complexes and the normalized Hodge 1-Laplacian,''
+\emph{SIAM Review}, vol.~62, no.~2, pp.~353--391, 2020.
+
+\bibitem{paperD}
+A.~J.~Coppola, ``TopoSpine Paper~D: Relative Embedding Spines and Combinatorial Hodge Operators,''
+\emph{TopoSpine Preprint Series}, 2026.
+
+\bibitem{paperH}
+A.~J.~Coppola, ``Breaking the Million-Point Optimization Barrier with Berkeley ABC and Horn Retractions,''
+\emph{TopoSpine Preprint Series}, Paper~H, 2026.
+\end{thebibliography}
+
+\end{document}

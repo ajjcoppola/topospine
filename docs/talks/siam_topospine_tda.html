@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TopoSpine — SIAM / Applied Algebraic Topology Lecture Deck</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body, {
+      delimiters: [
+        {left: '$$', right: '$$', display: true},
+        {left: '\\[', right: '\\]', display: true},
+        {left: '$', right: '$', display: false},
+        {left: '\\(', right: '\\)', display: false}
+      ],
+      throwOnError: false
+    });"></script>
+  <style>
+    :root {
+      --navy: #102A43;
+      --slate: #334E68;
+      --muted: #627D98;
+      --teal: #0E7C7B;
+      --teal-bg: #E6F4F3;
+      --coral: #C53030;
+      --coral-bg: #FDECEC;
+      --amber: #D97706;
+      --amber-bg: #FEF3C7;
+      --blue: #2563EB;
+      --bg: #F1F5F9;
+      --card: #F8FAFC;
+      --border: #CBD5E1;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #0B1929;
+      color: var(--navy);
+      overflow: hidden;
+    }
+
+    /* Viewport & 16:9 Stage */
+    .stage {
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px 18px 58px 18px;
+    }
+
+    .slide {
+      display: none;
+      width: min(1240px, calc((100vh - 76px) * 16 / 9));
+      aspect-ratio: 16 / 9;
+      background: #FFFFFF;
+      border-radius: 10px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+      overflow: hidden;
+      flex-direction: column;
+      position: relative;
+    }
+    .slide.active { display: flex; }
+
+    /* Slide Header */
+    .slide-header {
+      background: var(--navy);
+      color: #FFFFFF;
+      padding: 14px 30px;
+      border-bottom: 4px solid var(--teal);
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+    .slide-header h2 {
+      font-size: 1.38rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .slide-header .subtitle {
+      font-size: 0.85rem;
+      color: var(--teal-bg);
+      font-weight: 500;
+    }
+
+    /* Slide Body */
+    .slide-body {
+      flex: 1;
+      padding: 18px 30px 14px 30px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      gap: 10px;
+    }
+
+    /* Slide Footer */
+    .slide-footer {
+      height: 30px;
+      padding: 0 30px;
+      border-top: 1px solid #E2E8F0;
+      background: #F8FAFC;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    /* Title Slide */
+    .title-banner {
+      background: linear-gradient(135deg, var(--navy) 0%, #1B3B5C 100%);
+      color: #FFFFFF;
+      padding: 34px 40px 26px 40px;
+      border-bottom: 6px solid var(--teal);
+    }
+    .title-banner h1 {
+      font-size: 2.05rem;
+      line-height: 1.18;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+    .title-banner .sub {
+      font-size: 1.05rem;
+      color: #A7F3D0;
+      font-weight: 600;
+    }
+    .title-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 40px 6px 40px;
+      color: var(--slate);
+      font-size: 0.98rem;
+    }
+    .pillars {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      padding: 10px 40px 22px 40px;
+      flex: 1;
+      align-items: stretch;
+    }
+    .pillar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--teal);
+      border-radius: 8px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .pillar h3 { font-size: 0.98rem; color: var(--navy); }
+    .pillar p { font-size: 0.84rem; color: var(--slate); line-height: 1.45; }
+
+    /* Grids & Cards */
+    .cols-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; }
+    .cols-60-40 { display: grid; grid-template-columns: 1.42fr 1fr; gap: 18px; align-items: center; }
+    .cols-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
+    }
+    .card.teal { background: var(--teal-bg); border-color: var(--teal); }
+    .card.coral { background: var(--coral-bg); border-color: var(--coral); }
+    .card.amber { background: var(--amber-bg); border-color: var(--amber); }
+    .card h3 {
+      font-size: 0.96rem;
+      color: var(--navy);
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+
+    ul.clean { padding-left: 18px; display: flex; flex-direction: column; gap: 7px; }
+    ul.clean li { font-size: 0.87rem; line-height: 1.42; color: var(--slate); }
+    ul.clean.compact li { font-size: 0.81rem; line-height: 1.36; }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: var(--teal-bg);
+      color: var(--navy);
+      border: 1px solid var(--teal);
+      vertical-align: middle;
+    }
+    .badge.amber { background: var(--amber-bg); border-color: var(--amber); }
+    .badge.coral { background: var(--coral-bg); border-color: var(--coral); color: var(--coral); }
+
+    .fig-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+      flex: 1;
+      min-height: 0;
+    }
+    .fig-wrap img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      border-radius: 6px;
+      border: 1px solid #E2E8F0;
+      background: #FFFFFF;
+    }
+
+    .eq-box {
+      background: #FFFFFF;
+      border: 1.5px solid var(--teal);
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin: 6px 0;
+      text-align: center;
+      font-size: 0.98rem;
+    }
+
+    .callout {
+      background: var(--teal-bg);
+      border: 1.5px solid var(--teal);
+      border-radius: 8px;
+      padding: 11px 16px;
+      font-size: 0.88rem;
+      line-height: 1.45;
+      color: var(--navy);
+      text-align: center;
+    }
+
+    code {
+      font-family: "JetBrains Mono", "SFMono-Regular", Menlo, monospace;
+      font-size: 0.84em;
+      background: #E2E8F0;
+      padding: 1px 4px;
+      border-radius: 3px;
+      color: var(--navy);
+    }
+
+    /* Bottom Navigation Controls */
+    .controls {
+      position: fixed;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(16, 42, 67, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      padding: 6px 14px;
+      color: #FFFFFF;
+      font-size: 0.82rem;
+      z-index: 100;
+      backdrop-filter: blur(8px);
+    }
+    .controls button {
+      background: rgba(255, 255, 255, 0.12);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 999px;
+      padding: 5px 12px;
+      cursor: pointer;
+      font-size: 0.8rem;
+      font-weight: 600;
+      transition: background 0.15s;
+    }
+    .controls button:hover { background: var(--teal); }
+    .progress-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      background: var(--teal);
+      transition: width 0.2s ease;
+      z-index: 200;
+    }
+
+    /* Overview Mode */
+    body.overview { overflow: auto; }
+    body.overview .stage {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+      gap: 20px;
+      height: auto;
+      padding: 24px 24px 80px 24px;
+      align-items: start;
+    }
+    body.overview .slide {
+      display: flex;
+      width: 100%;
+      cursor: pointer;
+      border: 2px solid transparent;
+    }
+    body.overview .slide.active { border-color: var(--teal); }
+
+    /* Print to PDF: 1 slide per landscape page */
+    @media print {
+      @page { size: 1280px 720px; margin: 0; }
+      html, body { background: #FFFFFF; overflow: visible; }
+      .controls, .progress-bar { display: none !important; }
+      .stage { display: block; padding: 0; height: auto; }
+      .slide {
+        display: flex !important;
+        width: 1280px;
+        height: 720px;
+        border-radius: 0;
+        box-shadow: none;
+        page-break-after: always;
+        break-after: page;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="progress-bar" id="progressBar"></div>
+
+  <main class="stage" id="stage">
+    <!-- SLIDE 1: TITLE -->
+    <section class="slide active" data-title="Title">
+      <div class="title-banner">
+        <h1>TopoSpine: Horn-Minimized Cubical Spines<br/>for Certified Logic Synthesis and Sparse TDA</h1>
+        <div class="sub">SIAM / Applied Algebraic Topology Lecture Deck &nbsp;&bull;&nbsp; Claim-Ledger Verified</div>
+      </div>
+      <div class="title-meta">
+        <div><strong>Alan J. Coppola</strong> &nbsp;&mdash;&nbsp; TopoSpine Project (December 2026)</div>
+        <div>
+          <span class="badge">Claims C0–C64</span>
+          <span class="badge">Lean 4: 15 Modules, 0 Custom Axioms</span>
+        </div>
+      </div>
+      <div class="pillars">
+        <div class="pillar">
+          <h3>1. Algebraic Topology</h3>
+          <p>Horn retractions $\Lambda_f(p)=\partial p\setminus\{f\}$, machine-checked $Q_4$ cover non-invariance, and $W_k$-self-adjoint sparse weighted Hodge Laplacians.</p>
+        </div>
+        <div class="pillar" style="border-top-color: var(--blue);">
+          <h3>2. Certified Logic Synthesis</h3>
+          <p>Native C11 TLS Espresso-Horn &amp; patched Berkeley ABC <code>horn_sop</code>: 100% formal <code>cec</code> equivalence, 369/369 bit-identical PLA baseline, monotone exact cube wins.</p>
+        </div>
+        <div class="pillar" style="border-top-color: var(--amber);">
+          <h3>3. Scalable 3D &amp; Off-Grid TDA</h3>
+          <p>Off-grid $\Phi_{\mathrm{box}}/\Phi_{\mathrm{rule}}$ cubical skeletonization and $64^3$ fuzzy $\varepsilon$-homological collapse ($94.2$–$99.5\%$ reduction, exact $\chi$ preserved).</p>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>TopoSpine Lecture Deck &middot; Use &larr; / &rarr; or Space to navigate &middot; Press O for grid overview</span>
+        <span>1 / 10</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: DUAL BOTTLENECK -->
+    <section class="slide" data-title="The Dual Bottleneck">
+      <header class="slide-header">
+        <h2>The Dual Bottleneck in Logic Synthesis and Cubical TDA</h2>
+        <span class="subtitle">Motivation &amp; Unified Thesis</span>
+      </header>
+      <div class="slide-body">
+        <div class="cols-2">
+          <div class="card">
+            <h3>Boolean &amp; EDA Bottleneck</h3>
+            <ul class="clean">
+              <li>High-dimensional cube arrays $\{0,1,\star\}^n$ suffer from dense prime enumeration and cyclic-core stalls (<code>sccc</code>-stall in Espresso <code>REDUCE</code>, <span class="badge">C54</span>).</li>
+              <li>Unconstrained ON-set covering alters Betti numbers ($\beta_0, \beta_1$) and Euler characteristic $\chi$ even among <strong>minimum-cardinality prime covers</strong> (<span class="badge">C62</span>).</li>
+              <li>Single-face covering collapse is vacuous on the 2007 core and $8^3$ solid blobs (<span class="badge">C21</span>).</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Cubical TDA Bottleneck</h3>
+            <ul class="clean">
+              <li>Volumetric complexes ($16^3$–$64^3$) and off-grid box covers blow up dense $O(N^3)$ boundary/Hodge SVD reductions (<span class="badge">C30</span>).</li>
+              <li>On noisy $64^3$ volumes ($\pm 0.08$), exact $\varepsilon=0$ collapses stall at just $0.4$–$2.7\%$ reduction (<span class="badge">C61</span>).</li>
+              <li>Blind cell deletion silently destroys homology unless guarded by fail-closed certificates.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="callout">
+          <strong>Unified Thesis:</strong> Replace blind cell deletion with <strong>Horn retractions</strong> $\Lambda_f(p) = \partial p \setminus \{f\}$ &mdash; preserving homology/cohomology exactly (or within a declared $\varepsilon$ bottleneck bound) while compressing both Boolean covers and 3D cubical complexes under zero-axiom Lean 4 and native C11 certificates.
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>TopoSpine &middot; SIAM / Applied Algebraic Topology</span>
+        <span>2 / 10</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 3: COVER NON-INVARIANCE -->
+    <section class="slide" data-title="Cover Non-Invariance (Lean 4)">
+      <header class="slide-header">
+        <h2>Why Unconstrained Minimization Fails Topology</h2>
+        <span class="subtitle">Lean 4 Machine-Checked &middot; C62</span>
+      </header>
+      <div class="slide-body">
+        <div class="cols-60-40" style="flex:1; min-height:0;">
+          <div class="fig-wrap" style="height:100%;">
+            <img src="figures/fig2_cover_noninvariance_q4.svg" alt="Q4 Cover Non-Invariance" />
+          </div>
+          <div class="card" style="height:100%; display:flex; flex-direction:column; justify-content:space-between;">
+            <div>
+              <h3>Theorem (<code>TopoSpine.CoverNonInvariance</code>)</h3>
+              <ul class="clean compact">
+                <li><strong>Min-Cardinality Prime $\beta_0$ ($n=4$):</strong> $|U|=10$, $\mathrm{opt}=4$. $\mathcal{M}_A$ ($\chi=1, \beta=[1,0,0]$) vs. $\mathcal{M}_B$ ($\chi=2, \beta=[2,0,0]$).</li>
+                <li><em>Sharpness:</em> Exhaustive audit of all $255$ Boolean functions in $Q_3$ proves $n=4$ is minimal for min prime covers.</li>
+                <li><strong>Vertex-Irredundant $\beta_1$ ($n=4$):</strong> $|U|=12$. 4-square ring $\mathcal{C}_{\mathrm{ring}}$ ($\chi=0, \beta=[1,1,0]$) vs. tree $\mathcal{C}_{\mathrm{tree}}$ ($\chi=1, \beta=[1,0,0]$).</li>
+                <li><em>Structural obstruction:</em> No vertex-irredundant 1D edge cover can ever have $\beta_1 > 0$; $\dim \ge 2$ cubes are required.</li>
+              </ul>
+            </div>
+            <div>
+              <span class="badge">Zero custom axioms</span>
+              <span class="badge">Zero sorry</span>
+              <span class="badge">native_decide</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>lean/TopoSpine/CoverNonInvariance.lean &middot; python/topospine/examples/cover_noninvariance.py</span>
+        <span>3 / 10</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 4: H1-H4 THEOREMS -->
+    <section class="slide" data-title="Horn-Chain Theorems H1–H4">
+      <header class="slide-header">
+        <h2>The Four Horn-Chain Theorems (TopoSpine H1–H4)</h2>
+        <span class="subtitle">Constructive Free-Face Geometry &middot; C49–C52</span>
+      </header>
+      <div class="slide-body">
+        <div class="fig-wrap" style="max-height:60%;">
+          <img src="figures/fig1_horn_retraction_geometry.svg" alt="H1 Radial Retraction and H3 Complement Duality" />
+        </div>
+        <div class="cols-2">
+          <ul class="clean compact">
+            <li><strong>H1 (Horn Retraction):</strong> $\Lambda_f(p)=\partial p\setminus\{f\}$ covers $100\%$ of ON-minterms, preserves $H^*(K;\mathbb{F}_2)$, and strictly beats single-face swap (<code>horn_beats_single_swap_5x4</code>).</li>
+            <li><strong>H2 (Cylinder &amp; Cone-Prism):</strong> $\mathrm{opt}(CC\times I^m)=\mathrm{opt}(CC)$ and $\mathrm{opt}((F\times\{0\})\cup(Q_n\times\{1\}))=1+\mathrm{opt}(F)$.</li>
+          </ul>
+          <ul class="clean compact">
+            <li><strong>H3 (Complement Free-Face Duality):</strong> Free faces decided in $\le n-\dim(p)$ complement queries without enumerating global primes $P(F)$.</li>
+            <li><strong>H4 (Controlled Collapsible Chains):</strong> Preserves cohomology &amp; filtration-compatible persistence; exposes certified window $L=\max(L_{\mathrm{MIS}},\lceil z_{\mathrm{LP}}\rceil)\le \mathrm{opt}\le U$.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>lean/TopoSpine/HornChains.lean &middot; python/topospine/cover/horn_chains.py</span>
+        <span>4 / 10</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 5: WEIGHTED HODGE LAPLACIAN MATH -->
+    <section class="slide" data-title="Sparse Weighted Hodge Laplacians">
+      <header class="slide-header">
+        <h2>Sparse CSC Boundaries &amp; Metric-Weighted Hodge Laplacians</h2>
+        <span class="subtitle">Algebraic Operator Theory &middot; C63</span>
+      </header>
+      <div class="slide-body" style="justify-content:center; gap:14px;">
+        <div class="cols-2">
+          <div class="card">
+            <h3>Fixed $W_k$-Self-Adjoint Weighted Cochain Laplacian</h3>
+            <p style="font-size:0.84rem; color:var(--slate); margin-bottom:8px;">
+              Given oriented CSC boundaries $\partial_k : C_k(\mathcal{S};\mathbb{R}) \to C_{k-1}(\mathcal{S};\mathbb{R})$ ($\partial_{k-1}\partial_k = 0$) and positive diagonal weights $W_k = \operatorname{diag}(w_c) \succ 0$:
+            </p>
+            <div class="eq-box">
+              $$L_k^{(W)} = \underbrace{W_k^{-1}\partial_{k+1} W_{k+1}\partial_{k+1}^T}_{L_k^{\mathrm{up}} = d_k^* d_k} + \underbrace{\partial_k^T W_{k-1}^{-1}\partial_k \color{#C53030}{\mathbf{W_k}}}_{L_k^{\mathrm{down}} = d_{k-1} d_{k-1}^*}$$
+            </div>
+            <div class="card coral" style="margin-top:10px; padding:10px 12px;">
+              <p style="font-size:0.8rem; color:var(--navy);">
+                <strong style="color:var(--coral);">Sherlock Algebraic Catch:</strong> Omitting the trailing $W_k$ breaks $W_k$-self-adjointness ($\|W_1 L_1 - (W_1 L_1)^T\|_\infty = 1.12$ under anisotropic cell weights). With $W_k$ restored, error drops to $8.9\times 10^{-16}$.
+              </p>
+            </div>
+          </div>
+          <div class="card">
+            <h3>Symmetrized Isospectral Form &amp; Hodge Theorem</h3>
+            <p style="font-size:0.84rem; color:var(--slate); margin-bottom:6px;">
+              Define rescaled boundaries $\widetilde{\partial}_k = W_{k-1}^{-1/2} \partial_k W_k^{1/2}$ (still satisfying $\widetilde{\partial}_{k-1}\widetilde{\partial}_k = 0$):
+            </p>
+            <div class="eq-box">
+              $$\widetilde{L}_k^{(W)} = W_k^{1/2} L_k^{(W)} W_k^{-1/2} = \widetilde{\partial}_{k+1}\widetilde{\partial}_{k+1}^T + \widetilde{\partial}_k^T\widetilde{\partial}_k \succeq 0$$
+            </div>
+            <p style="font-size:0.84rem; color:var(--slate); margin-top:10px;">
+              <strong>Exact $W_k$-Orthogonal Decomposition:</strong>
+            </p>
+            <div class="eq-box" style="border-color:var(--blue);">
+              $$C^k(\mathcal{S};\mathbb{R}) = \operatorname{im}(d_{k-1}) \;\oplus_{W_k}\; \ker\!\big(L_k^{(W)}\big) \;\oplus_{W_k}\; \operatorname{im}(d_k^*)$$
+              $$\dim \ker\!\big(L_k^{(W)}\big) = \beta_k(\mathcal{S};\mathbb{R}) \qquad \forall\, W_k \succ 0$$
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>python/topospine/core/sparse_hodge.py &middot; tests/test_sparse_hodge_and_embeddings.py</span>
+        <span>5 / 10</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 6: WEIGHTED HODGE & COLORING FIGURE -->
+    <section class="slide" data-title="Hodge Decomposition & Parallel Waves">
+      <header class="slide-header">
+        <h2>Harmonic Flow Decomposition &amp; Conflict-Graph Parallel Waves</h2>
+        <span class="subtitle">Live TopoSpine Computation &middot; C63</span>
+      </header>
+      <div class="slide-body">
+        <div class="fig-wrap" style="max-height:74%;">
+          <img src="figures/fig4_weighted_hodge_decomposition.svg" alt="Weighted Hodge Decomposition and Conflict Coloring" />
+        </div>
+        <div class="cols-2">
+          <div class="card" style="padding:9px 13px;">
+            <p style="font-size:0.81rem; color:var(--slate);"><strong>3-Way $W_1$-Orthogonal Flow Split:</strong> Separates gradient, curl, and harmonic loop energy with Pythagorean error $7.1\times 10^{-15}$ and orthogonality $6.7\times 10^{-15}$.</p>
+          </div>
+          <div class="card" style="padding:9px 13px;">
+            <p style="font-size:0.81rem; color:var(--slate);"><strong>Welsh-Powell Conflict Coloring:</strong> 27 collar 1-cells split into 4 conflict-free parallel waves; color-batched sparse matvec matches direct CSC to $2.2\times 10^{-16}$.</p>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>tutorials/run_tutorial_10.py &middot; python/topospine/core/sparse_hodge.py</span>
+        <span>6 / 10</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 7: OFF-GRID EMBEDDINGS -->
+    <section class="slide" data-title="Off-Grid Cubical Embeddings">
+      <header class="slide-header">
+        <h2>Off-Grid Cubical Embeddings ($\Phi_{\mathrm{bool}}, \Phi_{\mathrm{box}}, \Phi_{\mathrm{rule}}$)</h2>
+        <span class="subtitle">Point Clouds &amp; Rule Regions &middot; C64</span>
+      </header>
+      <div class="slide-body">
+        <div class="fig-wrap" style="max-height:70%;">
+          <img src="figures/fig3_offgrid_skeletonization.svg" alt="Off-Grid Cubical Embeddings and Skeletonization" />
+        </div>
+        <div class="cols-3">
+          <div class="card" style="padding:10px 12px;">
+            <h3 style="font-size:0.86rem; margin-bottom:4px;">$\Phi_{\mathrm{bool}}$ (<code>embed_bool</code>)</h3>
+            <p style="font-size:0.79rem; color:var(--slate);">Maps ternary cube arrays $\{0,1,\star\}^n$ into deduplicated <code>BooleanCube</code> complexes.</p>
+          </div>
+          <div class="card" style="padding:10px 12px;">
+            <h3 style="font-size:0.86rem; margin-bottom:4px;">$\Phi_{\mathrm{box}}$ (<code>skeletonize_point_cloud</code>)</h3>
+            <p style="font-size:0.79rem; color:var(--slate);">Quantizes off-grid $X \subset \mathbb{R}^d$, collapses $54 \to 12$ cells in 21 steps, preserves $\beta = [1,1]$.</p>
+          </div>
+          <div class="card" style="padding:10px 12px;">
+            <h3 style="font-size:0.86rem; margin-bottom:4px;">$\Phi_{\mathrm{rule}}$ (<code>embed_rule_boxes</code>)</h3>
+            <p style="font-size:0.79rem; color:var(--slate);">Subdivides overlapping threshold boxes on common axis breakpoints into valid face-aligned <code>GridCube</code>s.</p>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>python/topospine/embeddings/cubical_embed.py</span>
+        <span>7 / 10</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 8: NATIVE C11 ESPRESSO & ABC -->
+    <section class="slide" data-title="Native C11 Espresso-Horn & Patched ABC">
+      <header class="slide-header">
+        <h2>Native C11 Espresso-Horn &amp; Patched Berkeley ABC 1.01</h2>
+        <span class="subtitle">Hardware-Grade Logic Synthesis &middot; C59–C60</span>
+      </header>
+      <div class="slide-body">
+        <div class="fig-wrap" style="max-height:74%;">
+          <img src="figures/fig5_espresso_abc_benchmarks.svg" alt="Native C11 Espresso-Horn and Patched ABC Benchmarks" />
+        </div>
+        <div class="cols-2">
+          <div class="card" style="padding:9px 13px;">
+            <p style="font-size:0.81rem; color:var(--slate);"><strong>C11 TLS Espresso-Horn (<code>horn.c</code>):</strong> 0 TSan races; 369/369 bit-identical Berkeley PLAs; monotone exact cube wins (<code>misex3</code> $-10$, <code>ex1010</code> $-7$, <code>pdc</code> $-6$).</p>
+          </div>
+          <div class="card" style="padding:9px 13px;">
+            <p style="font-size:0.81rem; color:var(--slate);"><strong>Patched ABC (<code>horn_sop</code>):</strong> 100% formal <code>cec</code> equivalence ($3.0$–$4.5\times$ chain throughput); $-12$ to $-15$ AIG AND gates under 5% fuzzy-DC (<code>APPROX-EPS</code>).</p>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>third_party/espresso/espresso/horn.c &middot; third_party/abc_horn/abcHorn.c</span>
+        <span>8 / 10</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 9: 64^3 FUZZY 3D GEOMETRY -->
+    <section class="slide" data-title="64³ Noisy 3D Fuzzy Horn Geometry">
+      <header class="slide-header">
+        <h2>Large $64^3$ Noisy 3D Volumes: Exact Stall vs. $\varepsilon$-Homological Horn</h2>
+        <span class="subtitle">Native C11 horn_geo &middot; C61</span>
+      </header>
+      <div class="slide-body">
+        <div class="fig-wrap" style="max-height:74%;">
+          <img src="figures/fig6_fuzzy_3d_geometry.svg" alt="64^3 Noisy 3D Fuzzy Horn Benchmarks" />
+        </div>
+        <div class="cols-2">
+          <div class="card teal" style="padding:9px 13px;">
+            <p style="font-size:0.81rem; color:var(--navy);"><strong>94.2–99.5% Compression:</strong> Persistence-relaxed $\varepsilon=0.15$ collapse escapes the $\varepsilon=0$ noise stall ($0.4$–$2.7\%$) while preserving exact $\chi \in \{1, 0, 2, -1\}$.</p>
+          </div>
+          <div class="card amber" style="padding:9px 13px;">
+            <p style="font-size:0.81rem; color:var(--navy);"><strong>Fail-Closed Verification:</strong> <code>ApproxHomologyCertificate</code> enforces exact total-space $\chi$ + declared bottleneck bound $\le \varepsilon$; rejects dishonest exact claims.</p>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>third_party/espresso/tools/horn_geo.c &middot; python/topospine/checkers/approx_homology.py</span>
+        <span>9 / 10</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 10: VERIFICATION & CONTRACTS -->
+    <section class="slide" data-title="Verification Discipline & Contracts">
+      <header class="slide-header">
+        <h2>Verification Discipline &amp; Separation of Contracts</h2>
+        <span class="subtitle">Trusted Kernel vs. Untrusted Search &middot; C22, C59–C64</span>
+      </header>
+      <div class="slide-body" style="justify-content:space-around;">
+        <!-- Clean inline SVG pipeline diagram -->
+        <svg viewBox="0 0 1040 175" style="width:100%; max-height:175px;">
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#334E68" />
+            </marker>
+          </defs>
+          <!-- Input -->
+          <rect x="18" y="45" width="210" height="84" rx="10" fill="#F8FAFC" stroke="#102A43" stroke-width="2" />
+          <text x="123" y="78" text-anchor="middle" font-size="15" font-weight="700" fill="#102A43">Input Complex</text>
+          <text x="123" y="102" text-anchor="middle" font-size="12" fill="#334E68">PLAs / AIGs / 64³ / Φ_box</text>
+
+          <!-- Arrow 1 -->
+          <line x1="228" y1="87" x2="296" y2="87" stroke="#334E68" stroke-width="2.5" marker-end="url(#arrow)" />
+
+          <!-- Search -->
+          <rect x="302" y="45" width="236" height="84" rx="10" fill="#F8FAFC" stroke="#102A43" stroke-width="2" />
+          <text x="420" y="78" text-anchor="middle" font-size="15" font-weight="700" fill="#102A43">Untrusted Search Engine</text>
+          <text x="420" y="102" text-anchor="middle" font-size="12" fill="#334E68">C11 Horn / ABC / Collapse</text>
+
+          <!-- Branch arrows -->
+          <path d="M 538 87 L 585 87 L 585 42 L 642 42" fill="none" stroke="#0E7C7B" stroke-width="2.5" marker-end="url(#arrow)" />
+          <path d="M 538 87 L 585 87 L 585 132 L 642 132" fill="none" stroke="#D97706" stroke-width="2.5" marker-end="url(#arrow)" />
+
+          <!-- EXACT Contract -->
+          <rect x="650" y="10" width="370" height="66" rx="10" fill="#E6F4F3" stroke="#0E7C7B" stroke-width="2.2" />
+          <text x="835" y="37" text-anchor="middle" font-size="15" font-weight="700" fill="#102A43">EXACT Contract (Fail-Closed)</text>
+          <text x="835" y="59" text-anchor="middle" font-size="12" fill="#0E7C7B">Formal cec · Exact H* &amp; β_k · Zero-gap L=U · Lean 4</text>
+
+          <!-- APPROX-EPS Contract -->
+          <rect x="650" y="98" width="370" height="66" rx="10" fill="#FEF3C7" stroke="#D97706" stroke-width="2.2" />
+          <text x="835" y="125" text-anchor="middle" font-size="15" font-weight="700" fill="#102A43">APPROX-EPS Contract (Fail-Closed)</text>
+          <text x="835" y="147" text-anchor="middle" font-size="12" fill="#92400E">Exact χ + Declared Bottleneck / Distortion Bound ≤ ε</text>
+        </svg>
+
+        <div class="cols-2">
+          <div class="card">
+            <h3>Formal Kernel (Lean 4, Zero Custom Axioms)</h3>
+            <ul class="clean compact">
+              <li><strong>15 Lean 4 modules</strong> built by <code>lake build</code> CI gate: zero <code>sorry</code>, zero custom <code>axiom</code>s (<code>#print axioms</code> verified).</li>
+              <li>Proves H1–H4 (<code>HornChains</code>), <code>sccc</code>-stall escape (<code>RothEspressoHorn</code>), and $Q_4$ Cover Non-Invariance (<code>CoverNonInvariance</code>).</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Reproducible Artifact &amp; Open Research</h3>
+            <ul class="clean compact">
+              <li>160+ passing <code>pytest</code> checks + runnable Tutorials 01–10 (<code>tutorials/run_tutorial_10.py</code>).</li>
+              <li><strong>Conjecture E1 (Open):</strong> Lifting Horn-certified SOP/cut retractions directly to Forman / simple-homotopy rewrites on native AIG DAG cuts.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>TopoSpine Project &middot; github.com/ajjcoppola/topospine &middot; Thank You!</span>
+        <span>10 / 10</span>
+      </div>
+    </section>
+  </main>
+
+  <nav class="controls" aria-label="Slide controls">
+    <button id="btnPrev">&larr; Prev</button>
+    <span id="counter">1 / 10</span>
+    <button id="btnNext">Next &rarr;</button>
+    <button id="btnOverview">Grid (O)</button>
+    <button id="btnPrint">Print / PDF</button>
+  </nav>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const counter = document.getElementById('counter');
+    const progressBar = document.getElementById('progressBar');
+    let current = 0;
+
+    function show(idx) {
+      current = Math.max(0, Math.min(slides.length - 1, idx));
+      slides.forEach((s, i) => s.classList.toggle('active', i === current));
+      counter.textContent = `${current + 1} / ${slides.length}`;
+      progressBar.style.width = `${((current + 1) / slides.length) * 100}%`;
+    }
+
+    document.getElementById('btnPrev').onclick = () => show(current - 1);
+    document.getElementById('btnNext').onclick = () => show(current + 1);
+    document.getElementById('btnOverview').onclick = () => document.body.classList.toggle('overview');
+    document.getElementById('btnPrint').onclick = () => {
+      document.body.classList.remove('overview');
+      window.print();
+    };
+
+    slides.forEach((s, i) => {
+      s.addEventListener('click', () => {
+        if (document.body.classList.contains('overview')) {
+          document.body.classList.remove('overview');
+          show(i);
+        }
+      });
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+        e.preventDefault();
+        show(current + 1);
+      } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+        e.preventDefault();
+        show(current - 1);
+      } else if (e.key === 'Home') {
+        show(0);
+      } else if (e.key === 'End') {
+        show(slides.length - 1);
+      } else if (e.key.toLowerCase() === 'o') {
+        document.body.classList.toggle('overview');
+      } else if (e.key === 'Escape') {
+        document.body.classList.remove('overview');
+      }
+    });
+
+    show(0);
+  </script>
+</body>
+</html>

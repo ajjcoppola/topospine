@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ep 01: The Original Horn Idea — TopoSpine Track 1</title><style>
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #102A43; background: #F8FAFC; margin: 0; line-height: 1.65; }
+header { background: linear-gradient(135deg, #0B192C 0%, #102A43 100%); color: #fff; padding: 2.2rem 1.5rem; border-bottom: 4px solid #0E7C7B; }
+header .wrap { max-width: 1080px; margin: 0 auto; }
+header h1 { margin: 0 0 0.4rem 0; font-size: 1.95rem; }
+header p { margin: 0; color: #CBD5E1; font-size: 1.02rem; }
+main { max-width: 1080px; margin: 2rem auto; padding: 0 1.5rem 3rem 1.5rem; }
+.card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.15rem; margin: 1.2rem 0 2rem 0; }
+.card { background: #fff; border: 1px solid #E2E8F0; border-radius: 12px; padding: 1.15rem 1.25rem; box-shadow: 0 2px 8px rgba(16,42,67,0.05); }
+.card h3 { margin: 0 0 0.4rem 0; font-size: 1.08rem; color: #102A43; }
+.card p { margin: 0.3rem 0 0.7rem 0; font-size: 0.92rem; color: #334E68; }
+.tag { display: inline-block; font-size: 0.75rem; font-weight: 700; padding: 0.15rem 0.5rem; border-radius: 999px; background: #E6FFFA; color: #0E7C7B; margin-bottom: 0.45rem; }
+.tag.deferred { background: #FEF3C7; color: #B45309; }
+.btn { display: inline-block; font-size: 0.85rem; font-weight: 600; color: #fff; background: #0E7C7B; padding: 0.36rem 0.72rem; border-radius: 7px; text-decoration: none; margin: 0.2rem 0.3rem 0.2rem 0; }
+.btn.sec { background: #102A43; }
+.btn.amber { background: #D97706; }
+article { background: #fff; border: 1px solid #E2E8F0; border-radius: 12px; padding: 2rem 2.2rem; box-shadow: 0 2px 10px rgba(16,42,67,0.05); }
+img.hero { width: 100%; border-radius: 10px; border: 1px solid #CBD5E1; margin: 1rem 0; }
+video { width: 100%; border-radius: 10px; border: 1px solid #1E293B; background: #0B192C; margin: 0.8rem 0; }
+table { width: 100%; border-collapse: collapse; margin: 1.1rem 0; font-size: 0.92rem; }
+th, td { border: 1px solid #CBD5E1; padding: 0.5rem 0.65rem; text-align: left; }
+th { background: #102A43; color: #fff; }
+tr:nth-child(even) { background: #F8FAFC; }
+pre { background: #0F172A; color: #E2E8F0; padding: 1rem; border-radius: 8px; overflow-x: auto; font-size: 0.88rem; }
+code { background: #EEF2F6; color: #0F172A; padding: 0.1rem 0.32rem; border-radius: 4px; font-size: 0.88em; }
+pre code { background: transparent; color: inherit; padding: 0; }
+blockquote { border-left: 4px solid #0E7C7B; background: #F0FDFA; margin: 1rem 0; padding: 0.65rem 1rem; color: #134E4A; border-radius: 0 8px 8px 0; }
+nav.top { margin-bottom: 1.2rem; font-size: 0.92rem; }
+nav.top a { color: #0E7C7B; font-weight: 600; text-decoration: none; margin-right: 1rem; }
+</style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'$',right:'$',display:false}]});"></script>
+</head>
+<body>
+<header><div class="wrap"><h1>Ep 01: The Original Horn Idea</h1><p>TopoSpine Track 1: The Million-Point &amp; Million-Cube Trace</p></div></header>
+<main>
+<nav class="top"><a href="../../index.html">&larr; Back to Media &amp; Series Portal</a> <a href="../../youtube/ep01_script.md">YouTube Teleprompter Script (.md)</a> <a href="../ep01_original_horn_idea.md">Raw Markdown (.md)</a></nav>
+<article><img class="hero" src="../../whiteboards/wb01_horn_to_million_point.jpg" alt="Ep 01: The Original Horn Idea"/><h3>Manim Animation Preview</h3><video controls preload="metadata" src="../../manim/rendered/ep01_horn_retraction.mp4"></video><h1>Episode 01: The Original Horn Idea — How Squeezing a Cube Preserves Every Hole</h1>
+<p><strong>Track 1 (Million-Point &amp; Million-Cube Trace) — Initial Breakthrough Blog Article (1 of 6)</strong></p>
+<p><strong>Springboard Release:</strong> <a href="../../../releases/v0.1-horn-springboard/index.html"><code>releases/v0.1-horn-springboard/</code></a> · <strong>Launch Overview:</strong> <a href="ep00_announcing_topospine.md"><code>ep00_announcing_topospine.md</code></a></p>
+<p><strong>Breakthrough Paper:</strong> <strong>Paper A</strong> — <em>Horn Retraction, Roth Extremals, and Espresso-Horn for Certified Cyclic-Core Covering</em> (<code>papers/A-cyclic-core/main.pdf</code>, Wave-1 companion <strong>Paper E</strong>)</p>
+<p><strong>Companion Seminars:</strong> <code>seminar1_horn_and_lean4.pdf</code> · <code>papers/A-cyclic-core/talk/main.pdf</code></p>
+<p><strong>Whiteboard:</strong> <code>series/track1-million-point/whiteboards/wb01_horn_to_million_point.jpg</code></p>
+<p><strong>Manim Scene:</strong> <code>series/track1-million-point/manim/ep01_horn_retraction.py</code> (<code>ep01_horn_retraction.mp4</code>)</p>
+<p><strong>Claim Ledger:</strong> C45–C56</p>
+<hr/>
+<h2>The Problem That Started Everything</h2>
+<p>Suppose you have a massive cubical complex—a Boolean logic ON-set in $\{0,1\}^n$, a 3D CAD voxel grid, a cryo-EM protein density map, or a spacetime lattice of quantum error syndromes. It has hundreds of thousands or millions of cubes, and you want to <strong>shrink it dramatically</strong> before running an optimizer, homology engine, or downstream CAD/ML solver.</p>
+<p>In classical algebraic topology (Whitehead&#x27;s <em>simple-homotopy theory</em>, 1939), the cleanest move on Earth is an <strong>elementary free-face collapse</strong>:</p>
+<blockquote>Find a maximal $k$-cube $p$ that has an exposed $(k-1)$-face $f \subset \partial p$ owned by <strong>no other cube</strong> in the complex. Remove the pair $(f, p)$.</blockquote>
+<p>Geometrically, you are pushing the open face $f$ straight through the solid interior of $p$ onto the remaining $2k-1$ faces—the <strong>cubical horn</strong></p>
+<p>\[</p>
+<p>\Lambda_f(p) = \partial p \setminus \{f\}.</p>
+<p>\]</p>
+<p>In Paper G (Theorem 1), we write out the explicit radial $\ell_\infty$ strong deformation retraction $H: p \times [0,1] \to p$ from the center of the exposed face $f$ onto $\Lambda_f(p)$. Because it is a <em>strong deformation retraction</em>, every homotopy group, every Betti number $\beta_k$, every cohomology ring $H^*(K; \mathbb{F}_2)$, and the Euler characteristic $\chi(K)$ remain <strong>strictly identical</strong>.</p>
+<hr/>
+<h2>Why Naive Single-Face Swaps Fail in Covering Mode (The Coppola–Weiss 2007 Lesson)</h2>
+<p>Back in <strong>Coppola–Weiss (2007)</strong>, the tempting question for Boolean logic minimization was: <em>if $(f, p)$ is a free-face pair, can we simply replace the top cube $p$ with a single opposite face, or delete $p$ directly?</em></p>
+<p>In <strong>homotopy mode</strong> (pure TDA), deleting $(f, p)$ works beautifully.</p>
+<p>In <strong>covering mode</strong> (Boolean logic synthesis, CAD, rule minimization), deleting $p$ <strong>exposes uncovered minterms</strong> unless you keep its boundary—and replacing $p$ by only <em>one</em> opposite face leaves corners uncovered or inflates the cover cost!</p>
+<p>Our key insight in TopoSpine (Claim <strong>C49</strong>) was to stop fighting the horn and <strong>use the entire active horn</strong>:</p>
+<p>\[</p>
+<p>R_f(p) = \{f, p\} \quad \Longrightarrow \quad \mathcal{C}&#x27; = (\mathcal{C} \setminus \{p\}) \cup \Lambda_f(p).</p>
+<p>\]</p>
+<p>Look at what happens simultaneously when you replace $p$ by its active horn $\Lambda_f(p) = \partial p \setminus \{f\}$:</p>
+<ol>
+<li><strong>100% ON-set coverage is preserved unconditionally:</strong> Every vertex (minterm) of a $k$-cube $p$ ($k \ge 1$) lies on $\partial p \setminus \{f\}$ because the face opposite $f$ covers the other half of $p$&#x27;s vertices, and the $2k-2$ side faces connect both halves!</li>
+<li>*<em>Exact cohomology $H^</em>(K; \mathbb{F}_2)$ is preserved:** Removing the solid interior of $p$ and its open face $f$ leaves $\Lambda_f(p)$ as an exact deformation retract.</li>
+<li><strong>It strictly dominates single-face swaps:</strong> On exhaustive Layer-0 $n=5$ cyclic cores (Claim <strong>C49</strong>), Horn retraction recovers exact optimality on <strong><code>94.3%</code></strong> of cores vs. <code>92.6%</code> for single-face swaps, and on the minimal $5\times 4$ 3-cube witness (proven in Lean 4: <code>HornChains.horn_beats_single_swap_5x4</code>), single-face swap gets stuck at cost <code>3</code> while Horn retraction via a side face achieves the exact optimum <code>2</code>!</li>
+<li><strong>Non-vacuous in covering mode:</strong> On both the Coppola–Weiss 2007 core (<code>9</code> Horn steps, max dimension <code>2 → 1</code>, $H^*$ preserved) and synthetic 3D solids (<code>132</code> steps on an $8^3$ blob, top 3-cubes <code>81 → 27</code>), <code>HornRetractionCollapsePass</code> makes real progress where naive covering-aware collapse is vacuous (Claims <strong>C55–C56</strong>).</li>
+</ol>
+<hr/>
+<h2>The Breakthrough in Paper A: Theorems H1–H4 and Espresso-Horn (E1)</h2>
+<p>Once you see that free faces are <strong>higher-dimensional Roth extremals</strong>—surviving in over <strong>95%</strong> of nontrivial $n=5$ cyclic cores long after $0$-dimensional essentials vanish—the entire Horn theory snaps into place (<strong>Paper A</strong>, <code>papers/A-cyclic-core/main.pdf</code>):</p>
+<table>
+<tr><th>Theorem</th><th>Mathematical Breakthrough</th><th>Why It Launches TopoSpine</th></tr>
+<tr><td><strong>H1 (Horn Retraction)</strong></td><td>$\mathcal{C} \mapsto (\mathcal{C} \setminus \{f_{\mathrm{top}}\}) \cup \Lambda_f(f_{\mathrm{top}})$ preserves 100% residual ON-set coverage and $H^*(K; \mathbb{F}_2)$</td><td>Non-vacuous covering reduction + exact cohomology witness (<code>C49</code>, <code>C55–C56</code>)</td></tr>
+<tr><td><strong>H2 (Cylinder / Cone-Prism)</strong></td><td>$\mathcal{C} \times I^m$ preserves primes, free faces, $H^*$, and $\mathrm{opt}$; cone-prism roof adds exact offset $+1$</td><td>Compositional lifting &amp; certified regression generators (<code>C50</code>)</td></tr>
+<tr><td><strong>H3 (Complement Duality)</strong></td><td>$f &lt; p \in P(F)$ is free iff every external normal reflection meets $F^c$ ($\le n - \dim(p)$ queries)</td><td><strong>Zero prime enumeration</strong> — unlocks $n=20..32$, native C11 Espresso, and ABC (<code>C51</code>)</td></tr>
+<tr><td><strong>H4 (Controlled Horn Chains)</strong></td><td>Exact / approx / probabilistic chains preserving $H^*$ and filtration persistence curves; $U = L_{\mathrm{MIS}}$ certifies opt in 0 B&amp;B</td><td>Powers both certified logic covering and million-point 3D homology (<code>C52</code>)</td></tr>
+<tr><td><strong>E1 (<code>sccc</code>-Stall Escape)</strong></td><td>Horn split escapes Espresso <code>REDUCE</code>/<code>sccc</code> local minima (<code>5×4</code> witness: stuck cost <code>3 →</code> opt <code>2</code>) + tightened window $L = \max(L_{\mathrm{MIS}}, \lceil z_{\mathrm{LP}} \rceil) \le \mathrm{opt} \le U$</td><td>Directly improves on 38-year Berkeley Espresso plateaus, proved in Lean 4 (<code>C53–C54</code>)</td></tr>
+</table>
+<p>Every core lemma in H1–H4 and E1 is machine-checked in Lean 4 (<code>HornChains.lean</code>, <code>RothEspressoHorn.lean</code>, <strong>zero <code>sorry</code></strong>) and wired straight into <code>TopoSpine</code>&#x27;s <code>PassManager.covering_horn()</code> (<strong>Paper E</strong>, <code>papers/E-tda-horn-programs/main.pdf</code>).</p>
+<hr/>
+<h2>Try It Live in 10 Seconds</h2>
+<pre><code>PYTHONPATH=.:python python -c &quot;
+from applications.medical.pipeline import reduce_2007_horn
+res = reduce_2007_horn()
+print(res[&#x27;name&#x27;], &#x27;cells:&#x27;, res[&#x27;cells_before&#x27;], &#x27;-&gt;&#x27;, res[&#x27;cells_after&#x27;],
+      &#x27;max_dim:&#x27;, res[&#x27;max_dim_before&#x27;], &#x27;-&gt;&#x27;, res[&#x27;max_dim_after&#x27;],
+      &#x27;betti:&#x27;, res[&#x27;betti_before&#x27;], &#x27;-&gt;&#x27;, res[&#x27;betti_after&#x27;])
+&quot;</code></pre>
+<hr/>
+<h2>What Comes Next?</h2>
+<p>Wait—if Horn retraction preserves both coverage <em>and</em> topology, a sharp reader should immediately ask:</p>
+<blockquote><em>&quot;Why bother preserving topology during Boolean minimization at all? Doesn&#x27;t any minimum-cardinality prime-implicant cover of the same ON-set automatically have the same Betti numbers?&quot;</em></blockquote>
+<p>In <strong>Episode 02</strong>, we prove—with <strong>zero custom axioms and zero <code>sorry</code> in Lean 4</strong>—that the answer is a shocking <strong>NO</strong>.</p></article>
+</main></body></html>

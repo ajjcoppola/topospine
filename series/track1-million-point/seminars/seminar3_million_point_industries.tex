@@ -1,0 +1,108 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\usetheme{Madrid}
+\usecolortheme{default}
+\usepackage{amsmath,amssymb,booktabs,graphicx}
+\definecolor{Navy}{HTML}{102A43}
+\definecolor{Teal}{HTML}{0E7C7B}
+\definecolor{Coral}{HTML}{D64545}
+\setbeamercolor{structure}{fg=Navy}
+\setbeamercolor{frametitle}{bg=Navy,fg=white}
+\setbeamercolor{title}{bg=Navy,fg=white}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}[frame number]
+
+\title[TopoSpine Seminar 3]{Breaking the Million-Point Barrier Across CAD, CompBio \& Quantum}
+\subtitle{Track 1 Seminar Lecture 3 of 3 --- $\varepsilon$-Persistence, Mayer--Vietoris Tiling \& Practical API}
+\author{Alan J. Coppola}
+\institute{Optngn Software --- TopoSpine Project}
+\date{December 2026}
+
+\begin{document}
+
+\begin{frame}
+\titlepage
+\end{frame}
+
+\begin{frame}{Whiteboard: One Million Points, Three Industries}
+\centering
+\includegraphics[width=0.88\linewidth]{../whiteboards/wb04_industrial_1M_workflow.jpg}
+\end{frame}
+
+\begin{frame}{Why Exact Collapses Stall on Noise \& How 2-Pass Mayer--Vietoris Wins}
+\begin{columns}[T]
+\column{0.48\linewidth}
+\textbf{The Noise Stall ($\varepsilon = 0$):}
+\begin{itemize}
+  \item Microscopic $\pm 0.08$ sensor ripples break strict filtration equality $g(f)=g(p)$ everywhere.
+  \item Exact $\varepsilon = 0$ collapses stall at only \textbf{0.4\%--3.3\%} reduction!
+\end{itemize}
+\vspace{0.3em}
+\textbf{Persistence-Relaxed Horn Pairs ($|g(p)-g(f)| \le \varepsilon$):}
+\begin{itemize}
+  \item Every step remains a genuine 3D simple-point Horn collapse $\implies$ \textbf{exact total-space $\chi$ and $H^*$ preserved!}
+  \item Bottleneck perturbation bounded by $d_B \le \Delta_{\max} \le \varepsilon$ with \textbf{fail-closed JSON certificate verification}.
+\end{itemize}
+\column{0.50\linewidth}
+\textbf{Race-Free 2-Pass Mayer--Vietoris Tiling:}
+\begin{enumerate}
+  \item \textbf{Pass 1 (8 Threads, Lock-Free):} Split $100^3$ or $128^3$ volume into $2\times 2\times 2$ tiles with a 1-voxel halo lock (\texttt{seam\_lock}). Each core collapses its interior independently.
+  \item \textbf{Pass 2 (Seam Reconciliation):} Unlock the thin seam planes and sweep the remaining $\sim 5\%$ skeleton in a few milliseconds!
+\end{enumerate}
+\begin{block}{Scaling Bonus}
+As volume-to-seam ratio grows ($64^3 \to 100^3 \to 128^3$), 8-core speedup \textbf{improves monotonically} up to \textbf{3.79$\times$}!
+\end{block}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Live Scaling Past 1,000,000 ($100^3$) and 2,097,152 ($128^3$) Points (C65)}
+\centering
+\includegraphics[width=0.92\linewidth]{../../../papers/H-million-point-abc-horn/fig_million_point_scaling.png}
+\end{frame}
+
+\begin{frame}{Live 1,000,000-Point Industrial Suite: CAD, CompBio \& Quantum (C66)}
+\centering
+\includegraphics[width=0.94\linewidth]{../../examples/fig_industrial_million_point.png}
+\end{frame}
+
+\begin{frame}{Drop-In Practical API \& Clean Handoff to Deferred Track 2}
+\begin{block}{5-Line Drop-In Python API (Zero-Copy C11 Binary I/O)}
+\ttfamily\small
+from topospine.applications.million\_point import reduce\_volume\_native\\
+cert, skel = reduce\_volume\_native(mask, filt, eps\_persistence=0.15, nthreads=8)
+\end{block}
+\begin{itemize}
+  \item \textbf{CAD Genus-3 Cooling Manifold ($100^3$):} $252{,}304 \to 974$ (\textbf{99.6\%}), \textbf{17.33 ms} ($3.81\times$), $\chi = -2 \to -2$.
+  \item \textbf{CompBio Cryo-EM Capsid + Pore ($100^3$):} $184{,}064 \to 4{,}657$ (\textbf{97.5\%}), \textbf{16.59 ms} ($3.53\times$), $\chi = 0 \to 0$.
+  \item \textbf{CompBio Vascular Anastomosis ($100^3$):} $12{,}217 \to 1{,}342$ (\textbf{89.0\%}), \textbf{2.99 ms}, loop intact ($\chi=0$).
+  \item \textbf{Quantum Surface-Code Spacetime ($100^3$):} $34{,}728 \to 1{,}170$ (\textbf{96.6\%}), \textbf{4.21 ms}, logical genus-2 ($\chi=-1$) + $4\times 4$ Toric CSS ($k=2$).
+\end{itemize}
+\vspace{0.2em}
+\textbf{Reproduce Live:} \texttt{python series/examples/run\_industrial\_million\_point.py}\\
+\textbf{Deferred Track 2:} Metric-Weighted Sparse Hodge Laplacians (\texttt{papers/G-weighted-hodge-laplacians/main.pdf}) activate once Track 1 is deployed in the field!
+\end{frame}
+
+\begin{frame}{Three-Pillar CAD Expansion (Claim C67)}
+\centering
+\includegraphics[width=0.92\linewidth]{../whiteboards/wb05_three_pillar_cad.jpg}
+\end{frame}
+
+\begin{frame}{Three-Pillar CAD — Live Metrics (C67)}
+\begin{block}{Dedicated package: \texttt{applications/cad/}}
+Physical (3-manifolds + STL) $\cdot$ VLSI (1M-gcell M1--M16 + ISPD \texttt{.gr}) $\cdot$ Functional (Verilog $\to$ Yosys $\to$ ABC)
+\end{block}
+\begin{itemize}
+  \item \textbf{Physical:} $64^3$ gyroid / flange / manifold --- $46$--$99.1\%$ reduction, exact $\chi$ preserved.
+  \item \textbf{VLSI:} $128\times128\times16$ free-space $218{,}285\to16{,}706$ ($92.3\%$, $21.5\,\mathrm{ms}$); ISPD skeleton routing \textbf{12/12}, \textbf{$56\times$}.
+  \item \textbf{Functional:} CPU/GPU/TPU/compiler RTL --- \textbf{100\% SAT \texttt{cec}}; Layer-0 $n=20$/$n=32$ ($18\to9$).
+\end{itemize}
+\vspace{0.2em}
+\textbf{Reproduce:} \texttt{python series/examples/run\_cad\_three\_pillars.py}\\
+\textbf{Tests:} \texttt{pytest tests/test\_cad\_three\_pillars.py} (11/11)
+\end{frame}
+
+\begin{frame}{One-Year Push (Episode 00)}
+\centering
+\includegraphics[height=0.72\textheight]{../whiteboards/wb00_announcing_topospine.jpg}
+\end{frame}
+
+\end{document}

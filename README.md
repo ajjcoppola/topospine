@@ -2,14 +2,17 @@
 
 Certificate-carrying cubical / simplicial synthesis and Boolean covering solvers:
 exact Layer-0 minimization (Horn retraction, Roth extremals, Espresso-Horn),
-mode-aware pass managers, Lean~4 witnesses, and TDA spine/tower pipelines.
+mode-aware pass managers, Lean~4 witnesses, native C11 `horn_geo` / ABC `horn_sop`,
+and industrial CAD / CompBio / Quantum workflows.
 
-**Status (2026-11-24):** Papers **A** (Horn / Roth / Espresso-Horn) and **E** (TDA
-programs + classic Espresso / ABC-Horn SOP) are the Wave~1 arXiv tranche. Paper **B**
-documents the pass manager; single-face covering vacuity (C21) is historical and
-**superseded** by Horn covering (C56). Papers **C**/**D** are empirical companions
-(Wave~2 / deferred). See [`docs/claim-ledger.md`](docs/claim-ledger.md) and
-[`docs/arxiv-ae-freeze.md`](docs/arxiv-ae-freeze.md).
+**Status (2026-12-15):** **Springboard Release `v0.1-horn-springboard`** live at
+[`releases/v0.1-horn-springboard/index.html`](releases/v0.1-horn-springboard/index.html)
+(Announcement blog + whiteboards, breakthrough Horn theory **Paper A** + Wave-1 companion **Paper E**,
+**Seminar 1** + Paper A talk, and **Episode 01** Horn blog). Claim ledger through **C67**
+(three-pillar CAD). Papers **A**/**E** are Wave~1; **H** covers million-point ABC Horn;
+**G** (weighted Hodge) is Track-2 deferred. Full media portal:
+[`series/track1-million-point/index.html`](series/track1-million-point/index.html).
+See [`docs/claim-ledger.md`](docs/claim-ledger.md).
 
 ## Papers
 

@@ -363,7 +363,12 @@ static void *tile_worker(void *arg) {
 
 int main(int argc, char **argv) {
     const char *kind = "torus";
+    const char *custom_name = NULL;
+    const char *in_mask_path = NULL;
+    const char *in_filt_path = NULL;
+    const char *out_mask_path = NULL;
     int n = 32;
+    int sx = -1, sy = -1, sz = -1;
     double eps_pers = 0.05;
     double eps_vol = 0.0;
     double noise_amp = 0.08;
@@ -372,7 +377,14 @@ int main(int argc, char **argv) {
 
     for (int i = 1; i < argc; i++) {
         if (strcmp(argv[i], "--kind") == 0 && i + 1 < argc) kind = argv[++i];
+        else if (strcmp(argv[i], "--name") == 0 && i + 1 < argc) custom_name = argv[++i];
         else if (strcmp(argv[i], "--n") == 0 && i + 1 < argc) n = atoi(argv[++i]);
+        else if (strcmp(argv[i], "--shape") == 0 && i + 3 < argc) {
+            sx = atoi(argv[++i]); sy = atoi(argv[++i]); sz = atoi(argv[++i]);
+        }
+        else if (strcmp(argv[i], "--in-mask") == 0 && i + 1 < argc) in_mask_path = argv[++i];
+        else if (strcmp(argv[i], "--in-filt") == 0 && i + 1 < argc) in_filt_path = argv[++i];
+        else if (strcmp(argv[i], "--out-mask") == 0 && i + 1 < argc) out_mask_path = argv[++i];
         else if (strcmp(argv[i], "--eps") == 0 && i + 1 < argc) eps_pers = atof(argv[++i]);
         else if (strcmp(argv[i], "--eps-vol") == 0 && i + 1 < argc) eps_vol = atof(argv[++i]);
         else if (strcmp(argv[i], "--noise") == 0 && i + 1 < argc) noise_amp = atof(argv[++i]);
@@ -380,12 +392,53 @@ int main(int argc, char **argv) {
         else if (strcmp(argv[i], "--seed") == 0 && i + 1 < argc) seed = (uint64_t)atoll(argv[++i]);
     }
     if (nthreads < 1) nthreads = 1;
+    if (sx <= 0 || sy <= 0 || sz <= 0) { sx = n; sy = n; sz = n; }
+    int min_dim = sx < sy ? (sx < sz ? sx : sz) : (sy < sz ? sy : sz);
 
-    int sx = n, sy = n, sz = n;
     size_t total = (size_t)sx * (size_t)sy * (size_t)sz;
     uint8_t *mask = (uint8_t *)calloc(total, 1);
     float *filt = (float *)calloc(total, sizeof(float));
-    generate_shape(kind, sx, sy, sz, noise_amp, seed, mask, filt);
+    if (!mask || !filt) {
+        fprintf(stderr, "horn_geo: allocation failed for %zu voxels\n", total);
+        free(mask); free(filt);
+        return 2;
+    }
+
+    if (in_mask_path != NULL) {
+        FILE *fm = fopen(in_mask_path, "rb");
+        if (!fm) {
+            fprintf(stderr, "horn_geo: cannot open --in-mask %s\n", in_mask_path);
+            free(mask); free(filt);
+            return 2;
+        }
+        size_t got = fread(mask, 1, total, fm);
+        fclose(fm);
+        if (got != total) {
+            fprintf(stderr, "horn_geo: short read on --in-mask (%zu vs %zu)\n", got, total);
+            free(mask); free(filt);
+            return 2;
+        }
+        for (size_t i = 0; i < total; i++) mask[i] = mask[i] ? 1 : 0;
+        if (in_filt_path != NULL) {
+            FILE *ff = fopen(in_filt_path, "rb");
+            if (!ff) {
+                fprintf(stderr, "horn_geo: cannot open --in-filt %s\n", in_filt_path);
+                free(mask); free(filt);
+                return 2;
+            }
+            size_t gotf = fread(filt, sizeof(float), total, ff);
+            fclose(ff);
+            if (gotf != total) {
+                fprintf(stderr, "horn_geo: short read on --in-filt (%zu vs %zu)\n", gotf, total);
+                free(mask); free(filt);
+                return 2;
+            }
+        } else {
+            for (size_t i = 0; i < total; i++) filt[i] = mask[i] ? 0.5f : 1.0f;
+        }
+    } else {
+        generate_shape(kind, sx, sy, sz, noise_amp, seed, mask, filt);
+    }
 
     long v_before = 0;
     for (size_t i = 0; i < total; i++) v_before += mask[i];
@@ -419,7 +472,7 @@ int main(int argc, char **argv) {
     double pass1_ms = 0.0, pass2_ms = 0.0;
     int tx = 1, ty = 1, tz = 1;
 
-    if (nthreads > 1 && n >= 12) {
+    if (nthreads > 1 && min_dim >= 12) {
         tx = 2; ty = 2; tz = (nthreads >= 8) ? 2 : 1;
         int ntiles = tx * ty * tz;
         uint8_t *seam_lock = (uint8_t *)calloc(total, 1);
@@ -516,10 +569,28 @@ int main(int argc, char **argv) {
                          : (eps_pers > 0.0) ? "ApproxHomologyPersistence"
                          : "ExactHomologyBoundedCover";
 
+    if (out_mask_path != NULL) {
+        FILE *fo = fopen(out_mask_path, "wb");
+        if (!fo) {
+            fprintf(stderr, "horn_geo: cannot open --out-mask %s\n", out_mask_path);
+            free(mask); free(filt);
+            return 2;
+        }
+        fwrite(mask, 1, total, fo);
+        fclose(fo);
+    }
+
+    char label_buf[256];
+    if (custom_name != NULL) {
+        snprintf(label_buf, sizeof(label_buf), "%s", custom_name);
+    } else {
+        snprintf(label_buf, sizeof(label_buf), "%s_%d", kind, n);
+    }
+
     printf(
         "{\n"
         "  \"type\": \"ApproxHomologyCertificate\",\n"
-        "  \"name\": \"%s_%d\",\n"
+        "  \"name\": \"%s\",\n"
         "  \"contract\": \"%s\",\n"
         "  \"shape\": [%d, %d, %d],\n"
         "  \"exact_persistence_isomorphism\": %s,\n"
@@ -545,7 +616,7 @@ int main(int argc, char **argv) {
         "  \"pass2_seam_ms\": %.3f,\n"
         "  \"wall_ms\": %.3f\n"
         "}\n",
-        kind, n, contract, sx, sy, sz,
+        label_buf, contract, sx, sy, sz,
         (eps_pers == 0.0 && fuzzy_removed == 0) ? "true" : "false",
         (fuzzy_removed == 0) ? "true" : "false",
         eps_pers, max_delta, max_delta,

@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ep 05: CAD, CompBio &amp; Quantum at 10^6 Points — TopoSpine Track 1</title><style>
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #102A43; background: #F8FAFC; margin: 0; line-height: 1.65; }
+header { background: linear-gradient(135deg, #0B192C 0%, #102A43 100%); color: #fff; padding: 2.2rem 1.5rem; border-bottom: 4px solid #0E7C7B; }
+header .wrap { max-width: 1080px; margin: 0 auto; }
+header h1 { margin: 0 0 0.4rem 0; font-size: 1.95rem; }
+header p { margin: 0; color: #CBD5E1; font-size: 1.02rem; }
+main { max-width: 1080px; margin: 2rem auto; padding: 0 1.5rem 3rem 1.5rem; }
+.card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.15rem; margin: 1.2rem 0 2rem 0; }
+.card { background: #fff; border: 1px solid #E2E8F0; border-radius: 12px; padding: 1.15rem 1.25rem; box-shadow: 0 2px 8px rgba(16,42,67,0.05); }
+.card h3 { margin: 0 0 0.4rem 0; font-size: 1.08rem; color: #102A43; }
+.card p { margin: 0.3rem 0 0.7rem 0; font-size: 0.92rem; color: #334E68; }
+.tag { display: inline-block; font-size: 0.75rem; font-weight: 700; padding: 0.15rem 0.5rem; border-radius: 999px; background: #E6FFFA; color: #0E7C7B; margin-bottom: 0.45rem; }
+.tag.deferred { background: #FEF3C7; color: #B45309; }
+.btn { display: inline-block; font-size: 0.85rem; font-weight: 600; color: #fff; background: #0E7C7B; padding: 0.36rem 0.72rem; border-radius: 7px; text-decoration: none; margin: 0.2rem 0.3rem 0.2rem 0; }
+.btn.sec { background: #102A43; }
+.btn.amber { background: #D97706; }
+article { background: #fff; border: 1px solid #E2E8F0; border-radius: 12px; padding: 2rem 2.2rem; box-shadow: 0 2px 10px rgba(16,42,67,0.05); }
+img.hero { width: 100%; border-radius: 10px; border: 1px solid #CBD5E1; margin: 1rem 0; }
+video { width: 100%; border-radius: 10px; border: 1px solid #1E293B; background: #0B192C; margin: 0.8rem 0; }
+table { width: 100%; border-collapse: collapse; margin: 1.1rem 0; font-size: 0.92rem; }
+th, td { border: 1px solid #CBD5E1; padding: 0.5rem 0.65rem; text-align: left; }
+th { background: #102A43; color: #fff; }
+tr:nth-child(even) { background: #F8FAFC; }
+pre { background: #0F172A; color: #E2E8F0; padding: 1rem; border-radius: 8px; overflow-x: auto; font-size: 0.88rem; }
+code { background: #EEF2F6; color: #0F172A; padding: 0.1rem 0.32rem; border-radius: 4px; font-size: 0.88em; }
+pre code { background: transparent; color: inherit; padding: 0; }
+blockquote { border-left: 4px solid #0E7C7B; background: #F0FDFA; margin: 1rem 0; padding: 0.65rem 1rem; color: #134E4A; border-radius: 0 8px 8px 0; }
+nav.top { margin-bottom: 1.2rem; font-size: 0.92rem; }
+nav.top a { color: #0E7C7B; font-weight: 600; text-decoration: none; margin-right: 1rem; }
+</style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'$',right:'$',display:false}]});"></script>
+</head>
+<body>
+<header><div class="wrap"><h1>Ep 05: CAD, CompBio &amp; Quantum at 10^6 Points</h1><p>TopoSpine Track 1: The Million-Point &amp; Million-Cube Trace</p></div></header>
+<main>
+<nav class="top"><a href="../../index.html">&larr; Back to Media &amp; Series Portal</a> <a href="../../youtube/ep05_script.md">YouTube Teleprompter Script (.md)</a> <a href="../ep05_industrial_cad_compbio_quantum.md">Raw Markdown (.md)</a></nav>
+<article><img class="hero" src="../../whiteboards/wb05_three_pillar_cad.jpg" alt="Ep 05: CAD, CompBio &amp; Quantum at 10^6 Points"/><h1>Episode 05: One Million Points, Three Industries — Live Workflows for CAD, CompBio &amp; Quantum</h1>
+<p><strong>Track 1 (Million-Point &amp; Million-Cube Trace) — Blog Article 5 of 6</strong></p>
+<p><strong>Whiteboard:</strong> <code>series/track1-million-point/whiteboards/wb04_industrial_1M_workflow.jpg</code> &amp; <code>wb05_three_pillar_cad.jpg</code></p>
+<p><strong>Live Code:</strong> <code>python/topospine/applications/million_point.py</code>, <code>series/examples/run_industrial_million_point.py</code></p>
+<p><strong>Live Figure:</strong> <code>series/examples/fig_industrial_million_point.png</code></p>
+<hr/>
+<h2>Turning a Fast C11 Engine into a Drop-In Practical Tool</h2>
+<p>A fast benchmark binary is only half the battle. To make TopoSpine immediately useful on real engineering, biological, and physics data, we added <strong>zero-copy raw binary volume I/O</strong> (<code>--in-mask</code>, <code>--in-filt</code>, <code>--out-mask</code>, <code>--shape</code>) to <code>third_party/espresso/tools/horn_geo.c</code> and wrapped it in a single Python call:</p>
+<pre><code>from topospine.applications.million_point import reduce_volume_native
+
+cert, skeleton = reduce_volume_native(
+    mask,                # any 3D NumPy bool/uint8 array (e.g. 100x100x100)
+    filtration,          # optional 3D float32 density/SDF map in [0, 1]
+    eps_persistence=0.15,
+    nthreads=8,
+    name=&quot;my_industrial_volume&quot;,
+)
+# Automatically verified by fail-closed verify_approx_homology_cert(cert)!</code></pre>
+<p>No special mesh converters, no fragile Python object graphs—just pass any 3D NumPy volume and get back both the <strong>reduced topological skeleton</strong> and a <strong>fail-closed <code>ApproxHomologyCertificate</code></strong>.</p>
+<hr/>
+<h2>Live Results Across Three Industries ($100^3 = 1{,}000{,}000$ Points Each)</h2>
+<p>Run <code>python series/examples/run_industrial_million_point.py</code> on any laptop to reproduce every single row below:</p>
+<table>
+<tr><th>Industry</th><th>Problem ($100^3 = 10^6$ grid)</th><th>Active Voxels</th><th>Exact $\varepsilon=0$</th><th>Horn $\varepsilon=0.15$ (8T)</th><th>Savings</th><th>8T Wall Time (Speedup)</th><th>Exact $\chi$</th></tr>
+<tr><td><strong>CAD</strong></td><td>Genus-3 Heat-Exchanger Cooling Manifold</td><td>252,304</td><td>3.3%</td><td><strong>974</strong></td><td><strong>99.6%</strong></td><td><strong>17.33 ms</strong> (<code>3.81×</code>)</td><td><code>-2 → -2</code></td></tr>
+<tr><td><strong>CompBio</strong></td><td>Cryo-EM Protein Capsid + Binding Pore</td><td>184,064</td><td>0.5%</td><td><strong>4,657</strong></td><td><strong>97.5%</strong></td><td><strong>16.59 ms</strong> (<code>3.53×</code>)</td><td><code>0 → 0</code></td></tr>
+<tr><td><strong>CompBio</strong></td><td>3D Vascular Anastomosis Tree ($\beta_1=1$)</td><td>12,217</td><td>0.4%</td><td><strong>1,342</strong></td><td><strong>89.0%</strong></td><td><strong>2.99 ms</strong> (<code>1.47×</code>)</td><td><code>0 → 0</code></td></tr>
+<tr><td><strong>Quantum</strong></td><td>3D Surface-Code Spacetime Syndrome Lattice</td><td>34,728</td><td>0.7%</td><td><strong>1,170</strong></td><td><strong>96.6%</strong></td><td><strong>4.21 ms</strong> (<code>2.34×</code>)</td><td><code>-1 → -1</code></td></tr>
+</table>
+<hr/>
+<h2>Why Each Industry Cares</h2>
+<h3>1. Three-Pillar CAD (Physical, VLSI, Functional) — Claim C67</h3>
+<p>TopoSpine now ships a dedicated CAD package at <code>python/topospine/applications/cad/</code>. Reproduce with:</p>
+<p><code>python series/examples/run_cad_three_pillars.py</code>.</p>
+<ul>
+<li><strong>Physical CAD (3-manifolds):</strong> Genus-3 cooling manifold, TPMS gyroid heat sink, and aerospace flange bracket (plus pure-Python STL voxelizer). Live $64^3$ Horn reductions preserve exact $\chi$ (<code>-2</code>, <code>-15</code>, <code>-4</code>) at <strong><code>46.0–99.1%</code></strong> savings in <strong><code>3.6–5.8 ms</code></strong>.</li>
+<li><strong>VLSI CAD (Placement &amp; Routing):</strong> A $128\times128\times16 = 1{,}048{,}576$-gcell M1–M16 free-space stack compresses <strong><code>218,285 → 16,706</code> (<code>92.3%</code>) in <code>21.5 ms</code></strong> with exact $\chi$ preserved; macro floorplan channel extractor; ISPD <code>.gr</code> parser with skeleton-vs-full NetworkX routing (<strong><code>12/12</code> nets</strong>, <strong><code>56×</code></strong> graph-search speedup on the certified corridor skeleton).</li>
+<li><strong>Functional CAD (Boolean / Compilers / CPU·GPU·TPU):</strong> Real Verilog RTL (<code>cpu_rv32i_decoder</code>, <code>gpu_warp_arbiter</code>, <code>tpu_systolic_ctrl</code>, <code>compiler_fsm_hazard</code>) → Yosys → BLIF → patched ABC <code>horn_sop</code> with <strong>100% SAT <code>cec</code></strong> on all 4 designs and co-selected fuzzy-DC AIG gating. Layer-0 Boolean controllers at $n=20$ and $n=32$ solve <strong><code>18 → 9</code> exact cubes</strong> (3 blobs) without minterm enumeration.</li>
+</ul>
+<h3>2. Computational Biology: Cryo-EM &amp; Vascular Centerlines</h3>
+<ul>
+<li><strong>Cryo-EM Protein Cavities &amp; Binding Channels:</strong> Drug-discovery pipelines inspect 3D electron-density maps for internal binding pockets and transmembrane tunnels. Noise stalls exact filtration collapses at <code>0.5%</code>, whereas $\varepsilon=0.15$ Horn collapse strips <strong><code>97.5%</code></strong> of bulk density (<code>184,064 → 4,657</code>) in <strong><code>16.6 ms</code></strong> while certifying exact shell/pore topology ($\chi = 0 \to 0$).</li>
+<li><strong>Vascular / Bronchial Trees:</strong> Arterial anastomoses (closed collateral blood-flow loops, $\beta_1 = 1$) determine stroke resilience. Horn collapse extracts a clean <strong><code>1,342</code>-voxel certified centerline (<code>89.0%</code> reduction) in <code>2.99 ms</code></strong> while proving the collateral loop was neither broken nor fabricated!</li>
+</ul>
+<h3>3. Quantum Computing: Surface-Code Spacetime Decoding &amp; CSS Homology</h3>
+<ul>
+<li><strong>3D $(x,y,t)$ Spacetime Syndrome Lattices:</strong> In fault-tolerant quantum error correction (surface codes / 3D toric codes), repeated syndrome measurements form a 3D cubical spacetime complex. Local Pauli error bursts are <em>contractible 3D noise blobs</em>, whereas logical errors correspond to <strong>non-trivial homology classes</strong>! On a $100^3$ spacetime defect lattice with two logical error loops ($\chi = -1$), Horn retraction collapses <strong><code>96.6%</code></strong> of trivial error clutter (<code>34,728 → 1,170</code>) in <strong><code>4.21 ms</code></strong> while strictly preserving $\chi = -1 \to -1$.</li>
+<li><strong>CSS Stabilizer Check:</strong> Our companion <code>quantum_toric_css_check(L=4)</code> verifies $H_X H_Z^T = 0 \pmod 2$ and exact logical qubit count $k = \dim H_1(\mathbb{T}^2; \mathbb{F}_2) = 2$ directly over $\mathbb{F}_2$.</li>
+</ul>
+<hr/>
+<h2>Up Next: Lifting This to Million-Gate Industrial ABC Netlists</h2>
+<p>In <strong>Episode 06</strong>, we lay out the exact 4-step engineering roadmap from today&#x27;s verified $10^6$-voxel volumes and ABC <code>horn_sop</code> to <strong>million-gate industrial AIG netlists</strong> (Conjecture E1)—and introduce our deferred <strong>Track 2 (Weighted Hodge Laplacians)</strong> once Track 1 is battle-tested in the wild.</p></article>
+</main></body></html>

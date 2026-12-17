@@ -9,7 +9,7 @@ description = "Certificate-carrying cubical/simplicial synthesis and cover solve
 readme = "../README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
-authors = [{ name = "Alan J. Coppola", email = "ajjc@optngn.com" }]
+authors = [{ name = "Alan J. Coppola", email = "ajjcoppola@gmail.com" }]
 keywords = [
   "topology",
   "cubical-complexes",

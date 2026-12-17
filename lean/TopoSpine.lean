@@ -12,3 +12,4 @@ import TopoSpine.StarLink
 import TopoSpine.Layer0CubeArray
 import TopoSpine.HornChains
 import TopoSpine.RothEspressoHorn
+import TopoSpine.CoverNonInvariance

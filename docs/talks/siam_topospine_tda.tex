@@ -1,0 +1,323 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+
+% SIAM Academic Palette
+\definecolor{SiamNavy}{HTML}{102A43}
+\definecolor{SiamSlate}{HTML}{334E68}
+\definecolor{SiamTeal}{HTML}{0E7C7B}
+\definecolor{SiamTealBg}{HTML}{E6F4F3}
+\definecolor{SiamAmber}{HTML}{D97706}
+\definecolor{SiamAmberBg}{HTML}{FEF3C7}
+\definecolor{SiamCoral}{HTML}{C53030}
+\definecolor{SiamBg}{HTML}{F8FAFC}
+
+\usetheme{default}
+\usecolortheme{default}
+\setbeamertemplate{navigation symbols}{}
+\setbeamercolor{structure}{fg=SiamNavy}
+\setbeamercolor{frametitle}{fg=white,bg=SiamNavy}
+\setbeamercolor{title}{fg=SiamNavy}
+\setbeamercolor{subtitle}{fg=SiamTeal}
+\setbeamercolor{block title}{fg=white,bg=SiamNavy}
+\setbeamercolor{block body}{fg=SiamNavy,bg=SiamBg}
+\setbeamercolor{alerted text}{fg=SiamCoral}
+\setbeamerfont{frametitle}{series=\bfseries,size=\large}
+\setbeamerfont{title}{series=\bfseries,size=\Large}
+
+\setbeamertemplate{frametitle}{%
+  \nointerlineskip%
+  \begin{beamercolorbox}[wd=\paperwidth,ht=2.6ex,dp=1.1ex,leftskip=1.2em,rightskip=1.2em]{frametitle}%
+    \usebeamerfont{frametitle}\insertframetitle\hfill{\footnotesize\color{SiamTealBg}\insertframesubtitle}%
+  \end{beamercolorbox}%
+}
+
+\setbeamertemplate{footline}{%
+  \leavevmode%
+  \hbox{%
+    \begin{beamercolorbox}[wd=.75\paperwidth,ht=2.4ex,dp=1ex,leftskip=1.2em]{author in head/foot}%
+      \tiny\color{SiamSlate}TopoSpine --- Horn-Minimized Cubical Spines (SIAM / AAT Lecture Deck, Claim Ledger C0--C64)
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=.25\paperwidth,ht=2.4ex,dp=1ex,rightskip=1.2em]{date in head/foot}%
+      \hfill\tiny\color{SiamSlate}\insertframenumber\,/\,\inserttotalframenumber
+    \end{beamercolorbox}%
+  }%
+}
+
+\newcommand{\badge}[1]{%
+  \tikz[baseline=(char.base)]{\node[shape=rectangle,rounded corners=2pt,fill=SiamTealBg,draw=SiamTeal,inner sep=2pt,font=\scriptsize\bfseries\color{SiamNavy}] (char) {#1};}%
+}
+
+\title{TopoSpine: Horn-Minimized Cubical Spines for Certified Logic Synthesis and Sparse TDA}
+\subtitle{SIAM / Applied Algebraic Topology Lecture Deck (Claim-Ledger Verified)}
+\author{Alan J.\ Coppola}
+\institute{TopoSpine Project --- Lean 4 (15 Modules, Zero Custom Axioms) $\cdot$ C11 Espresso-Horn $\cdot$ Patched Berkeley ABC}
+\date{December 2026}
+
+\begin{document}
+
+% ============================================================================
+% Slide 1: Title
+% ============================================================================
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[SiamNavy] (current page.north west) rectangle ([yshift=-2.3cm]current page.north east);
+    \fill[SiamTeal] ([yshift=-2.3cm]current page.north west) rectangle ([yshift=-2.42cm]current page.north east);
+  \end{tikzpicture}
+  \vspace{0.35cm}
+  {\color{white}\Large\bfseries TopoSpine: Horn-Minimized Cubical Spines\\[0.2em]
+  for Certified Logic Synthesis and Sparse TDA}\\[0.55cm]
+  {\color{SiamTeal}\normalsize\bfseries SIAM / Applied Algebraic Topology Lecture Deck (Claim-Ledger Verified)}\\[0.7cm]
+  {\color{SiamNavy}\normalsize\bfseries Alan J.\ Coppola} \hfill \badge{Claims C0--C64}\\[0.15cm]
+  {\color{SiamSlate}\small TopoSpine Project $\cdot$ December 2026}\\[0.75cm]
+
+  \begin{columns}[T]
+    \column{0.32\textwidth}
+    \begin{block}{\footnotesize 1. Algebraic Topology}
+      \scriptsize Horn retractions $\Lambda_f(p)=\partial p\setminus\{f\}$, zero-axiom Lean~4 cover non-invariance, sparse $W_k$-self-adjoint Hodge Laplacians.
+    \end{block}
+    \column{0.32\textwidth}
+    \begin{block}{\footnotesize 2. Certified Logic Synthesis}
+      \scriptsize Native C11 TLS Espresso-Horn \& patched Berkeley ABC \texttt{horn\_sop}: 100\% \texttt{cec} exact equivalence + exact cube wins.
+    \end{block}
+    \column{0.32\textwidth}
+    \begin{block}{\footnotesize 3. Scalable 3D \& Off-Grid TDA}
+      \scriptsize Off-grid $\Phi_{\mathrm{box}}/\Phi_{\mathrm{rule}}$ skeletonization + $64^3$ fuzzy $\varepsilon$-homological collapse ($94.2$--$99.5\%$, exact $\chi$).
+    \end{block}
+  \end{columns}
+\end{frame}
+
+% ============================================================================
+% Slide 2: Dual Bottleneck & Unified Thesis
+% ============================================================================
+\begin{frame}{The Dual Bottleneck in Logic Synthesis and Cubical TDA}{Motivation}
+  \begin{columns}[T]
+    \column{0.48\textwidth}
+    \begin{block}{Boolean \& EDA Bottleneck}
+      \scriptsize
+      \begin{itemize}\setlength\itemsep{2pt}
+        \item High-dimensional cube arrays $\{0,1,\star\}^n$ suffer from dense prime enumeration and cyclic-core stalls (\texttt{sccc}-stall in Espresso \texttt{REDUCE}, \badge{C54}).
+        \item Unconstrained ON-set covering changes Betti numbers ($\beta_0, \beta_1$) and Euler characteristic $\chi$ even among \emph{minimum prime covers} (\badge{C62}).
+        \item Single-face covering collapse is vacuous on the 2007 core and $8^3$ blobs (\badge{C21}).
+      \end{itemize}
+    \end{block}
+
+    \column{0.48\textwidth}
+    \begin{block}{Cubical TDA Bottleneck}
+      \scriptsize
+      \begin{itemize}\setlength\itemsep{2pt}
+        \item $16^3$--$64^3$ volumetric complexes and off-grid box covers blow up dense $O(N^3)$ boundary/Hodge SVD reductions (\badge{C30}).
+        \item On noisy $64^3$ volumes ($\pm 0.08$), exact $\varepsilon=0$ collapses stall at $0.4$--$2.7\%$ reduction (\badge{C61}).
+        \item Na\"ive cell deletion silently destroys homology unless guarded by fail-closed certificates.
+      \end{itemize}
+    \end{block}
+  \end{columns}
+
+  \vspace{0.2em}
+  \begin{center}
+    \begin{tikzpicture}
+      \node[draw=SiamTeal,fill=SiamTealBg,rounded corners=4pt,inner sep=4.5pt,text width=0.92\textwidth,align=center] {
+        \scriptsize\textbf{\color{SiamNavy}Unified Thesis:} Replace blind cell deletion with \textbf{Horn retractions} $\Lambda_f(p) = \partial p \setminus \{f\}$ --- preserving homology/cohomology exactly (or within a declared $\varepsilon$ bottleneck bound) while compressing both Boolean covers and 3D cubical complexes under zero-axiom Lean~4 and C11 certificates.
+      };
+    \end{tikzpicture}
+  \end{center}
+\end{frame}
+
+% ============================================================================
+% Slide 3: Cover Non-Invariance in Lean 4 (with Figure 2)
+% ============================================================================
+\begin{frame}{Why Unconstrained Minimization Fails Topology}{Lean 4 Machine-Checked $\cdot$ C62}
+  \begin{columns}[T]
+    \column{0.56\textwidth}
+    \centering
+    \includegraphics[height=0.77\textheight,keepaspectratio]{figures/fig2_cover_noninvariance_q4.png}
+
+    \column{0.42\textwidth}
+    \footnotesize
+    \textbf{\color{SiamNavy}Theorem (\texttt{TopoSpine.CoverNonInvariance}):}
+    \begin{itemize}\setlength\itemsep{2.5pt}
+      \item \textbf{Min-Cardinality Prime $\beta_0$ ($n=4$):} $|U|=10$, $\mathrm{opt}=4$. $\mathcal{M}_A$ ($\chi=1, \beta=[1,0,0]$) vs $\mathcal{M}_B$ ($\chi=2, \beta=[2,0,0]$).
+      \item \emph{Minimality:} Exhaustive check over all $255$ functions in $Q_3$ proves $n=4$ is sharp for min prime covers.
+      \item \textbf{Vertex-Irredundant $\beta_1$ ($n=4$):} $|U|=12$. 4-square ring $\mathcal{C}_{\mathrm{ring}}$ ($\chi=0, \beta=[1,1,0]$) vs tree $\mathcal{C}_{\mathrm{tree}}$ ($\chi=1, \beta=[1,0,0]$).
+      \item \emph{Obstruction:} No vertex-irredundant 1D edge cover can ever have $\beta_1 > 0$; $\dim \ge 2$ cubes are essential.
+    \end{itemize}
+    \vspace{0.15em}
+    \badge{Zero custom axioms} \badge{Zero sorry}
+  \end{columns}
+\end{frame}
+
+% ============================================================================
+% Slide 4: H1-H4 Horn-Chain Theorems (with Figure 1)
+% ============================================================================
+\begin{frame}{The Four Horn-Chain Theorems (TopoSpine H1--H4)}{C49--C52}
+  \begin{center}
+    \includegraphics[width=0.82\textwidth]{figures/fig1_horn_retraction_geometry.png}
+  \end{center}
+  \vspace{-0.3em}
+  \begin{columns}[T]
+    \column{0.48\textwidth}
+    \scriptsize
+    \begin{itemize}\setlength\itemsep{2pt}
+      \item \textbf{H1 (Horn Retraction):} $\Lambda_f(p)=\partial p\setminus\{f\}$ covers $100\%$ of ON-minterms, preserves $H^*(K;\mathbb{F}_2)$, and strictly beats single-face swaps (\texttt{horn\_beats\_single\_swap\_5x4}).
+      \item \textbf{H2 (Cylinder \& Cone-Prism):} $\mathrm{opt}(CC\times I^m)=\mathrm{opt}(CC)$; $\mathrm{opt}((F\times\{0\})\cup(Q_n\times\{1\}))=1+\mathrm{opt}(F)$.
+    \end{itemize}
+    \column{0.48\textwidth}
+    \scriptsize
+    \begin{itemize}\setlength\itemsep{2pt}
+      \item \textbf{H3 (Complement Free-Face Duality):} Free face decided in $\le n-\dim(p)$ complement queries without enumerating primes $P(F)$.
+      \item \textbf{H4 (Controlled Collapsible Chains):} Preserves cohomology \& filtration-compatible persistence; exposes certified window $L=\max(L_{\mathrm{MIS}},\lceil z_{\mathrm{LP}}\rceil)\le \mathrm{opt}\le U$.
+    \end{itemize}
+  \end{columns}
+\end{frame}
+
+% ============================================================================
+% Slide 5: Sparse CSC & Metric-Weighted Hodge Laplacians (Math)
+% ============================================================================
+\begin{frame}{Sparse CSC Boundaries \& Metric-Weighted Hodge Laplacians}{C63}
+  \begin{columns}[T]
+    \column{0.52\textwidth}
+    \small
+    Given oriented CSC boundary maps $\partial_k : C_k(\mathcal{S};\mathbb{R}) \to C_{k-1}(\mathcal{S};\mathbb{R})$ ($\partial_{k-1}\partial_k = 0$) and positive diagonal cell weights $W_k = \operatorname{diag}(w_c) \succ 0$:
+    \begin{block}{Fixed $W_k$-Self-Adjoint Weighted Cochain Laplacian}
+      \[
+        L_k^{(W)} = \underbrace{W_k^{-1}\partial_{k+1} W_{k+1} \partial_{k+1}^T}_{L_k^{\mathrm{up}} = d_k^* d_k}
+        \;+\;
+        \underbrace{\partial_k^T W_{k-1}^{-1}\partial_k \color{SiamCoral}\mathbf{W_k}}_{L_k^{\mathrm{down}} = d_{k-1} d_{k-1}^*}
+      \]
+    \end{block}
+    \scriptsize
+    \textbf{\color{SiamCoral}Sherlock catch:} Dropping the trailing $W_k$ breaks $W_k$-self-adjointness ($\|W_1 L_1 - (W_1 L_1)^T\|_\infty = 1.12$ under anisotropic weights)!
+
+    \column{0.45\textwidth}
+    \small
+    \begin{block}{Symmetrized Isospectral Form}
+      Let $\widetilde{\partial}_k = W_{k-1}^{-1/2} \partial_k W_k^{1/2}$. Then $\widetilde{\partial}_{k-1}\widetilde{\partial}_k = 0$ and
+      \[
+        \widetilde{L}_k^{(W)} = W_k^{1/2} L_k^{(W)} W_k^{-1/2}
+        = \widetilde{\partial}_{k+1}\widetilde{\partial}_{k+1}^T + \widetilde{\partial}_k^T\widetilde{\partial}_k
+      \]
+      is \textbf{strictly symmetric PSD} over $\mathbb{R}$.
+    \end{block}
+    \vspace{0.3em}
+    \textbf{\color{SiamNavy}Discrete Hodge Theorem:}
+    \[
+      C^k = \operatorname{im}(d_{k-1}) \;\oplus_{W_k}\; \ker(L_k^{(W)}) \;\oplus_{W_k}\; \operatorname{im}(d_k^*)
+    \]
+    \[
+      \dim \ker(L_k^{(W)}) = \beta_k(\mathcal{S};\mathbb{R}) \quad \forall\, W_k \succ 0.
+    \]
+  \end{columns}
+\end{frame}
+
+% ============================================================================
+% Slide 6: Weighted Hodge Decomposition & Conflict Coloring (with Figure 4)
+% ============================================================================
+\begin{frame}{Hodge Decomposition \& Conflict-Graph Parallel Waves}{Live Run $\cdot$ C63}
+  \begin{center}
+    \includegraphics[width=0.95\textwidth]{figures/fig4_weighted_hodge_decomposition.png}
+  \end{center}
+  \vspace{-0.3em}
+  \footnotesize
+  \begin{itemize}\setlength\itemsep{2pt}
+    \item \textbf{Exact 3-way $W_1$-orthogonal split} $f = f_{\mathrm{grad}} + f_{\mathrm{curl}} + f_{\mathrm{harm}}$: Pythagorean energy identity holds to $7.1\times 10^{-15}$, orthogonality to $6.7\times 10^{-15}$, and harmonic component vanishes identically when $\beta_1=0$.
+    \item \textbf{Welsh-Powell conflict-graph coloring} partitions 27 collar 1-cells into 4 conflict-free waves for lock-free parallel updates and exact batched sparse matvecs ($2.2\times 10^{-16}$ error).
+  \end{itemize}
+\end{frame}
+
+% ============================================================================
+% Slide 7: Off-Grid Cubical Embeddings (with Figure 3)
+% ============================================================================
+\begin{frame}{Off-Grid Cubical Embeddings ($\Phi_{\mathrm{bool}}, \Phi_{\mathrm{box}}, \Phi_{\mathrm{rule}}$)}{C64}
+  \begin{center}
+    \includegraphics[width=0.97\textwidth]{figures/fig3_offgrid_skeletonization.png}
+  \end{center}
+  \vspace{-0.3em}
+  \footnotesize
+  \begin{columns}[T]
+    \column{0.32\textwidth}
+    \textbf{\color{SiamNavy}$\Phi_{\mathrm{bool}}$ (\texttt{embed\_bool}):} Ternary cube arrays $\{0,1,\star\}^n \to$ \texttt{BooleanCube} complexes.
+    \column{0.32\textwidth}
+    \textbf{\color{SiamNavy}$\Phi_{\mathrm{box}}$ (\texttt{skeletonize\_point\_cloud}):} Off-grid points $\to$ $h$-grid boxes $\to$ 21 collapses ($54 \to 12$ cells, $\beta=[1,1]$ exact).
+    \column{0.32\textwidth}
+    \textbf{\color{SiamNavy}$\Phi_{\mathrm{rule}}$ (\texttt{embed\_rule\_boxes}):} Overlapping threshold boxes refined onto common breakpoints $\to$ valid face-aligned complex.
+  \end{columns}
+\end{frame}
+
+% ============================================================================
+% Slide 8: Native C11 Espresso-Horn & Patched Berkeley ABC (with Figure 5)
+% ============================================================================
+\begin{frame}{Native C11 Espresso-Horn \& Patched Berkeley ABC 1.01}{C59--C60}
+  \begin{center}
+    \includegraphics[width=0.88\textwidth]{figures/fig5_espresso_abc_benchmarks.png}
+  \end{center}
+  \vspace{-0.3em}
+  \footnotesize
+  \begin{itemize}\setlength\itemsep{2pt}
+    \item \textbf{Thread-safe C11 Espresso-Horn (\texttt{ESP\_TLS} + \texttt{pthreads}):} 0 TSan races; bit-identical on all 369/369 Berkeley PLAs; monotone exact cube wins (\texttt{misex3} $-10$, \texttt{ex1010} $-7$, \texttt{pdc} $-6$, 0 regressions).
+    \item \textbf{Patched Berkeley ABC (\texttt{horn\_sop}):} 100\% formal \texttt{cec} equivalence in exact mode ($3.0$--$4.5\times$ parallel chain throughput); $-12$ to $-15$ AIG AND gates under bounded-distortion 5\% fuzzy-DC (\texttt{APPROX-EPS}).
+  \end{itemize}
+\end{frame}
+
+% ============================================================================
+% Slide 9: 64^3 Noisy 3D Fuzzy / eps-Homological Geometry (with Figure 6)
+% ============================================================================
+\begin{frame}{Large $64^3$ Noisy 3D Volumes: Exact Stall vs.\ $\varepsilon$-Homological Horn}{C61}
+  \begin{center}
+    \includegraphics[width=0.88\textwidth]{figures/fig6_fuzzy_3d_geometry.png}
+  \end{center}
+  \vspace{-0.3em}
+  \footnotesize
+  \begin{itemize}\setlength\itemsep{2pt}
+    \item On noisy $64^3$ volumes ($\pm 0.08$), exact $\varepsilon=0$ stalls at $0.4$--$2.7\%$, whereas $\varepsilon=0.15$ persistence-relaxed Horn collapse achieves \textbf{94.2--99.5\%} cell reduction while preserving exact Euler characteristic $\chi$ across all four topologies.
+    \item Fail-closed \texttt{ApproxHomologyCertificate} verifier strictly rejects any dishonest exact-persistence claim when $\varepsilon > 0$.
+  \end{itemize}
+\end{frame}
+
+% ============================================================================
+% Slide 10: Verification Discipline & Contract Separation
+% ============================================================================
+\begin{frame}{Verification Discipline \& Separation of Contracts}{C22, C59--C64}
+  \begin{center}
+    \begin{tikzpicture}[
+      box/.style={draw=SiamNavy,fill=SiamBg,rounded corners=4pt,minimum width=2.7cm,minimum height=1.05cm,align=center,font=\scriptsize\bfseries\color{SiamNavy}},
+      cert/.style={draw=SiamTeal,fill=SiamTealBg,rounded corners=4pt,minimum width=3.1cm,minimum height=1.05cm,align=center,font=\scriptsize\bfseries\color{SiamNavy}},
+      approx/.style={draw=SiamAmber,fill=SiamAmberBg,rounded corners=4pt,minimum width=3.1cm,minimum height=1.05cm,align=center,font=\scriptsize\bfseries\color{SiamNavy}},
+      arr/.style={-{Stealth[length=6pt]},thick,color=SiamSlate}
+    ]
+      \node[box] (in) {Input Complex\\[-1pt]{\tiny PLAs / AIGs / $64^3$ / $\Phi_{\mathrm{box}}$}};
+      \node[box,right=0.75cm of in] (eng) {Untrusted Search\\[-1pt]{\tiny C11 Horn / ABC / Collapse}};
+      \node[cert,right=0.85cm of eng,yshift=0.75cm] (ex) {\texttt{EXACT} Contract\\[-1pt]{\tiny \texttt{cec} / $H^*$ / $L=U$ / Lean 4}};
+      \node[approx,right=0.85cm of eng,yshift=-0.75cm] (ap) {\texttt{APPROX-EPS} Contract\\[-1pt]{\tiny exact $\chi$ + bound $d_B \le \varepsilon$}};
+
+      \draw[arr] (in) -- (eng);
+      \draw[arr] (eng.east) -- ++(0.35,0) |- (ex.west);
+      \draw[arr] (eng.east) -- ++(0.35,0) |- (ap.west);
+    \end{tikzpicture}
+  \end{center}
+  \vspace{0.2em}
+  \small
+  \begin{columns}[T]
+    \column{0.48\textwidth}
+    \begin{block}{Formal Kernel (Zero Custom Axioms)}
+      \scriptsize
+      \begin{itemize}\setlength\itemsep{3pt}
+        \item \textbf{15 Lean~4 modules} (\texttt{lake build} CI gate): zero \texttt{sorry}, zero custom axioms (\texttt{\#print axioms} checked).
+        \item Covers H1--H4 (\texttt{HornChains}), \texttt{sccc}-stall escape (\texttt{RothEspressoHorn}), and $Q_4$ Cover Non-Invariance (\texttt{CoverNonInvariance}).
+      \end{itemize}
+    \end{block}
+    \column{0.48\textwidth}
+    \begin{block}{Reproducible Code \& Open Problem}
+      \scriptsize
+      \begin{itemize}\setlength\itemsep{3pt}
+        \item Full suite: 160+ \texttt{pytest} tests + Tutorials 01--10 (\texttt{tutorials/run\_tutorial\_10.py}).
+        \item \textbf{Conjecture E1 (Open):} Lifting Horn-certified SOP/cut retractions directly to Forman/simple-homotopy rewrites on native AIG DAG cuts.
+      \end{itemize}
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\end{document}

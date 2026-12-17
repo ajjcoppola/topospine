@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ep 06: Million-Gate ABC Roadmap &amp; Track-2 Handoff — TopoSpine Track 1</title><style>
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #102A43; background: #F8FAFC; margin: 0; line-height: 1.65; }
+header { background: linear-gradient(135deg, #0B192C 0%, #102A43 100%); color: #fff; padding: 2.2rem 1.5rem; border-bottom: 4px solid #0E7C7B; }
+header .wrap { max-width: 1080px; margin: 0 auto; }
+header h1 { margin: 0 0 0.4rem 0; font-size: 1.95rem; }
+header p { margin: 0; color: #CBD5E1; font-size: 1.02rem; }
+main { max-width: 1080px; margin: 2rem auto; padding: 0 1.5rem 3rem 1.5rem; }
+.card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.15rem; margin: 1.2rem 0 2rem 0; }
+.card { background: #fff; border: 1px solid #E2E8F0; border-radius: 12px; padding: 1.15rem 1.25rem; box-shadow: 0 2px 8px rgba(16,42,67,0.05); }
+.card h3 { margin: 0 0 0.4rem 0; font-size: 1.08rem; color: #102A43; }
+.card p { margin: 0.3rem 0 0.7rem 0; font-size: 0.92rem; color: #334E68; }
+.tag { display: inline-block; font-size: 0.75rem; font-weight: 700; padding: 0.15rem 0.5rem; border-radius: 999px; background: #E6FFFA; color: #0E7C7B; margin-bottom: 0.45rem; }
+.tag.deferred { background: #FEF3C7; color: #B45309; }
+.btn { display: inline-block; font-size: 0.85rem; font-weight: 600; color: #fff; background: #0E7C7B; padding: 0.36rem 0.72rem; border-radius: 7px; text-decoration: none; margin: 0.2rem 0.3rem 0.2rem 0; }
+.btn.sec { background: #102A43; }
+.btn.amber { background: #D97706; }
+article { background: #fff; border: 1px solid #E2E8F0; border-radius: 12px; padding: 2rem 2.2rem; box-shadow: 0 2px 10px rgba(16,42,67,0.05); }
+img.hero { width: 100%; border-radius: 10px; border: 1px solid #CBD5E1; margin: 1rem 0; }
+video { width: 100%; border-radius: 10px; border: 1px solid #1E293B; background: #0B192C; margin: 0.8rem 0; }
+table { width: 100%; border-collapse: collapse; margin: 1.1rem 0; font-size: 0.92rem; }
+th, td { border: 1px solid #CBD5E1; padding: 0.5rem 0.65rem; text-align: left; }
+th { background: #102A43; color: #fff; }
+tr:nth-child(even) { background: #F8FAFC; }
+pre { background: #0F172A; color: #E2E8F0; padding: 1rem; border-radius: 8px; overflow-x: auto; font-size: 0.88rem; }
+code { background: #EEF2F6; color: #0F172A; padding: 0.1rem 0.32rem; border-radius: 4px; font-size: 0.88em; }
+pre code { background: transparent; color: inherit; padding: 0; }
+blockquote { border-left: 4px solid #0E7C7B; background: #F0FDFA; margin: 1rem 0; padding: 0.65rem 1rem; color: #134E4A; border-radius: 0 8px 8px 0; }
+nav.top { margin-bottom: 1.2rem; font-size: 0.92rem; }
+nav.top a { color: #0E7C7B; font-weight: 600; text-decoration: none; margin-right: 1rem; }
+</style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'$',right:'$',display:false}]});"></script>
+</head>
+<body>
+<header><div class="wrap"><h1>Ep 06: Million-Gate ABC Roadmap &amp; Track-2 Handoff</h1><p>TopoSpine Track 1: The Million-Point &amp; Million-Cube Trace</p></div></header>
+<main>
+<nav class="top"><a href="../../index.html">&larr; Back to Media &amp; Series Portal</a> <a href="../../youtube/ep06_script.md">YouTube Teleprompter Script (.md)</a> <a href="../ep06_million_gate_abc_roadmap.md">Raw Markdown (.md)</a></nav>
+<article><img class="hero" src="../../whiteboards/wb00_announcing_topospine.jpg" alt="Ep 06: Million-Gate ABC Roadmap &amp; Track-2 Handoff"/><h1>Episode 06: From Million-Point Volumes to Million-Gate Industrial ABC Netlists (Roadmap &amp; Track-2 Handoff)</h1>
+<p><strong>Track 1 (Million-Point &amp; Million-Cube Trace) — Blog Article 6 of 6</strong></p>
+<p><strong>Companion Paper:</strong> <code>papers/H-million-point-abc-horn/main.pdf</code></p>
+<p><strong>Launch Article:</strong> <a href="ep00_announcing_topospine.md"><code>ep00_announcing_topospine.md</code></a> (1-year push plan)</p>
+<p><strong>Whiteboard:</strong> <code>wb00_announcing_topospine.jpg</code> · <code>wb05_three_pillar_cad.jpg</code></p>
+<p><strong>Deferred Track 2:</strong> <code>series/track2-hodge-deferred/README.md</code> (Paper G: <code>papers/G-weighted-hodge-laplacians/main.pdf</code>)</p>
+<hr/>
+<h2>Where We Stand Today (Every Layer Verified)</h2>
+<p>Across Episodes 00–05, we traced a straight, machine-verified line from one geometric idea—<strong>cubical Horn retraction $R_f = \{f, f_{\mathrm{top}}\}$</strong>—all the way to breaking the million-point barrier in under 20 milliseconds across three industries, then expanded CAD into Physical / VLSI / Functional pillars (Claim <strong>C67</strong>):</p>
+<table>
+<tr><th>Layer</th><th>Verified Today (<code>C45–C67</code>)</th><th>Contract</th><th>Next Milestone</th></tr>
+<tr><td><strong>3D Cubical TDA / CAD / Bio / Quantum</strong></td><td>$100^3$–$128^3$ (<code>1.0M–2.1M</code> pts), <code>89.0–99.8%</code> savings in <strong><code>3.0–33.5 ms</code></strong>, external NumPy I/O</td><td><code>APPROX-EPS</code> ($d_B \le \varepsilon$, exact $\chi$)</td><td>Out-of-core streaming $256^3$–$512^3$ ($10^8$ voxels)</td></tr>
+<tr><td><strong>Three-Pillar CAD (C67)</strong></td><td>Physical manifolds + STL; 1M-gcell M1–M16 + ISPD <strong>12/12</strong> / <strong>56×</strong>; Verilog→Yosys→ABC <strong>100% <code>cec</code></strong></td><td><code>APPROX-EPS</code> / <code>EXACT</code></td><td>External CAD/EDA pilots + larger RTL suites</td></tr>
+<tr><td><strong>Boolean Cube Space (Layer-0)</strong></td><td>$n=20$ (<code>1.05M</code> minterms) &amp; $n=32$ implicit blobs; <code>369/369</code> SHA-256 Espresso PLAs; <code>-10</code> exact cubes</td><td><code>EXACT</code></td><td>AVX-512 / NEON bit-packed H3 complement queries</td></tr>
+<tr><td><strong>Patched Berkeley ABC 1.01</strong></td><td><code>horn_sop</code> (<code>3.0–4.5×</code> parallel throughput, 100% SAT <code>cec</code>); <code>-12</code> to <code>-131</code> AIG ANDs under fuzzy-DC; co-selected <code>fx</code> gating live in Functional CAD</td><td><code>EXACT</code> / <code>APPROX-EPS</code></td><td>Native AIG $k$-cut Forman/Horn pass (<code>&amp;horn_cut</code>, Conjecture E1)</td></tr>
+<tr><td><strong>Formal Kernel (Lean 4)</strong></td><td>15 Lean 4 modules, <strong>0 custom axioms, 0 <code>sorry</code></strong> (<code>CoverNonInvariance</code>, <code>HornChains</code>, <code>RothEspressoHorn</code>)</td><td><code>EXACT</code></td><td>Streaming SAT <code>cec</code> + DRAT proof verification</td></tr>
+</table>
+<hr/>
+<h2>Conjecture E1 &amp; The Four Actionable Next Steps</h2>
+<blockquote><strong>Conjecture E1 (Native AIG $k$-Cut Forman / Horn Rewriting):</strong></blockquote>
+<blockquote>Partitioning a $10^5$–$10^6$-gate And-Inverter Graph (AIG) inside Berkeley ABC (<code>Gia_Man_t</code>) into Welsh–Powell conflict-colored $k$-input priority cuts ($k \le 8$), applying H3-guarded Horn retractions and fuzzy-DC promotions directly on 64-bit truth-table masks under a global <code>cec</code>/distortion budget, and co-selecting algebraic factoring will yield <strong>strictly monotone AIG AND-gate and depth savings at million-gate scale</strong> without flattening the network to SOPs.</blockquote>
+<h3>The 4-Step Industrial Engineering Roadmap</h3>
+<ol>
+<li><strong>Co-Selected Factoring Inside ABC <code>horn_sop</code> (Immediate Win):</strong> Gate every exact or fuzzy-DC SOP candidate on its <strong>post-<code>fx; strash</code> AIG AND count</strong> rather than raw SOP cube count—eliminating the non-monotone <code>misex3</code> (<code>+29</code>) and <code>5xp1</code> (<code>+7</code>) regressions reported honestly in Episode 03.</li>
+<li><strong>Native AIG $k$-Cut Pass (<code>&amp;horn_cut</code>) on EPFL / IWLS Benchmarks:</strong> Move Horn retraction from SOP nodes directly onto <code>Gia_Man_t</code> 64-bit cut truth tables, scaling to $10^5$–$10^6$ gates (EPFL arithmetic &amp; random-control suites).</li>
+<li><strong>Out-of-Core Streaming <code>horn_geo</code> ($256^3$–$512^3$):</strong> Extend the 2-pass Mayer–Vietoris tile engine to stream slab tiles from memory-mapped <code>.raw</code>/<code>.mrc</code>/<code>.nii</code> files so full clinical CT/MRI and cryo-EM tomograms ($10^8$ voxels) reduce on a workstation.</li>
+<li><strong>DRAT + Lean 4 End-to-End Proof Audit:</strong> Export ABC SAT <code>cec</code> proofs as DRAT certificates alongside TopoSpine&#x27;s zero-axiom Lean 4 trace verifier for safety-critical CAD and quantum compiler toolchains.</li>
+</ol>
+<hr/>
+<h2>Clean Handoff to Track 2 (Deferred Until Track 1 Is Deployed)</h2>
+<p>Notice what showed up in Step 2 of our roadmap: <em>how do you choose the best seam planes and cyclic-core cut partitions when simple-point collapses finish?</em></p>
+<p>The answer is <strong>spectral topology</strong>: the harmonic modes and Fiedler vectors of the <strong>metric-weighted sparse Hodge Laplacian $L_k^{(W)}$</strong> (Paper G, <code>961×</code> CSC compression, exact $W_k$-self-adjointness, 3-way orthogonal flow decomposition, and off-grid embeddings).</p>
+<p>Per our discipline, <strong>Track 2 (Weighted Hodge Laplacians)</strong> stays cleanly archived in <code>series/track2-hodge-deferred/README.md</code> until Track 1&#x27;s million-point CAD, CompBio, and Quantum workflows are published, explained, and stress-tested by real users.</p>
+<p>The calendar for that handoff is the <strong>one-year push</strong> in <a href="ep00_announcing_topospine.md">Episode 00</a>: Q1 publish → Q2 engines → Q3 field proofs → Q4 Track-2 activation + million-gate E1 target.</p></article>
+</main></body></html>

@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SHA-256 Checksums — TopoSpine (v0.1-horn-springboard)</title><style>
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #102A43; background: #F8FAFC; margin: 0; line-height: 1.65; }
+header { background: linear-gradient(135deg, #0B192C 0%, #102A43 100%); color: #fff; padding: 2.2rem 1.5rem; border-bottom: 4px solid #0E7C7B; }
+header .wrap { max-width: 1080px; margin: 0 auto; }
+header h1 { margin: 0 0 0.4rem 0; font-size: 1.95rem; }
+header p { margin: 0; color: #CBD5E1; font-size: 1.02rem; }
+main { max-width: 1080px; margin: 2rem auto; padding: 0 1.5rem 3rem 1.5rem; }
+.card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.15rem; margin: 1.2rem 0 2rem 0; }
+.card { background: #fff; border: 1px solid #E2E8F0; border-radius: 12px; padding: 1.15rem 1.25rem; box-shadow: 0 2px 8px rgba(16,42,67,0.05); }
+.card h3 { margin: 0 0 0.4rem 0; font-size: 1.08rem; color: #102A43; }
+.card p { margin: 0.3rem 0 0.7rem 0; font-size: 0.92rem; color: #334E68; }
+.tag { display: inline-block; font-size: 0.75rem; font-weight: 700; padding: 0.15rem 0.5rem; border-radius: 999px; background: #E6FFFA; color: #0E7C7B; margin-bottom: 0.45rem; }
+.tag.deferred { background: #FEF3C7; color: #B45309; }
+.btn { display: inline-block; font-size: 0.85rem; font-weight: 600; color: #fff; background: #0E7C7B; padding: 0.36rem 0.72rem; border-radius: 7px; text-decoration: none; margin: 0.2rem 0.3rem 0.2rem 0; }
+.btn.sec { background: #102A43; }
+.btn.amber { background: #D97706; }
+article { background: #fff; border: 1px solid #E2E8F0; border-radius: 12px; padding: 2rem 2.2rem; box-shadow: 0 2px 10px rgba(16,42,67,0.05); }
+img.hero { width: 100%; border-radius: 10px; border: 1px solid #CBD5E1; margin: 1rem 0; }
+video { width: 100%; border-radius: 10px; border: 1px solid #1E293B; background: #0B192C; margin: 0.8rem 0; }
+table { width: 100%; border-collapse: collapse; margin: 1.1rem 0; font-size: 0.92rem; }
+th, td { border: 1px solid #CBD5E1; padding: 0.5rem 0.65rem; text-align: left; }
+th { background: #102A43; color: #fff; }
+tr:nth-child(even) { background: #F8FAFC; }
+pre { background: #0F172A; color: #E2E8F0; padding: 1rem; border-radius: 8px; overflow-x: auto; font-size: 0.88rem; }
+code { background: #EEF2F6; color: #0F172A; padding: 0.1rem 0.32rem; border-radius: 4px; font-size: 0.88em; }
+pre code { background: transparent; color: inherit; padding: 0; }
+blockquote { border-left: 4px solid #0E7C7B; background: #F0FDFA; margin: 1rem 0; padding: 0.65rem 1rem; color: #134E4A; border-radius: 0 8px 8px 0; }
+nav.top { margin-bottom: 1.2rem; font-size: 0.92rem; }
+nav.top a { color: #0E7C7B; font-weight: 600; text-decoration: none; margin-right: 1rem; }
+
+.banner{background:#0e7c7b;color:#fff;padding:.35rem .8rem;border-radius:999px;font-size:.82rem;font-weight:700;display:inline-block;margin-bottom:.6rem}
+.banner.oss{background:#1E293B;border:1px solid #38BDF8;color:#E0F2FE;margin-left:.45rem}
+.hero-actions{margin-top:1rem;display:flex;flex-wrap:wrap;gap:.55rem;align-items:center}
+.btn.gh{background:#24292F;border:1px solid #64748B}
+.btn.gh:hover{background:#334155}
+.btn:hover{filter:brightness(1.08)}
+.callout-oss{background:linear-gradient(135deg,#F0FDFA 0%,#EFF6FF 100%);border:2px solid #0E7C7B;border-radius:12px;padding:1.25rem 1.4rem;margin:0 0 1.8rem 0}
+.callout-oss h2{margin:0 0 .45rem 0;font-size:1.22rem;color:#0F172A}
+.callout-oss p{margin:.35rem 0;color:#1E293B;font-size:.96rem}
+.section-pill{display:inline-block;font-size:.78rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;padding:.22rem .7rem;border-radius:999px;margin-bottom:.35rem}
+.pill-today{background:#DCFCE7;color:#166534}
+.pill-future{background:#FEF3C7;color:#92400E}
+.part-head{border-bottom:2px solid #CBD5E1;padding-bottom:.5rem;margin:2.1rem 0 1.1rem 0}
+.part-head h2{margin:.15rem 0 .25rem 0;font-size:1.45rem;color:#0F172A}
+.part-head p{margin:0;color:#475569;font-size:.95rem}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:1.1rem;margin:.9rem 0 1.6rem 0}
+.pdf-frame{width:100%;height:78vh;min-height:620px;border:1px solid #CBD5E1;border-radius:10px;background:#fff}
+.wb-thumb{width:100%;border-radius:8px;border:1px solid #CBD5E1;margin:.6rem 0;display:block}
+.wave-card{border-top:4px solid #D97706;background:#FFFBEB}
+.wave-card h3{color:#78350F}
+.oss-strip{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:.75rem}
+</style></head>
+<body>
+<header><div class="wrap">
+  <span class="banner">VERIFICATION · v0.1-horn-springboard</span>
+  <h1>SHA-256 Release Verification Manifest</h1>
+  <p>Verify locally with: <code>shasum -a 256 -c SHA256SUMS.txt</code></p>
+</div></header>
+<main>
+<nav class="top"><a href="index.html">&larr; Back to Springboard Launch Page (v0.1-horn-springboard)</a> <a href="release_notes.html">Release Notes</a> <a href="SHA256SUMS.txt">Download Raw SHA256SUMS.txt</a> <a href="https://github.com/ajjcoppola/topospine" target="_blank" rel="noopener">GitHub Repo (Open Source) &nearr;</a></nav>
+<article><pre><code>08fb7d5aacc913edbda0a835b65d7d4cc46abde8b83680a75561ad28b4f29105  RELEASE_NOTES.md
+1651d0614813a0aa0e8f1e4154b8d2bf83b1654a1da8210552ff36b3ef21b2e6  announcement/ep00_announcing_topospine-summary.html
+a252e6a631497201a8b654d4a2a83152ed23af3a315ecd213d07d060307b65e8  announcement/ep00_announcing_topospine-summary.md
+ece7a52f428cc5e788b0ed7ea87ff06070ad85f95d5e6c01ac7cc6461fea6264  announcement/ep00_announcing_topospine.html
+7b0a86f8cae11361fec74de1bdfcd88ac9e0acded8e5952b6685b60b0a9cd74f  announcement/ep00_announcing_topospine.md
+043349d1cc1e0202966a945417c491c799af37e0bd8d5d2eb13521f90f2ca4c2  announcement/ep00_announcing_topospine.mp4
+ba3d1e5bf654b8022ba76942c3d0b979b5c5e6327359906a6f11f6772d8a90e2  announcement/ep00_video.html
+7d01dd7d833cd1b592acc00126cebc0d537698025e9647261c9be63bd65ca709  announcement/ep00_youtube_script.html
+413edee2f4aab95b9e3a3cfd0621d3f8e86864dc731ad7e2af604f7df60bffce  announcement/ep00_youtube_script.md
+97a878bcc5217955647846f0a89c05b5f3fb01274b17b280f0264fd867ff0142  blog/ep01_horn_retraction.mp4
+a671c1adce2c4808aee07c906420befc472e7a56e4a26d1ad36d7d95fdbdd2a7  blog/ep01_original_horn_idea-summary.html
+f8b73dffe01c3c850a5198f8bab03cbc929fc130230ced81344d7c19dd58da4d  blog/ep01_original_horn_idea-summary.md
+047b12fc7550ee4a618752036b065875f5b522854c43927ecb39d519502dbc36  blog/ep01_original_horn_idea.html
+3ade3e8b1769165a47e5ee776bed3d452478a9746d24d1a29a9e65a7012be349  blog/ep01_original_horn_idea.md
+84080feda2b403b5c0eac876933031d77a0630472c474e2868c1e2623f9eecb1  blog/ep01_video.html
+3e3818d4948725d204e76575d4e365954d34ce5f093c6286b70c1314673d924b  blog/ep01_youtube_script.html
+41b80d08744639d176ed6eed1d45131b88e56b779ccde29c7357381d7e68ca7e  blog/ep01_youtube_script.md
+ee0af85efcdfa39428e91017b515ba698ea4ce6cc664958ba856eec8267e9ade  blog/video-collateral-summary.html
+958cf0c590f81e86d87065251cfd96127beb126cd93fcaf6e273ed1a4767fcfc  blog/video-collateral-summary.md
+2cca539c87b15ea4073bd1eab96f4055ec03c7c2429fa25caaef1fca3fe59046  index.html
+5c9b3af234c9487e8819af49d73914cea67a855e822f0e1730e6ef72d80c4958  paper/PaperA_Horn_Retraction_Espresso_Horn-summary.html
+f0dde0aea26206b53bd32fd584baadb190651e75d989cb9a59fc54fb30762107  paper/PaperA_Horn_Retraction_Espresso_Horn-summary.md
+331499049049b8ab0c59a88a4dfa8f17f758270a4553c18084a2f7f1afc87542  paper/PaperA_Horn_Retraction_Espresso_Horn.pdf
+a73bee5cafc61b977a5d0dd67cea4660d9516dec86f1786e6061642e4fd4dbdc  paper/PaperA_intuition_examples-summary.html
+73eef74061e1d3f523f3e3abef58437bee5f96e5e13c6c8837b2953e89dd5109  paper/PaperA_intuition_examples-summary.md
+fb6e8056e5c59d88b2214e00deb989eb08f6ded0a75a68eff5d040c0c0abb4df  paper/PaperA_intuition_examples.pdf
+fd4237864aea82fdac6fdc3dd8c4804383dbf64a48b9465da45fc44b9930f74d  paper/PaperE_TDA_Horn_Programs_Companion-summary.html
+ce8a2e74702b63ff7f8c34cd17b948c017e275977511c55fcefbab3e4a40ed7c  paper/PaperE_TDA_Horn_Programs_Companion-summary.md
+8c69ddd20d36e3e23562efe4742e1d5dbde3e57f54f2064dac5c3c41e8704131  paper/PaperE_TDA_Horn_Programs_Companion.pdf
+7f764ea8a086b657c234abab584f9726b0cd13c5eeb48f118586f255bcc77d05  paper/paper_a.html
+0ec70dd575481070a65a315246e3ef157f1e29d245ec0f0092bc050ff835caf9  paper/paper_a_intuition.html
+08e4406a7b4314e2d882ec8a2d0fdfaaf050a85fe4ca98e1061b2ba70dc3b140  paper/paper_e.html
+e0998d798a7952c318472f248efe601e9ea0bf266f0d7da8c3a0c331a7c1de37  release_notes.html
+e06d7af06b7f4cfc2584886fdb21035ef4a68878cd4f4f45fede06cfc07d5129  rollup_summary.html
+cbe67ff3aa703ccc321a80f8511b715ed1ba10f18739e3de54a2277216d645ac  seminar/PaperA_Graduate_Seminar_Horn_Theory-summary.html
+f8bb11245ccf328c4af6b019e707802f345c03c0050ee03e9dbd99b771e2618f  seminar/PaperA_Graduate_Seminar_Horn_Theory-summary.md
+3a1b7b58c6d4a07ddcfaba135e4caafc6994dffd258ba4fcaebdbbc131d059b1  seminar/PaperA_Graduate_Seminar_Horn_Theory.pdf
+ccc067be9cae8f8d7e374b371aa21fa7f2bc3562351263f49f38dd31cfb6f79e  seminar/Seminar1_Horn_Retraction_and_Lean4-summary.html
+641c30d24594ee15fc0a21cdd3f272a6b504122053ca0005582f0dceb5e0a6e4  seminar/Seminar1_Horn_Retraction_and_Lean4-summary.md
+4afc3715272992e11375810ac84232edd2561d5e11e81323f483bbd6db4bd817  seminar/Seminar1_Horn_Retraction_and_Lean4.pdf
+940f3989c4639b43253e11bffb6c78a1a963226e7f0aafd63f6ff694e97423d6  seminar/paper_a_talk.html
+f7c1596fc649bea1ba7c5c80a5badb82661c8cef4cb79c172895d91c3b3b4134  seminar/seminar1.html
+31f9f3974073a45666cb516f22deb4f4494c7392b99bc6aed4199b4e16f0973b  seminar/seminar_speaker_guide.md
+b2fb526604ac15d67875046b1f1ffda36c414dce8082c1f01fcfcf1f598f4134  seminar/speaker_guide.html
+ae62890acec3013e5661a9bffa1bb6d91fde0faa35b7bf8a2928f8f69e8a0e38  serve.py
+5b8587951d8fa0d03c83ad4c5734a8c1d5c11b6c63c352c469d822a5919b718d  v0.1-horn-springboard-rollup-summary.md
+0e12f4f9e355b502537f5d347dd8edde84c2b22b3b2fab30f3d55b1694fdf856  whiteboards/gallery.html
+85edd2b119e1518b37f045359302b8af90398b36e88f95389b465673f61622b1  whiteboards/wb00_announcing_topospine.jpg
+a801e00892cb0c6e4a48500a931c36ed0d444a638b1d10a044560783f24b8610  whiteboards/wb01_horn_to_million_point.jpg
+aeb2e56d25189b143c88e90f8499ee923d21546907cfdae3d1a787b7f27d8cb2  whiteboards/wb02_cover_noninvariance_q4.jpg
+1c6dc751ba74cfa94880cb9ec639e0bcc7d18b953e8ecbe7794fbd91657037f8  whiteboards/wb05_three_pillar_cad.jpg
+a9094412b86601fa1265544dbc9b61c6d137f66cae656a810d4025f535759445  whiteboards/whiteboards-pack-summary.html
+40b10b8461758814fd42bcb132fdc7c39a78a9b13e8c8dda96934dddb90ce708  whiteboards/whiteboards-pack-summary.md
+</code></pre></article>
+</main></body></html>

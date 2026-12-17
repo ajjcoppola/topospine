@@ -1,0 +1,453 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,graphicx,hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{conjecture}{Conjecture}
+
+\title{Breaking the Million-Point Optimization Barrier with Berkeley ABC and Horn Retractions:\\
+Homology/Cohomology Certificates, Tile-Parallel Decomposition, and Massive Circuit \& Geometric Savings}
+\author{Alan J.\ Coppola\thanks{Optn gn Software. \texttt{ajjcoppola@gmail.com}. Source code, native C11/ABC patches, zero-axiom Lean~4 proofs, and benchmarks: \url{https://github.com/ajjcoppola/topospine}}}
+\date{arXiv Preprint --- Working Paper (December 4, 2026)}
+
+\begin{document}
+\sloppy
+\maketitle
+
+\begin{abstract}
+Logic synthesis in Berkeley Espresso/ABC and large-scale cubical optimization share a
+common scalability wall---the \emph{million-point barrier}: as problem sizes reach
+$10^6$ grid cells or high-dimensional Boolean spaces $\{0,1\}^n$, dense prime enumeration
+explodes, single-threaded heuristic passes stall in cyclic cores (\texttt{sccc}-lock),
+exact filtration-preserving collapses freeze on boundary noise, and unconstrained ON-set
+covering silently breaks topological invariants.
+
+We present an end-to-end, certificate-carrying framework that breaks the million-point
+cubical optimization barrier today while delivering verified exact and bounded-approximate
+savings inside native C11 Espresso and patched Berkeley ABC~1.01.
+First, we establish \emph{zero-axiom, \texttt{sorry}-free Lean~4 proofs}
+(\texttt{TopoSpine.CoverNonInvariance}, Claim~C62) demonstrating that even two
+\emph{minimum-cardinality prime-implicant covers} (size~4) of the same $10$-minterm
+function in $\{0,1\}^4$ have distinct Euler characteristics and $\beta_0$
+($\chi=1, \beta=[1,0,0]$ vs.\ $\chi=2, \beta=[2,0,0]$; $n=4$ is proven minimal over all
+$255$ functions in $Q_3$), and two strictly \emph{vertex-irredundant covers} of a
+$12$-minterm function differ in $\beta_1$ ($[1,1,0]$ vs.\ $[1,0,0]$).
+Second, we assemble four interlocking scaling mechanisms---H3 complement-boundary
+free-face duality (deciding free faces in $\le n-\dim(p)$ queries without prime
+enumeration), Layer-0 blob partitioning + active-variable implicit cube solving
+($n=32$), thread-safe native C11 Espresso-Horn \& patched Berkeley ABC \texttt{horn\_sop}
+(\texttt{ABC\_THREAD\_LOCAL} raw-buffer handoff with 100\% formal SAT \texttt{cec}
+certification), and two-pass Mayer--Vietoris tile-parallel 3D Horn collapse
+(\texttt{horn\_geo}) with fail-closed \texttt{ApproxHomologyCertificate} verification.
+Third, we report live empirical results:
+(a)~on ten classic Berkeley hard PLAs, exact native C11 Horn-Espresso achieves zero
+regressions, 369/369 bit-identical SHA-256 baseline regressions, and exact cube wins on
+\texttt{misex3} ($690\to 680$), \texttt{ex1010} ($284\to 277$), and \texttt{pdc}
+($145\to 139$), while patched ABC \texttt{horn\_sop} delivers $3.0$--$4.5\times$ parallel
+chain throughput (100\% \texttt{cec}-verified) and $-12$ to $-15$ AIG AND gates under
+5\% fuzzy-DC (\textsf{APPROX-EPS});
+(b)~on noisy 3D cubical volumes scaling past one and two million grid points
+($100^3 = 1{,}000{,}000$ and $128^3 = 2{,}097{,}152$ points, $\pm 0.08$ noise), exact
+$\varepsilon=0$ stalls at $0.6$--$2.9\%$, whereas $\varepsilon=0.15$ tile-parallel Horn
+collapse achieves \textbf{95.9--99.8\%} cell savings ($450{,}096\to 13{,}326$ on
+$128^3$ \texttt{hollow\_shell}; $399{,}904\to 938$ on $128^3$ \texttt{blob}) in just
+\textbf{4.77--33.49\,ms} (up to $3.79\times$ 8-core speedup) while preserving exact
+Euler characteristic $\chi \in \{1, 0, 2, -1\}$ and bounding bottleneck shift
+$d_B \le \varepsilon$.
+We conclude with an explicit engineering roadmap for lifting these gains to million-gate
+industrial AIG netlists in Berkeley ABC (Conjecture~E1).
+\end{abstract}
+
+\noindent\textbf{Keywords:} Berkeley ABC, Espresso, Horn retraction, cohomology
+certificates, cover non-invariance, Lean~4, million-point cubical optimization,
+Mayer--Vietoris tile parallelism, approximate computing, logic synthesis.\\
+\noindent\textbf{Classifications:} arXiv \texttt{cs.LO}, \texttt{cs.AR}, \texttt{math.AT}.
+
+% ============================================================================
+\section{Introduction: The Million-Point Optimization Wall}
+\label{sec:intro}
+
+Modern electronic design automation (EDA) synthesis engines such as Berkeley
+ABC~\cite{brayton2010abc,mishchenko2006dag} and two-level minimizers descended from
+Roth's cubical calculus~\cite{roth1958algebraic} and Berkeley
+Espresso~\cite{brayton1984espresso} optimize functions represented as cubes in $\{0,1,\star\}^n$
+or And-Inverter Graphs (AIGs). Simultaneously, volumetric topological data analysis (TDA),
+medical imaging, and spatial rule synthesis face cubical complexes on $100^3$--$128^3$
+grids exceeding $10^6$--$2\times 10^6$ points.
+
+In both domains, classical algorithms hit the \emph{million-point barrier} for four
+coupled reasons:
+\begin{enumerate}
+\item \textbf{Global enumeration blowup:} Enumerating all minterms or all prime implicants
+$P(F)$ scales exponentially in $n$ and fails completely beyond small cone widths.
+\item \textbf{Cyclic-core local-minimum stalls:} Espresso's \texttt{REDUCE}/\texttt{sccc}
+loop locks whenever every prime cube in an irredundant cover resists single-cube shrinking
+(Claim~C54).
+\item \textbf{Topological cover non-invariance:} Unconstrained ON-set covering does
+\emph{not} preserve homology or cohomology---even among minimum-cardinality prime covers
+(Section~\ref{sec:lean}).
+\item \textbf{Noise freeze and thread-safety hazards:} Legacy Espresso (1988) and
+ABC's embedded Espresso arena (\texttt{ABC\_THREAD\_LOCAL}) prevent lock-free
+multicore search, while strict $\varepsilon=0$ topological collapse freezes at
+$0.4$--$2.9\%$ compression on noisy $64^3$--$128^3$ volumes.
+\end{enumerate}
+
+\paragraph{Scope and strict contract honesty.}
+Throughout this paper we enforce a hard boundary between \textsf{EXACT} certificates
+(formal SAT \texttt{cec}, exact $H^*(K;\mathbb{F}_2)$, exact Euler characteristic $\chi$,
+zero-gap optimality $L=U$, and zero-axiom Lean~4 proofs) and \textsf{APPROX-EPS}
+certificates (explicitly declared distortion or persistence bottleneck bound $\le\varepsilon$).
+Where our native C11 \texttt{horn\_geo} engine already breaks the $10^6$--$2.1\times 10^6$-point
+barrier in milliseconds (Table~\ref{tab:million}), we distinguish those live measurements
+clearly from our benchmarked Berkeley ABC \texttt{horn\_sop} suite (Table~\ref{tab:abc})
+and state native million-gate AIG Forman/simple-homotopy rewriting explicitly as open
+Conjecture~E1 (Section~\ref{sec:roadmap}).
+
+% ============================================================================
+\section{Zero-Axiom Lean~4 Foundations: Cover Non-Invariance and H1--H4}
+\label{sec:lean}
+
+Why must a scalable logic/TDA optimizer carry explicit homology/cohomology certificates
+rather than relying on unconstrained ON-set minimization? Previous informal drafts
+attempted 3D edge-only counterexamples, but auditing them reveals a fundamental
+structural obstruction: in any $1$-dimensional cycle of edges, every vertex has degree
+$\ge 2$, so removing any edge still covers every vertex---no vertex-irredundant edge
+cover can ever have $\beta_1 > 0$!
+
+Exhaustive enumeration over all $255$ nonempty Boolean functions in $Q_3 = \{0,1\}^3$
+further confirms that \emph{no} function in $Q_3$ admits two minimum-cardinality
+prime-implicant covers with differing Betti numbers (though the $6$-vertex cyclic core
+$S_6$ has vertex-irredundant prime covers of sizes $3$ and $4$ with $\beta_0 = 3$ vs.\ $2$).
+Dimension $n=4$ is therefore sharp. We machine-checked both theorems in Lean~4
+(\texttt{lean/TopoSpine/CoverNonInvariance.lean}, Claim~C62) with \textbf{zero custom axioms}
+and \textbf{zero \texttt{sorry}} (\texttt{\#print axioms} reports only standard
+\texttt{[propext]} and \texttt{[propext, Lean.ofReduceBool]}).
+
+\begin{theorem}[Minimum-Cardinality Prime-Implicant Cover Non-Invariance in $Q_4$]
+\label{thm:min-prime-b0}
+Let $U_{10} \subset \{0,1\}^4$ be the $10$-minterm Boolean ON-set covered by
+\[
+  \mathcal{M}_A = \{\texttt{00**},\, \texttt{0*01},\, \texttt{1*1*},\, \texttt{*0*0}\},
+  \qquad
+  \mathcal{M}_B = \{\texttt{0*01},\, \texttt{1*1*},\, \texttt{*01*},\, \texttt{*0*0}\}.
+\]
+Then: (i)~$\mathcal{M}_A$ and $\mathcal{M}_B$ cover the exact same $10$-minterm set $U_{10}$;
+(ii)~every cube in both covers is a prime implicant of $U_{10}$;
+(iii)~no $3$-cube cover of $U_{10}$ exists ($\mathrm{opt}(U_{10}) = 4$); yet
+(iv)~their cubical complexes have distinct Euler characteristics and $\beta_0$:
+\begin{align*}
+  (V,E,F)(\mathcal{M}_A) &= (10,12,3),\; \chi=1,\; \beta=[1,0,0], \\
+  (V,E,F)(\mathcal{M}_B) &= (10,11,3),\; \chi=2,\; \beta=[2,0,0].
+\end{align*}
+\end{theorem}
+
+\begin{theorem}[Strictly Vertex-Irredundant $\beta_1$ Cover Non-Invariance in $Q_4$]
+\label{thm:irred-b1}
+On the $12$-minterm ON-set $U_{12} = \{0,1\}^4 \setminus \{0101, 0110, 1001, 1010\}$, the
+two strictly vertex-irredundant covers
+\[
+  \mathcal{C}_{\mathrm{ring}} = \{\texttt{00**},\, \texttt{**11},\, \texttt{11**},\, \texttt{**00}\},
+  \qquad
+  \mathcal{C}_{\mathrm{tree}} = \{\texttt{00**},\, \texttt{11**},\, \texttt{**00},\, \texttt{*111},\, \texttt{1*11}\}
+\]
+cover the exact same ON-set $U_{12}$ while differing in $1$-dimensional homology:
+\[
+  \chi(\mathcal{C}_{\mathrm{ring}})=0,\; \beta=[1,1,0]
+  \quad\text{vs.}\quad
+  \chi(\mathcal{C}_{\mathrm{tree}})=1,\; \beta=[1,0,0].
+\]
+\end{theorem}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.90\textwidth]{../../docs/talks/figures/fig2_cover_noninvariance_q4.png}
+\caption{Lean~4 machine-checked Cover Non-Invariance witnesses in $\{0,1\}^4$
+(\texttt{TopoSpine.CoverNonInvariance}, zero custom axioms): Theorem~\ref{thm:min-prime-b0}
+(top) and Theorem~\ref{thm:irred-b1} (bottom).}
+\label{fig:cover-noninv}
+\end{figure}
+
+\paragraph{Horn-Chain Theorems (H1--H4, \texttt{TopoSpine.HornChains}, Claims~C49--C52).}
+To compress cube arrays without breaking homology, TopoSpine uses four machine-checked
+primitives:
+\begin{itemize}
+\item \textbf{H1 (Horn Retraction):} Replacing a top cube $p$ with free face $f < p$ by
+its horn $\Lambda_f(p) = \partial p \setminus \{f\}$ preserves $100\%$ of ON-minterms,
+preserves $H^*(K;\mathbb{F}_2)$, escapes Espresso \texttt{sccc} stalls (Claim~C54), and
+strictly dominates single-face swaps (\texttt{horn\_beats\_single\_swap\_5x4} in Lean~4).
+\item \textbf{H2 (Cylinder \& Cone-Prism):} $\mathrm{opt}(CC\times I^m) = \mathrm{opt}(CC)$
+and $\mathrm{opt}((F\times\{0\})\cup(Q_n\times\{1\})) = 1 + \mathrm{opt}(F)$.
+\item \textbf{H3 (Complement Free-Face Duality):} A face $f < p \in P(F)$ is free in
+$C(F)$ iff every external reflection $f|_{x_j := 1 - p_j}$ meets the complement $F^c$,
+deciding free faces in $\le n - \dim(p)$ bitset queries without global prime enumeration.
+\item \textbf{H4 (Controlled Collapsible Chains):} Chaining $K$ independent Horn
+trajectories preserves cohomology and filtration-compatible persistence while exposing
+certified optimality windows $L = \max(L_{\mathrm{MIS}}, \lceil z_{\mathrm{LP}} \rceil) \le \mathrm{opt} \le U$.
+\end{itemize}
+
+% ============================================================================
+\section{Architecture for Breaking the Million-Point Barrier}
+\label{sec:arch}
+
+Breaking million-point scale requires eliminating every $O(2^n)$ and $O(N^2)$ bottleneck
+in the hot loop while keeping an independent fail-closed checker outside the heuristic
+search engine:
+
+\begin{enumerate}
+\item \textbf{Zero-Enumeration Free-Face Queries (H3) \& Implicit Cube Space:}
+In Boolean space, Layer-0 blob partitioning decomposes disconnected incidence components
+additively ($\mathrm{opt}(\bigsqcup B_i) = \sum \mathrm{opt}(B_i)$, proved in
+\texttt{Layer0CubeArray.lean}, Claim~C48), while active-variable cube-space solving
+handles $n=32$ implicit-minterm arrays without enumerating $2^{32}$ minterms.
+Inside C11 Espresso (\texttt{third\_party/espresso/espresso/horn.c}), H3 tests free faces
+directly against the OFF-set cover $R$ using bit-packed word operations.
+
+\item \textbf{Thread-Safe Native C11 Espresso-Horn (\texttt{ESP\_TLS}):}
+We refactored 1988 Berkeley Espresso's global mutable state (\texttt{cube}, \texttt{cdata},
+freelists, sparse-matrix pools) to C11 \texttt{\_Thread\_local} (\texttt{ESP\_TLS}),
+verified zero data races under ThreadSanitizer, and verified 369/369 bit-identical
+regressions matching the upstream Berkeley SHA-256 hash. This enables multicore H4
+$K$-chain portfolios (\texttt{horn\_gasp}), bit-identical parallel \texttt{make\_sparse}
+($1.81\times$ on \texttt{pdc}), and gap-bounded \texttt{sm\_minimum\_cover\_ex}.
+
+\item \textbf{Native Patched Berkeley ABC~1.01 (\texttt{horn\_sop} + Internal \texttt{espresso -Dhorn}):}
+In \texttt{third\_party/abc\_horn/\{horn.h,horn.c,abcHorn.c\}}, we integrate Horn
+minimization directly into ABC's SOP network layer. Because ABC's internal Espresso uses
+\texttt{ABC\_THREAD\_LOCAL} allocation blocks that cannot cross thread boundaries, worker
+threads serialize candidate SOPs across an explicit raw-buffer handoff before re-importing
+into the main network. Every exact run is formally certified by ABC's SAT-based
+combinational equivalence checker (\texttt{cec}).
+
+\item \textbf{Two-Pass Mayer--Vietoris Tile-Parallel 3D Horn Collapse (\texttt{horn\_geo}):}
+For 3D volumetric complexes $[0,N)^3$ exceeding $10^6$ grid points:
+\textbf{Pass~1} partitions the volume into $2\times 2\times 2$ tiles across 8 \texttt{pthreads},
+locking a $1$-voxel boundary seam halo so 26-neighborhood simple-point Horn collapses
+inside each tile are race-free and preserve local homology.
+\textbf{Pass~2} unlocks the seam halo and executes Mayer--Vietoris seam reconciliation,
+collapsing boundary shells across tile interfaces while verifying exact global Euler
+characteristic $\chi_{\mathrm{before}} = \chi_{\mathrm{after}}$ and recording the maximum
+relaxed filtration delta $\max|f(\sigma)-f(\tau)| \le \varepsilon$ inside a JSON
+\texttt{ApproxHomologyCertificate}.
+\end{enumerate}
+
+% ============================================================================
+\section{Empirical Results: Espresso, Patched ABC, and Live 1M--2.1M Point Scaling}
+\label{sec:eval}
+
+All native C11 and ABC experiments ran on an 11-core Apple Silicon (\texttt{arm64})
+workstation compiled with Apple Clang~21 (\texttt{-O3 -std=c11 -pthread}).
+
+\subsection{Native C11 Espresso-Horn and Patched Berkeley ABC (\texttt{horn\_sop})}
+
+Tables~\ref{tab:s1} and~\ref{tab:abc} summarize verified native C11 Espresso-Horn and
+patched Berkeley ABC~1.01 benchmarks (Claims~C59--C60; Figure~\ref{fig:abc-bench}).
+In exact mode, native Espresso-Horn achieves \textbf{zero regressions} across all ten
+hard Berkeley PLAs and strictly reduces exact cube counts on \texttt{misex3}
+($690\to 680$, $-10$), \texttt{ex1010} ($284\to 277$, $-7$), and \texttt{pdc}
+($145\to 139$, $-6$). Inside patched Berkeley ABC, every exact 1T and 8T-$K4$ run passes
+formal SAT \texttt{cec} equivalence with $3.02$--$4.51\times$ parallel chain throughput,
+internal multi-output \texttt{espresso -Dhorn} compresses \texttt{misex3} from
+$1848\to 681$ cubes in $170\,\mathrm{ms}$, and 5\% fuzzy-DC (\textsf{APPROX-EPS}) cuts
+post-\texttt{fx; strash} AIG AND gates by $12$--$15$ gates on \texttt{table5},
+\texttt{table3}, \texttt{ex1010}, and \texttt{alu4} at certified distortion $\le 0.034$.
+
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\caption{Native C11 Espresso vs.\ Exact Horn-Espresso (1T / 8T-$K8$, all \texttt{verify()}
+OK, 0 regressions, 369/369 bit-identical PLA baseline) vs.\ Fuzzy-DC ($\varepsilon=0.05$).}
+\label{tab:s1}
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+PLA & In & Classic & Horn 1T & Horn 8T & $\Delta$ & Cls (ms) & H1T (ms) & Fuzzy 5\% & Dist.\ UB \\
+\midrule
+\texttt{misex3} & 1848 & 690 & 682 & 680 & $-10$ & 358.1 & 241.3 & 660 & 0.0041 \\
+\texttt{ex1010} & 810  & 284 & 281 & 277 & $-7$  & 120.2 & 164.9 & 278 & 0.0272 \\
+\texttt{pdc}    & 2406 & 145 & 139 & 139 & $-6$  & 166.7 & 178.9 & 161 & 0.0001 \\
+\texttt{alu4}   & 1028 & 575 & 575 & 575 & $0$   & 102.0 & 168.3 & 538 & 0.0005 \\
+\texttt{table3} & 175  & 175 & 175 & 175 & $0$   & 13.1  & 11.9  & 167 & 0.0025 \\
+\texttt{table5} & 158  & 158 & 158 & 158 & $0$   & 10.0  & 11.3  & 151 & 0.0002 \\
+\texttt{apex4}  & 438  & 436 & 436 & 436 & $0$   & 55.7  & 56.2  & 416 & 0.0152 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{3.5pt}
+\caption{Native patched Berkeley ABC~1.01 \texttt{horn\_sop} (Classic vs.\ Exact Horn
+8T-$K4$ with formal SAT \texttt{cec}, vs.\ 5\% Fuzzy-DC \textsf{APPROX-EPS}) followed by
+\texttt{fx; strash}. Honest non-monotone factoring on \texttt{misex3} ($+29$ ANDs) and
+\texttt{5xp1} ($+7$) motivates co-selected factoring.}
+\label{tab:abc}
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+PLA & Nodes & Cls C/AND & H8T-$K4$ C & H8T ms & Tput & Fuz C/AND & $\Delta$AND & Dist & CEC \\
+\midrule
+\texttt{table5} & 15 & 550 / 698   & 550  & 47.8 & 3.59$\times$ & 529 / 683   & $-15$ & 0.0006 & EQ \\
+\texttt{table3} & 14 & 530 / 848   & 530  & 17.6 & 3.58$\times$ & 513 / 834   & $-14$ & 0.0053 & EQ \\
+\texttt{ex1010} & 10 & 954 / 1734  & 954  & 4.7  & 4.51$\times$ & 911 / 1721  & $-13$ & 0.0338 & EQ \\
+\texttt{alu4}   & 8  & 631 / 933   & 631  & 27.3 & 3.02$\times$ & 597 / 921   & $-12$ & 0.0182 & EQ \\
+\texttt{duke2}  & 23 & 200 / 294   & 200  & 11.8 & 1.88$\times$ & 199 / 291   & $-3$  & 0.0061 & EQ \\
+\texttt{bw}     & 26 & 115 / 142   & 115  & 1.7  & 1.60$\times$ & 115 / 141   & $-1$  & 0.0000 & EQ \\
+\texttt{5xp1}   & 9  & 74 / 107    & 74   & 1.4  & 2.47$\times$ & 74 / 114    & $+7$  & 0.0000 & EQ \\
+\texttt{misex3} & 14 & 1232 / 752  & 1231 & 59.1 & 3.68$\times$ & 1187 / 781  & $+29$ & 0.0193 & EQ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.96\textwidth]{../../docs/talks/figures/fig5_espresso_abc_benchmarks.png}
+\caption{Verified native C11 Espresso-Horn exact cube wins (left, C59) and patched
+Berkeley ABC~1.01 \texttt{horn\_sop} AIG AND gate reductions under 5\% fuzzy-DC with
+100\% exact \texttt{cec} verification (right, C60).}
+\label{fig:abc-bench}
+\end{figure}
+
+\subsection{Breaking the 1,000,000- and 2,097,152-Point Barriers Live (\texttt{horn\_geo})}
+
+Table~\ref{tab:million} reports live native C11 \texttt{horn\_geo} scaling from $64^3$
+($262{,}144$ grid points) across \textbf{$100^3 = 1{,}000{,}000$ grid points} and
+\textbf{$128^3 = 2{,}097{,}152$ grid points} under $\pm 0.08$ filtration noise across four
+topologies (\texttt{blob}, \texttt{torus}, \texttt{hollow\_shell}, \texttt{double\_torus}).
+Every single run was independently checked by fail-closed
+\texttt{verify\_approx\_homology\_cert()} with \texttt{euler\_preserved = True}.
+
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{3.0pt}
+\caption{Live native C11 \texttt{horn\_geo} scaling past $1{,}000{,}000$ ($100^3$) and
+$2{,}097{,}152$ ($128^3$) grid points ($\pm 0.08$ noise): exact $\varepsilon=0$ stalls
+at $0.4$--$2.9\%$, while $\varepsilon=0.15$ achieves \textbf{94.2--99.8\%} savings in
+\textbf{2.0--33.5\,ms} with exact $\chi$ preserved and fail-closed bottleneck bound
+$d_B \le 0.1500$.}
+\label{tab:million}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{llrrrrrrrrrr}
+\toprule
+Grid & Shape & Active & Ex.\,0\% & Out 1T & Red.\,1T & Out 8T & Red.\,8T & 1T ms & 8T ms & Spd & $\chi$ \\
+\midrule
+$64^3$  & \texttt{blob}         & 48,848  & 2.7\% & 258   & 99.5\% & 267    & 99.5\% & 15.25  & 5.87  & $2.60\times$ & $1\to 1$ \\
+(0.26M) & \texttt{torus}        & 19,440  & 1.1\% & 504   & 97.4\% & 794    & 95.9\% & 6.47   & 2.70  & $2.40\times$ & $0\to 0$ \\
+        & \texttt{hollow\_shell}& 54,968  & 0.4\% & 3,166 & 94.2\% & 4,163  & 92.4\% & 23.70  & 8.49  & $2.79\times$ & $2\to 2$ \\
+        & \texttt{double\_torus}& 9,632   & 0.5\% & 494   & 94.9\% & 671    & 93.0\% & 3.60   & 2.01  & $1.80\times$ & $-1\to -1$ \\
+\midrule
+$100^3$ & \texttt{blob}         & 189,792 & 2.9\% & 566   & 99.7\% & 586    & 99.7\% & 59.61  & 18.42 & $3.24\times$ & $1\to 1$ \\
+\textbf{(1.00M)} & \texttt{torus}        & 76,096  & 1.6\% & 742   & 99.0\% & 992    & 98.7\% & 26.20  & 8.05  & $3.25\times$ & $0\to 0$ \\
+        & \texttt{hollow\_shell}& 213,064 & 0.6\% & 6,696 & 96.9\% & 8,769  & 95.9\% & 62.85  & 18.38 & $3.42\times$ & $2\to 2$ \\
+        & \texttt{double\_torus}& 37,432  & 1.2\% & 863   & 97.7\% & 1,098  & 97.1\% & 10.93  & 4.77  & $2.29\times$ & $-1\to -1$ \\
+\midrule
+$128^3$ & \texttt{blob}         & 399,904 & 2.8\% & 1,010 & 99.8\% & 938    & 99.8\% & 109.91 & 30.92 & $3.55\times$ & $1\to 1$ \\
+\textbf{(2.10M)} & \texttt{torus}        & 160,088 & 1.6\% & 867   & 99.5\% & 1,331  & 99.2\% & 44.49  & 13.63 & $3.26\times$ & $0\to 0$ \\
+        & \texttt{hollow\_shell}& 450,096 & 0.7\% & 9,741 & 97.8\% & 13,326 & 97.0\% & 126.90 & 33.49 & $3.79\times$ & $2\to 2$ \\
+        & \texttt{double\_torus}& 78,592  & 1.1\% & 1,096 & 98.6\% & 1,498  & 98.1\% & 22.26  & 8.47  & $2.63\times$ & $-1\to -1$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.96\textwidth]{fig_million_point_scaling.png}
+\caption{Live native C11 \texttt{horn\_geo} scaling from $64^3$ ($0.26$M) through $100^3$
+($1.00$M) to $128^3$ ($2.10$M) grid points: sub-$34\,\mathrm{ms}$ 8-thread runtimes (left)
+and monotonically improving Mayer--Vietoris tile-parallel speedup up to $3.79\times$
+(right), preserving exact $\chi$ across all four topologies.}
+\label{fig:million}
+\end{figure}
+
+\paragraph{Key scaling takeaway.}
+Not only does compression \emph{improve} with scale (reaching $97.0$--$99.8\%$ at $128^3$,
+a $33\times$--$426\times$ active-cell reduction), but 8-core Mayer--Vietoris tile-parallel
+speedup \emph{also improves monotonically} as volume-to-seam ratio grows: from
+$2.79\times$ at $64^3$ to $3.42\times$ at $100^3$ and $3.79\times$ at $128^3$ on
+\texttt{hollow\_shell}, finishing a $2.1$-million-point volume in $33.49\,\mathrm{ms}$!
+
+% ============================================================================
+\section{Next Steps: Roadmap to Million-Gate Industrial ABC Netlists}
+\label{sec:roadmap}
+
+Table~\ref{tab:roadmap} summarizes what is already verified today versus the four
+concrete milestones needed to bring the same $10^6$-scale certified savings directly to
+industrial multi-level AIG netlists in Berkeley ABC.
+
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\caption{Current verified status vs.\ concrete milestones to million-gate industrial ABC.}
+\label{tab:roadmap}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{llll}
+\toprule
+Layer & Verified Today (C48--C64) & Contract & Next Milestone \\
+\midrule
+3D Cubical TDA & $128^3$ ($2.1$M pts), $97.0$--$99.8\%$ in $\le 33.5\,\mathrm{ms}$ & \textsf{APPROX-EPS} & Out-of-core $256^3$--$512^3$ ($10^8$ pts) \\
+Boolean Cubes & $n=32$ implicit blobs; 369/369 PLAs; $-10$ cubes & \textsf{EXACT} & SIMD/AVX-512 bit-packed H3 queries \\
+Berkeley ABC & \texttt{horn\_sop} ($3.0$--$4.5\times$, 100\% \texttt{cec}); $-15$ ANDs & \textsf{EXACT}/\textsf{APPROX} & Native AIG $k$-cut Horn rewrites (Conj.\,E1) \\
+Formal Kernel & 15 Lean~4 modules, 0 custom axioms, 0 \texttt{sorry} & \textsf{EXACT} & Streaming SAT/\texttt{cec} + DRAT proof check \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{conjecture}[Conjecture~E1: Native AIG $k$-Cut Forman / Horn Rewriting]
+\label{conj:e1}
+Partitioning a million-gate AIG into conflict-colored $k$-input priority cuts ($k \le 8$),
+applying H3-guarded Horn retractions and fuzzy-DC promotions to each cut's truth-table
+cube complex under a global \texttt{cec}/distortion budget, and co-selecting algebraic
+factoring (\texttt{fx; rewrite; refactor}) will yield strictly monotone AIG AND-gate and
+depth reductions at $10^5$--$10^6$ gate scale without flattening the network to SOPs.
+\end{conjecture}
+
+\paragraph{Four actionable next steps.}
+\begin{enumerate}
+\item \textbf{Co-selected factoring inside ABC \texttt{horn\_sop}:} Gate every fuzzy-DC
+SOP proposal on post-\texttt{fx; strash} AIG cost (eliminating the non-monotone
+\texttt{misex3}/\texttt{5xp1} regressions observed in Table~\ref{tab:abc}).
+\item \textbf{Native AIG $k$-cut Horn pass (\texttt{\&horn\_cut}) on EPFL / IWLS benchmarks:}
+Embed H3 complement queries directly on 64-bit truth-table masks inside ABC's \texttt{Gia\_Man\_t}
+AIG manager, scaling to $10^5$--$10^6$ AND-node circuits (e.g., EPFL arithmetic/random
+control suites) using Welsh--Powell cut-conflict coloring~\cite{paperG}.
+\item \textbf{Weighted Hodge spectral guidance for cut and seam partitioning:}
+Use the harmonic/Fiedler modes of $L_1^{(W)}$~\cite{paperG} to identify cyclic-core
+bottlenecks and choose optimal Mayer--Vietoris tile boundaries before Horn reduction.
+\item \textbf{DRAT + Lean~4 end-to-end proof checking:}
+Pair ABC's SAT \texttt{cec} proofs (exported as DRAT certificates) with TopoSpine's
+zero-axiom Lean~4 trace checker so every accepted rewrite is independently auditable.
+\end{enumerate}
+
+\begin{thebibliography}{9}
+\bibitem{brayton1984espresso}
+R.~K.~Brayton, G.~D.~Hachtel, C.~T.~McMullen, and A.~L.~Sangiovanni-Vincentelli,
+\emph{Logic Minimization Algorithms for VLSI Synthesis}, Kluwer Academic Publishers, 1984.
+
+\bibitem{brayton2010abc}
+R.~K.~Brayton and A.~Mishchenko,
+``ABC: An academic industrial-strength verification tool,''
+in \emph{Computer Aided Verification (CAV)}, LNCS vol.~6174, pp.~24--40, Springer, 2010.
+
+\bibitem{mishchenko2006dag}
+A.~Mishchenko, S.~Chatterjee, and R.~Brayton,
+``DAG-aware AIG rewriting: A fresh look at combinational logic synthesis,''
+in \emph{Proc.\ 43rd Design Automation Conference (DAC)}, pp.~532--535, 2006.
+
+\bibitem{roth1958algebraic}
+J.~P.~Roth, ``Algebraic topological methods for the synthesis of switching systems~I,''
+\emph{Transactions of the AMS}, vol.~88, no.~2, pp.~301--326, 1958.
+
+\bibitem{paperF}
+A.~J.~Coppola, ``Native Thread-Safe Horn Retraction in Espresso, Sparse-Espresso, and Berkeley ABC, with $\varepsilon$-Homological Certificates for Large Cubical Complexes,''
+\emph{TopoSpine Preprint Series}, Paper~F, 2026.
+
+\bibitem{paperG}
+A.~J.~Coppola, ``Metric-Weighted Sparse Hodge Laplacians on Horn-Minimized Cubical Spines,''
+\emph{TopoSpine Preprint Series}, Paper~G, 2026.
+\end{thebibliography}
+
+\end{document}

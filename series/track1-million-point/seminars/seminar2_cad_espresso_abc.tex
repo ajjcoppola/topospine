@@ -1,0 +1,107 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\usetheme{Madrid}
+\usecolortheme{default}
+\usepackage{amsmath,amssymb,booktabs,graphicx}
+\definecolor{Navy}{HTML}{102A43}
+\definecolor{Teal}{HTML}{0E7C7B}
+\definecolor{Coral}{HTML}{D64545}
+\setbeamercolor{structure}{fg=Navy}
+\setbeamercolor{frametitle}{bg=Navy,fg=white}
+\setbeamercolor{title}{bg=Navy,fg=white}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}[frame number]
+
+\title[TopoSpine Seminar 2]{CAD \& Berkeley ABC: Breaking \texttt{sccc}-Lock with H3 Complement Duality}
+\subtitle{Track 1 Seminar Lecture 2 of 3 --- Native C11 Espresso-Horn \& Patched ABC 1.01}
+\author{Alan J. Coppola}
+\institute{Optngn Software --- TopoSpine Project}
+\date{December 2026}
+
+\begin{document}
+
+\begin{frame}
+\titlepage
+\end{frame}
+
+\begin{frame}{Whiteboard Overview: H3 Duality, Thread-Safe C11 \& Patched ABC}
+\centering
+\includegraphics[width=0.88\linewidth]{../whiteboards/wb03_cad_abc_h3_duality.jpg}
+\end{frame}
+
+\begin{frame}{H3 Complement-Boundary Free-Face Duality (Zero Prime Enumeration)}
+\begin{block}{Theorem (H3 Duality --- Claim C51, Lean~4 \texttt{extension\_blocked\_iff\_meets\_complement})}
+For a prime $p \in P(F)$ and codimension-$1$ face $f < p$, $f$ is a \textbf{free face} in the full prime complex $\mathcal{C}(F)$ if and only if every external normal reflection of $f$ intersects the OFF-set $F^c$:
+\[
+  f \text{ free in } \mathcal{C}(F)
+  \;\Longleftrightarrow\;
+  \forall j \notin \mathrm{free}(p),\quad f\big|_{x_j := 1-p_j} \cap F^c \neq \emptyset.
+\]
+\end{block}
+\begin{itemize}
+  \item Espresso and ABC \textbf{already maintain the OFF-set cover $R$}.
+  \item Deciding free faces takes $\le n - \dim(p)$ cube queries against $R$ --- \textbf{zero prime enumeration!}
+  \item Verified with \textbf{0 / 14,682 mismatches} on $n=5$ cyclic cores; breaks classic \texttt{sccc}-stall plateaus (C54).
+  \item Combined with Layer-0 blob partitioning, solves $n=20$ (\textbf{1,048,576-minterm universe}, 344,064 ON) from $18 \to 9$ exact optimal cubes without listing a single minterm!
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Verified Benchmarks: Native C11 Espresso-Horn \& Patched ABC 1.01}
+\centering
+\includegraphics[width=0.92\linewidth]{../../../docs/talks/figures/fig5_espresso_abc_benchmarks.png}
+\end{frame}
+
+\begin{frame}{Honest Numbers: Exact Wins, Parallel Throughput \& Fuzzy-DC Tradeoffs}
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{llrrrr}
+\toprule
+Tool / PLA & Contract & Classic & Horn 8T & Delta & Certification \\
+\midrule
+C11 Espresso: \texttt{misex3} & \textsf{EXACT} & 690 cubes & \textbf{680 cubes} & \textbf{$-10$ cubes} & 369/369 SHA-256 base \\
+C11 Espresso: \texttt{ex1010} & \textsf{EXACT} & 284 cubes & \textbf{277 cubes} & \textbf{$-7$ cubes} & 0 TSan races (\texttt{ESP\_TLS}) \\
+C11 Espresso: \texttt{pdc}    & \textsf{EXACT} & 145 cubes & \textbf{139 cubes} & \textbf{$-6$ cubes} & $1.81\times$ parallel sparse \\
+\midrule
+ABC \texttt{horn\_sop}: \texttt{table5} & \textsf{APPROX-EPS} (5\%) & 698 ANDs & \textbf{683 ANDs} & \textbf{$-15$ ANDs} & Exact 8T \texttt{cec = EQ} ($3.59\times$) \\
+ABC \texttt{horn\_sop}: \texttt{table3} & \textsf{APPROX-EPS} (5\%) & 848 ANDs & \textbf{834 ANDs} & \textbf{$-14$ ANDs} & Exact 8T \texttt{cec = EQ} ($3.58\times$) \\
+ABC \texttt{horn\_sop}: \texttt{ex1010} & \textsf{APPROX-EPS} (5\%) & 1734 ANDs & \textbf{1721 ANDs} & \textbf{$-13$ ANDs} & Exact 8T \texttt{cec = EQ} ($4.51\times$) \\
+ABC \texttt{horn\_sop}: \texttt{alu4}   & \textsf{APPROX-EPS} (5\%) & 933 (1052 raw) & \textbf{921 ANDs} & \textbf{$-12$ ($-131$ raw)} & Exact 8T \texttt{cec = EQ} ($3.02\times$) \\
+\bottomrule
+\end{tabular}%
+}
+\vspace{0.4em}
+\begin{alertblock}{Honest Tradeoff Driving Next Milestone}
+On \texttt{misex3} ($+29$ ANDs) and \texttt{5xp1} ($+7$), ABC's algebraic factoring (\texttt{fx; strash}) is non-monotone in SOP cube count $\implies$ \textbf{Step 1:} gate every SOP candidate on post-\texttt{fx} AIG cost!
+\end{alertblock}
+\end{frame}
+
+\begin{frame}{Three-Pillar CAD Expansion (Claim C67)}
+\centering
+\includegraphics[width=0.92\linewidth]{../whiteboards/wb05_three_pillar_cad.jpg}
+\end{frame}
+
+\begin{frame}{Three-Pillar CAD — Live Metrics (C67)}
+\begin{itemize}
+  \item \textbf{Physical CAD:} genus-3 manifold, TPMS gyroid, aerospace flange + pure-Python STL voxelizer $\to$ \texttt{horn\_geo} (exact $\chi$).
+  \item \textbf{VLSI CAD:} $128\times128\times16=1{,}048{,}576$ M1--M16 free-space ($92.3\%$ in $21.5\,\mathrm{ms}$); ISPD \texttt{.gr} skeleton routing \textbf{12/12 nets}, \textbf{$56\times$} speedup.
+  \item \textbf{Functional CAD:} Real Verilog (CPU / GPU / TPU / compiler FSM) $\to$ Yosys $\to$ BLIF $\to$ ABC \texttt{horn\_sop} with \textbf{100\% SAT \texttt{cec}} + co-selected \texttt{fx} gating; Layer-0 $n=20$/$n=32$ ($18\to9$).
+\end{itemize}
+\vspace{0.3em}
+\textbf{Reproduce:} \texttt{python series/examples/run\_cad\_three\_pillars.py}\\
+\textbf{Package:} \texttt{python/topospine/applications/cad/}
+\end{frame}
+
+\begin{frame}{Conjecture E1: Lifting Horn Rewrites to Million-Gate ABC Netlists}
+\begin{block}{Conjecture E1 (Native AIG $k$-Cut Forman / Horn Rewriting)}
+Partition a $10^5$--$10^6$-gate AIG inside ABC's \texttt{Gia\_Man\_t} into conflict-colored $k$-input priority cuts ($k \le 8$), apply H3-guarded Horn retractions directly on 64-bit truth-table masks under a global \texttt{cec}/distortion budget, and co-select algebraic factoring to achieve strictly monotone AND/depth savings without SOP flattening.
+\end{block}
+\vspace{0.3em}
+\textbf{Four Actionable Engineering Steps:}
+\begin{enumerate}
+  \item Co-selected factoring inside \texttt{horn\_sop} (eliminates non-monotone \texttt{misex3}/\texttt{5xp1} deltas).
+  \item Native \texttt{\&horn\_cut} pass on EPFL / IWLS $10^5$--$10^6$-gate circuits.
+  \item Export SAT \texttt{cec} DRAT proofs paired with TopoSpine's zero-axiom Lean~4 trace checker.
+  \item \textbf{Next Up (Seminar 3):} Shattering 1,000,000 and 2,100,000 noisy 3D points in $<34\,\mathrm{ms}$ across CAD, CompBio, and Quantum!
+\end{enumerate}
+\end{frame}
+
+\end{document}

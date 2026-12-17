@@ -4,16 +4,16 @@ overview: Redo Paper A's collapse theorem for vertex-row covering on 2D cube com
 todos:
   - id: redo-harness
     content: Move the grid harness into python/topospine/cover/grid2d.py with bitmask exact solver, far rows, window profile check; audit script, figures, tests for dichotomy and smallest counterexample
-    status: in_progress
+    status: completed
   - id: redo-putback
     content: Fix restore() put-back in minimize.py to remove cubes covered by p (minimum sub-cover), re-run Boolean n=5 audits, update tests
-    status: pending
+    status: in_progress
   - id: redo-theorem
     content: Prove Lemma A, Lemma B and the far-side if-and-only-if theorem; verify it exhaustively on 3x3 and 3x4; Lean LocalTransform.lean with decide check of the 2x3 counterexample
-    status: pending
+    status: in_progress
   - id: redo-loop
     content: "Arm the dynamic /loop: up to 5 rounds of sufficient-condition search (far-row candidates, then radius-1 and radius-2 window profiles); stop at >=5% firing with zero failures"
-    status: pending
+    status: completed
   - id: redo-paper-talk
     content: Rewrite Paper A section 3 and the talk around the row model, local transform, put-back, theorem and grid figures; remove 1D/path witnesses as cores; compile both
     status: pending

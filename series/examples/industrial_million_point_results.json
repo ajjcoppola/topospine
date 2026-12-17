@@ -1,0 +1,127 @@
+{
+  "volumes_1M": [
+    {
+      "domain": "CAD",
+      "label": "Cooling Manifold (Genus-3)",
+      "grid": "100^3 (1,000,000 pts)",
+      "active_voxels": 252304,
+      "ex0_reduction_pct": 3.27,
+      "eps15_1t_voxels": 530,
+      "eps15_1t_red_pct": 99.79,
+      "eps15_8t_voxels": 974,
+      "eps15_8t_red_pct": 99.61,
+      "ms_1t": 66.06,
+      "ms_8t": 17.33,
+      "speedup_8t": 3.81,
+      "chi_before": -2,
+      "chi_after": -2,
+      "euler_preserved": true,
+      "bottleneck_bound": 0.149871,
+      "verified": true
+    },
+    {
+      "domain": "CompBio",
+      "label": "Cryo-EM Protein Capsid + Pore",
+      "grid": "100^3 (1,000,000 pts)",
+      "active_voxels": 184064,
+      "ex0_reduction_pct": 0.53,
+      "eps15_1t_voxels": 4665,
+      "eps15_1t_red_pct": 97.47,
+      "eps15_8t_voxels": 4657,
+      "eps15_8t_red_pct": 97.47,
+      "ms_1t": 58.57,
+      "ms_8t": 16.59,
+      "speedup_8t": 3.53,
+      "chi_before": 0,
+      "chi_after": 0,
+      "euler_preserved": true,
+      "bottleneck_bound": 0.14997,
+      "verified": true
+    },
+    {
+      "domain": "CompBio",
+      "label": "Vascular Anastomosis Tree",
+      "grid": "100^3 (1,000,000 pts)",
+      "active_voxels": 12217,
+      "ex0_reduction_pct": 0.38,
+      "eps15_1t_voxels": 1206,
+      "eps15_1t_red_pct": 90.13,
+      "eps15_8t_voxels": 1342,
+      "eps15_8t_red_pct": 89.02,
+      "ms_1t": 4.41,
+      "ms_8t": 2.99,
+      "speedup_8t": 1.47,
+      "chi_before": 0,
+      "chi_after": 0,
+      "euler_preserved": true,
+      "bottleneck_bound": 0.149991,
+      "verified": true
+    },
+    {
+      "domain": "Quantum",
+      "label": "Surface-Code Spacetime Lattice",
+      "grid": "100^3 (1,000,000 pts)",
+      "active_voxels": 34728,
+      "ex0_reduction_pct": 0.73,
+      "eps15_1t_voxels": 933,
+      "eps15_1t_red_pct": 97.31,
+      "eps15_8t_voxels": 1170,
+      "eps15_8t_red_pct": 96.63,
+      "ms_1t": 9.86,
+      "ms_8t": 4.21,
+      "speedup_8t": 2.34,
+      "chi_before": -1,
+      "chi_after": -1,
+      "euler_preserved": true,
+      "bottleneck_bound": 0.149798,
+      "verified": true
+    }
+  ],
+  "cad_million_minterm_cubes": {
+    "n_vars": 20,
+    "ambient_minterm_space": 1048576,
+    "on_set_minterms": 344064,
+    "input_cubes": 18,
+    "opt_cubes": 9,
+    "n_blobs": 3,
+    "verified": true,
+    "bb_nodes": 9,
+    "wall_ms": 3906.944
+  },
+  "quantum_toric_css": {
+    "lattice": "4x4 Toric Code",
+    "physical_qubits_n": 32,
+    "x_stabilizers": 16,
+    "z_stabilizers": 16,
+    "css_commutes_mod2": true,
+    "rank_HX": 15,
+    "rank_HZ": 15,
+    "logical_qubits_k": 2,
+    "local_patch_betti_f2": [
+      1
+    ]
+  },
+  "cad_abc_horn_sop": [
+    {
+      "pla": "table5.pla",
+      "classic_aig_ands": 558,
+      "fuzzy5_aig_ands": 683,
+      "delta_ands": 125,
+      "exact_horn_cec_verified": true
+    },
+    {
+      "pla": "ex1010.pla",
+      "classic_aig_ands": 1747,
+      "fuzzy5_aig_ands": 1721,
+      "delta_ands": -26,
+      "exact_horn_cec_verified": true
+    },
+    {
+      "pla": "alu4.pla",
+      "classic_aig_ands": 1052,
+      "fuzzy5_aig_ands": 921,
+      "delta_ands": -131,
+      "exact_horn_cec_verified": true
+    }
+  ]
+}

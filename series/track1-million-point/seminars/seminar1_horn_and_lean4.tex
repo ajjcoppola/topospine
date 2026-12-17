@@ -1,0 +1,118 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\usetheme{Madrid}
+\usecolortheme{default}
+\usepackage{amsmath,amssymb,booktabs,graphicx}
+\definecolor{Navy}{HTML}{102A43}
+\definecolor{Teal}{HTML}{0E7C7B}
+\definecolor{Coral}{HTML}{D64545}
+\setbeamercolor{structure}{fg=Navy}
+\setbeamercolor{frametitle}{bg=Navy,fg=white}
+\setbeamercolor{title}{bg=Navy,fg=white}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}[frame number]
+
+\title[TopoSpine Seminar 1]{From Horn Retraction to Zero-Axiom Lean~4 Cover Non-Invariance}
+\subtitle{Track 1 Seminar Lecture 1 of 3 --- The Million-Point \& Million-Cube Trace}
+\author{Alan J. Coppola}
+\institute{Optngn Software --- TopoSpine Project}
+\date{December 2026}
+
+\begin{document}
+
+\begin{frame}
+\titlepage
+\end{frame}
+
+\begin{frame}{Announcing TopoSpine (Episode 00)}
+\centering
+\includegraphics[height=0.72\textheight]{../whiteboards/wb00_announcing_topospine.jpg}\\[0.3em]
+\small What it is $\cdot$ what ships today (C45--C67) $\cdot$ one-year push (Q1--Q4)
+\end{frame}
+
+\begin{frame}{The Core Arc: From One Cube to Million-Point Optimization}
+\centering
+\includegraphics[height=0.78\textheight]{../whiteboards/wb01_horn_to_million_point.jpg}
+\end{frame}
+
+\begin{frame}{Why Squeezing a Cube Preserves Every Hole (Horn Retraction)}
+\small
+\begin{columns}[T]
+\column{0.50\linewidth}
+\textbf{Elementary Free-Face Pair $(f, p)$:}
+\begin{itemize}
+  \item $p$: maximal $k$-cube with exposed $(k-1)$-face $f \subset \partial p$ owned by no other cube.
+  \item \textbf{Cubical Horn:} $\Lambda_f(p) = \partial p \setminus \{f\}$; radial $\ell_\infty$ retraction preserves exact $H^*(K; \mathbb{F}_2)$ and $\chi(K)$.
+\end{itemize}
+\textbf{Active Horn Retraction (C49):}
+\[
+  R_f(p) = \{f, p\} \implies \mathcal{C}' = (\mathcal{C} \setminus \{p\}) \cup \Lambda_f(p)
+\]
+\begin{itemize}
+  \item Covers \textbf{100\% of ON-minterms} unconditionally.
+  \item Beats 1-face swaps (\textbf{94.3\%} vs.\ 92.6\% on $n=5$; Lean~4 $5\times 4$ proof).
+\end{itemize}
+\column{0.48\linewidth}
+\centering
+\includegraphics[width=\linewidth]{../../../docs/talks/figures/fig1_horn_retraction_geometry.png}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Initial Breakthrough Paper (Paper~A): Horn Theory H1--H4 \& E1}
+\small
+\textbf{Paper~A:} \emph{Horn Retraction, Roth Extremals, and Espresso-Horn for Certified Cyclic-Core Covering} (\texttt{papers/A-cyclic-core/main.pdf}; Wave-1 companion Paper~E).
+\vspace{0.3em}
+\begin{itemize}
+  \item \textbf{Higher-Dim Roth Extremals:} Free faces survive in $>95\%$ of nontrivial $n=5$ cyclic cores after $0$-dim essentials vanish (C45--C48).
+  \item \textbf{H1 (Horn Retraction):} $\mathcal{C} \mapsto (\mathcal{C}\setminus\{f_{\mathrm{top}}\})\cup\Lambda_f(f_{\mathrm{top}})$ preserves 100\% ON-set and $H^*(K;\mathbb{F}_2)$ (C49, C55--C56).
+  \item \textbf{H2 (Cylinder / Cone-Prism):} $\mathcal{C}\times I^m$ preserves primes, $H^*$, and $\mathrm{opt}$; cone-prism roof adds offset $+1$ (C50).
+  \item \textbf{H3 (Complement Duality):} Free faces decided in $\le n-\dim(p)$ OFF-set queries---zero prime enumeration (C51).
+  \item \textbf{H4 \& E1 (Controlled Chains \& \texttt{sccc} Escape):} Escapes Espresso \textsf{REDUCE} stalls ($3 \to 2$ witness) with certified LP/MIS window $L=\max(L_{\mathrm{MIS}},\lceil z_{\mathrm{LP}}\rceil)\le\mathrm{opt}\le U$ (C52--C54).
+\end{itemize}
+\vspace{0.2em}
+\textbf{Lean~4:} \texttt{HornChains.lean}, \texttt{RothEspressoHorn.lean} (zero \texttt{sorry}).
+\end{frame}
+
+\begin{frame}{The Tempting Myth: Do Minimum Prime Covers Preserve Topology?}
+\centering
+\includegraphics[height=0.78\textheight]{../whiteboards/wb02_cover_noninvariance_q4.jpg}
+\end{frame}
+
+\begin{frame}{Zero-Axiom Lean~4 Machine-Checked Counterexamples in $\{0,1\}^4$ (C62)}
+\small
+\begin{columns}[T]
+\column{0.52\linewidth}
+\textbf{Theorem 1 (\texttt{q4\_min\_prime\_cover\_noninvariance\_b0}):}
+Two \emph{global min} prime covers (size 4) of the same $10$-minterm set $U_{10}$:
+\begin{itemize}
+  \item $\mathcal{M}_A$: $(10,12,3)$, $\chi=1$, $\beta=[1,0,0]$ (connected)
+  \item $\mathcal{M}_B$: $(10,11,3)$, $\chi=2$, $\beta=[2,0,0]$ (2 pieces!)
+  \item Exhaustive over all 256 $Q_3$ functions: $n=4$ is minimal.
+\end{itemize}
+\textbf{Theorem 2 (\texttt{q4\_vertex\_irred\_cover\_noninvariance\_b1}):}
+Two vertex-irredundant covers of the same $12$-minterm set $U_{12}$:
+\begin{itemize}
+  \item $\mathcal{C}_{\mathrm{ring}}$: $\chi=0$, $\beta=[1,1,0]$ (1-cycle!)
+  \item $\mathcal{C}_{\mathrm{tree}}$: $\chi=1$, $\beta=[1,0,0]$ (hole destroyed!)
+\end{itemize}
+\column{0.46\linewidth}
+\centering
+\includegraphics[width=\linewidth]{../../../docs/talks/figures/fig2_cover_noninvariance_q4.png}
+\end{columns}
+\end{frame}
+
+\begin{frame}{The Golden Rule of Certified Synthesis \& Springboard Ahead}
+\small
+\begin{block}{Contract Separation (Claim Ledger C45--C67)}
+\begin{enumerate}
+  \item \textbf{Truth-table equivalence $\neq$ topological equivalence.} Even global-minimum prime covers silently alter $\beta_0$ and $\beta_1$.
+  \item \textbf{\textsf{EXACT} Contract:} Certify Boolean truth tables with SAT \texttt{cec} and topology with Horn traces / Lean~4 kernel (\textbf{0 custom axioms, 0 \texttt{sorry}}).
+  \item \textbf{\textsf{APPROX-EPS} Contract:} Allow persistence relaxation $|g(p)-g(f)| \le \varepsilon$ while preserving exact total-space $\chi$ and enforcing fail-closed bottleneck verification ($d_B \le \varepsilon$).
+\end{enumerate}
+\end{block}
+\vspace{0.2em}
+\textbf{Live Demos:} \texttt{lake build TopoSpine.CoverNonInvariance} $\cdot$ \texttt{reduce\_2007\_horn()}\\
+\textbf{Springboard Release:} \texttt{releases/v0.1-horn-springboard/} (Ep~00 + Paper~A/E + Seminar~1 + Ep~01)\\
+\textbf{Next Up (Seminar 2):} Native C11 Berkeley Espresso \& patched Berkeley ABC!
+\end{frame}
+
+\end{document}
