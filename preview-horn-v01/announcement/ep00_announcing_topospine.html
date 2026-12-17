@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ep 00: Announcing TopoSpine (Open Source on GitHub) — TopoSpine Open Source (v0.1-horn-springboard)</title><style>
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #102A43; background: #F8FAFC; margin: 0; line-height: 1.65; }
+header { background: linear-gradient(135deg, #0B192C 0%, #102A43 100%); color: #fff; padding: 2.2rem 1.5rem; border-bottom: 4px solid #0E7C7B; }
+header .wrap { max-width: 1080px; margin: 0 auto; }
+header h1 { margin: 0 0 0.4rem 0; font-size: 1.95rem; }
+header p { margin: 0; color: #CBD5E1; font-size: 1.02rem; }
+main { max-width: 1080px; margin: 2rem auto; padding: 0 1.5rem 3rem 1.5rem; }
+.card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.15rem; margin: 1.2rem 0 2rem 0; }
+.card { background: #fff; border: 1px solid #E2E8F0; border-radius: 12px; padding: 1.15rem 1.25rem; box-shadow: 0 2px 8px rgba(16,42,67,0.05); }
+.card h3 { margin: 0 0 0.4rem 0; font-size: 1.08rem; color: #102A43; }
+.card p { margin: 0.3rem 0 0.7rem 0; font-size: 0.92rem; color: #334E68; }
+.tag { display: inline-block; font-size: 0.75rem; font-weight: 700; padding: 0.15rem 0.5rem; border-radius: 999px; background: #E6FFFA; color: #0E7C7B; margin-bottom: 0.45rem; }
+.tag.deferred { background: #FEF3C7; color: #B45309; }
+.btn { display: inline-block; font-size: 0.85rem; font-weight: 600; color: #fff; background: #0E7C7B; padding: 0.36rem 0.72rem; border-radius: 7px; text-decoration: none; margin: 0.2rem 0.3rem 0.2rem 0; }
+.btn.sec { background: #102A43; }
+.btn.amber { background: #D97706; }
+article { background: #fff; border: 1px solid #E2E8F0; border-radius: 12px; padding: 2rem 2.2rem; box-shadow: 0 2px 10px rgba(16,42,67,0.05); }
+img.hero { width: 100%; border-radius: 10px; border: 1px solid #CBD5E1; margin: 1rem 0; }
+video { width: 100%; border-radius: 10px; border: 1px solid #1E293B; background: #0B192C; margin: 0.8rem 0; }
+table { width: 100%; border-collapse: collapse; margin: 1.1rem 0; font-size: 0.92rem; }
+th, td { border: 1px solid #CBD5E1; padding: 0.5rem 0.65rem; text-align: left; }
+th { background: #102A43; color: #fff; }
+tr:nth-child(even) { background: #F8FAFC; }
+pre { background: #0F172A; color: #E2E8F0; padding: 1rem; border-radius: 8px; overflow-x: auto; font-size: 0.88rem; }
+code { background: #EEF2F6; color: #0F172A; padding: 0.1rem 0.32rem; border-radius: 4px; font-size: 0.88em; }
+pre code { background: transparent; color: inherit; padding: 0; }
+blockquote { border-left: 4px solid #0E7C7B; background: #F0FDFA; margin: 1rem 0; padding: 0.65rem 1rem; color: #134E4A; border-radius: 0 8px 8px 0; }
+nav.top { margin-bottom: 1.2rem; font-size: 0.92rem; }
+nav.top a { color: #0E7C7B; font-weight: 600; text-decoration: none; margin-right: 1rem; }
+
+.banner{background:#0e7c7b;color:#fff;padding:.35rem .8rem;border-radius:999px;font-size:.82rem;font-weight:700;display:inline-block;margin-bottom:.6rem}
+.banner.oss{background:#1E293B;border:1px solid #38BDF8;color:#E0F2FE;margin-left:.45rem}
+.hero-actions{margin-top:1rem;display:flex;flex-wrap:wrap;gap:.55rem;align-items:center}
+.btn.gh{background:#24292F;border:1px solid #64748B}
+.btn.gh:hover{background:#334155}
+.btn:hover{filter:brightness(1.08)}
+.callout-oss{background:linear-gradient(135deg,#F0FDFA 0%,#EFF6FF 100%);border:2px solid #0E7C7B;border-radius:12px;padding:1.25rem 1.4rem;margin:0 0 1.8rem 0}
+.callout-oss h2{margin:0 0 .45rem 0;font-size:1.22rem;color:#0F172A}
+.callout-oss p{margin:.35rem 0;color:#1E293B;font-size:.96rem}
+.section-pill{display:inline-block;font-size:.78rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;padding:.22rem .7rem;border-radius:999px;margin-bottom:.35rem}
+.pill-today{background:#DCFCE7;color:#166534}
+.pill-future{background:#FEF3C7;color:#92400E}
+.part-head{border-bottom:2px solid #CBD5E1;padding-bottom:.5rem;margin:2.1rem 0 1.1rem 0}
+.part-head h2{margin:.15rem 0 .25rem 0;font-size:1.45rem;color:#0F172A}
+.part-head p{margin:0;color:#475569;font-size:.95rem}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:1.1rem;margin:.9rem 0 1.6rem 0}
+.pdf-frame{width:100%;height:78vh;min-height:620px;border:1px solid #CBD5E1;border-radius:10px;background:#fff}
+.wb-thumb{width:100%;border-radius:8px;border:1px solid #CBD5E1;margin:.6rem 0;display:block}
+.wave-card{border-top:4px solid #D97706;background:#FFFBEB}
+.wave-card h3{color:#78350F}
+.oss-strip{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:.75rem}
+</style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'$',right:'$',display:false}]});"></script>
+</head>
+<body>
+<header><div class="wrap">
+  <span class="banner">OPEN SOURCE ON GITHUB</span>
+  <h1>Ep 00: Announcing TopoSpine (Open Source on GitHub)</h1>
+  <p>Part I: Today&#x27;s Horn-Theory Launch · Part II: 12-Month Springboard Roadmap · Open Call for Co-Authors &amp; Datasets</p>
+</div></header>
+<main>
+<nav class="top"><a href="../index.html">&larr; Back to Springboard Launch Page (v0.1-horn-springboard)</a> <a href="ep00_youtube_script.html">YouTube Script (HTML)</a> <a href="ep00_announcing_topospine.md">Download Raw Markdown</a> <a href="https://github.com/ajjcoppola/topospine" target="_blank" rel="noopener">GitHub Repo (Open Source) &nearr;</a></nav>
+<article><img class="hero" src="../whiteboards/wb00_announcing_topospine.jpg" alt="Ep 00: Announcing TopoSpine (Open Source on GitHub)"/><h3>Manim Animation Preview</h3><video controls preload="metadata" src="ep00_announcing_topospine.mp4"></video><h1>Announcing TopoSpine (Open Source on GitHub) — Certified Topology for CAD, CompBio &amp; Quantum</h1>
+<p><strong>Open-Source Repository:</strong> <a href="https://github.com/ajjcoppola/topospine" target="_blank" rel="noopener">github.com/ajjcoppola/topospine</a> (MIT License · Working Code, Papers, Lean 4 Proofs &amp; Benchmarks)</p>
+<p><strong>Launch Release:</strong> <code>v0.1-horn-springboard</code> (Wave 0 — Horn Theory Breakthrough &amp; Springboard Kit)</p>
+<p><strong>Whiteboard:</strong> <code>wb00_announcing_topospine.jpg</code> · <code>wb01_horn_to_million_point.jpg</code></p>
+<p><strong>Contact for Co-Authors, Contributors &amp; Datasets:</strong> Alan J. Coppola (<code>ajjcoppola@gmail.com</code>) · <a href="https://github.com/ajjcoppola/topospine/issues" target="_blank" rel="noopener">GitHub Issues</a></p>
+<p><strong>Date:</strong> December 2026</p>
+<hr/>
+<blockquote><strong>An Open Invitation Up Front:</strong></blockquote>
+<blockquote><strong>TopoSpine is a working, open-source project on GitHub — <a href="https://github.com/ajjcoppola/topospine" target="_blank" rel="noopener">github.com/ajjcoppola/topospine</a>.</strong> Right now it is a <strong>community of one</strong>, and the single goal of this launch is to turn it into a <strong>community of more than one</strong>.</blockquote>
+<blockquote>We are actively looking for <strong>co-authors</strong>, <strong>engineering &amp; math contributors</strong>, and <strong>real-world datasets</strong> across CAD, VLSI/EDA, computational biology, and quantum error correction. Everything we claim is backed by runnable code, a strict Claim Ledger (<code>EXACT</code> vs. <code>APPROX-EPS</code>), and machine-checked proofs.</blockquote>
+<hr/>
+<h2>Why This Exists</h2>
+<p>Boolean covers, 3D voxel meshes, and logic netlists all look like “just compression” until a hole disappears, a cooling channel seals shut, a collateral artery loop breaks in a vascular tree, or a logical qubit worldline vanishes in a surface-code spacetime lattice.</p>
+<p><strong>TopoSpine</strong> is a certificate-carrying software and theory stack for cubical, Boolean, and geometric rewriting. Its core geometric move is <strong>Horn retraction</strong>: replace a free-face top cube by its active horn shell $\Lambda_f(p) = \partial p \setminus \{f\}$, preserving <strong>100% coverage</strong> and *<em>exact cohomology $H^</em>(K; \mathbb{F}_2)$** simultaneously.</p>
+<p>Instead of releasing everything in one overwhelming dump, we are splitting this rollout cleanly into <strong>two parts</strong>:</p>
+<ol>
+<li><strong>Part I — What We Are Releasing Today (<code>v0.1-horn-springboard</code>):</strong> the core Horn theory breakthrough paper, initial seminar decks, initial technical blog, and working code you can verify in five minutes.</li>
+<li><strong>Part II — What Future Releases Look Like Over the Next Year:</strong> the springboard roadmap (Waves 1–3, Q1–Q4) taking this core into formal Lean 4 Cover Non-Invariance, native C11 Espresso &amp; Berkeley ABC, million-point 3D volumes, three-pillar CAD, CompBio, Quantum, and Weighted Hodge Laplacians.</li>
+</ol>
+<hr/>
+<h2>Part I — Releasing Today (<code>v0.1-horn-springboard</code>)</h2>
+<p>Today’s launch is intentionally focused. It ships the <strong>foundational Horn-theory springboard</strong> — the four artifacts everything else builds on:</p>
+<table>
+<tr><th>Today&#x27;s Release Pillar</th><th>What It Contains</th><th>Role</th></tr>
+<tr><td><strong>1. This Announcement + Whiteboards</strong></td><td>Overview of TopoSpine, open-source GitHub front door, Today vs. Future split, and studio whiteboards (<code>wb00</code>, <code>wb01</code>)</td><td>Public entry point &amp; collaborator call</td></tr>
+<tr><td><strong>2. Initial Breakthrough Paper (Paper A + Paper E)</strong></td><td><strong>Paper A:</strong> <em>Horn Retraction, Roth Extremals, and Espresso-Horn for Certified Cyclic-Core Covering</em> (+ 2D intuition ancillary); <strong>Paper E:</strong> Wave-1 TDA program companion</td><td>Mathematical core: Theorems <strong>H1–H4</strong>, Espresso <code>sccc</code>-stall escape (<strong>E1</strong>), LP/MIS windows, zero-<code>sorry</code> Lean 4 lemmas</td></tr>
+<tr><td><strong>3. Initial Seminars</strong></td><td><strong>Seminar 1</strong> (<em>From Horn Retraction to Zero-Axiom Lean 4</em>, 16:9 Beamer PDF) + <strong>Paper A Graduate Seminar</strong> + speaker guide</td><td>Ready-to-present talks for math, TDA, formal-methods, and EDA groups</td></tr>
+<tr><td><strong>4. Initial Technical Blog Article (Episode 01)</strong></td><td><em>The Original Horn Idea: How Squeezing a Cube Preserves Every Hole</em> + Manim animation + runnable 10-second demo</td><td>Accessible technical walkthrough bridging intuition to Paper A</td></tr>
+</table>
+<h3>What Already Runs Today on GitHub</h3>
+<pre><code>git clone https://github.com/ajjcoppola/topospine.git
+cd topospine
+cd python &amp;&amp; pip install -e &quot;.[dev]&quot; &amp;&amp; cd ..
+
+# Run the live non-vacuous Horn covering demo (Coppola-Weiss 2007 cyclic core)
+PYTHONPATH=.:python python -c &quot;
+from applications.medical.pipeline import reduce_2007_horn
+print(reduce_2007_horn())
+&quot;
+
+# Verify Horn theory &amp; Espresso-Horn tests (H1-H4, E1, non-vacuous covering)
+pytest tests/test_horn_chains.py tests/test_espresso_variants.py -q</code></pre>
+<h3>Our Scientific Honesty Contract</h3>
+<p>Every public claim in TopoSpine is logged in <code>docs/claim-ledger.md</code> and explicitly tagged:</p>
+<ul>
+<li><strong><code>EXACT</code></strong> — Exact cohomology $H^*$, exact Euler characteristic $\chi$, exact ON-set coverage, SAT <code>cec</code> equivalence, or zero-<code>sorry</code> Lean 4 proof.</li>
+<li><strong><code>APPROX-EPS</code></strong> — Persistence-relaxed ($\varepsilon &gt; 0$) or bounded fuzzy-DC transforms with <strong>exact total-space $\chi$</strong> and a fail-closed upper bound ($d_B \le \varepsilon$ or declared distortion). Negative and non-monotone results are published alongside wins.</li>
+</ul>
+<hr/>
+<h2>Part II — What Future Releases Look Like (Next 12 Months)</h2>
+<p>From today’s Horn-theory release (<code>v0.1-horn-springboard</code>), TopoSpine springboards outward across three planned release waves over the coming year. Early prototypes and working branches for much of this pipeline are already visible in the public <a href="https://github.com/ajjcoppola/topospine" target="_blank" rel="noopener">GitHub repository</a> for collaborators who want to dig in early.</p>
+<h3>Future Release Wave 1 (Q1–Q2) — Formal Cover Non-Invariance &amp; Native EDA Engines</h3>
+<ul>
+<li><strong>Episode 02 (Blog + Manim):</strong> Zero-axiom Lean 4 proofs (<code>CoverNonInvariance.lean</code>) proving why even minimum-cardinality prime covers in $\{0,1\}^4$ silently alter $\beta_0$ and $\beta_1$ — motivating certified topological synthesis.</li>
+<li><strong>Episode 03 &amp; Seminar 2 + Paper F:</strong> Thread-safe C11 <code>ESP_TLS</code> Espresso-Horn (<code>369/369</code> SHA-256 bit-identical Berkeley PLAs, exact wins on hard PLAs like <code>misex3</code>, <code>ex1010</code>, <code>pdc</code>) and patched Berkeley ABC <code>horn_sop</code> with <strong>100% SAT <code>cec</code></strong> verification and co-selected <code>fx; strash</code> factoring.</li>
+</ul>
+<h3>Future Release Wave 2 (Q2–Q3) — Million-Point Geometry, Three-Pillar CAD, CompBio &amp; Quantum</h3>
+<ul>
+<li><strong>Episodes 04–05 &amp; Seminar 3 + Paper H:</strong> Native C11 <code>horn_geo</code> ($\varepsilon$-persistence + 2-pass Mayer–Vietoris halo-locked tiling) breaking $100^3$–$128^3$ ($1\text{M}$–$2.1\text{M}$ noisy 3D voxels) in milliseconds with fail-closed <code>ApproxHomologyCertificate</code> verification.</li>
+<li><strong>Three-Pillar CAD Expansion:</strong> Dedicated open modules for <strong>Physical CAD</strong> (cooling manifolds, gyroids, flanges, pure-Python STL voxelizer), <strong>VLSI CAD</strong> (1M-gcell M1–M16 routing stack, macro floorplans, ISPD <code>.gr</code> skeleton routing), and <strong>Functional CAD</strong> (real Verilog RTL → Yosys → BLIF → ABC <code>horn_sop</code> with 100% SAT <code>cec</code>).</li>
+<li><strong>Cross-Domain Pilots:</strong> Cryo-EM protein cavities, 3D vascular anastomosis trees, and 3D quantum surface-code spacetime defect lattices.</li>
+</ul>
+<h3>Future Release Wave 3 (Q3–Q4) — Million-Gate ABC Netlists &amp; Track-2 Weighted Hodge</h3>
+<ul>
+<li><strong>Episode 06 — Conjecture E1:</strong> Native AIG $k$-cut Forman/Horn rewriting (<code>&amp;horn_cut</code> on <code>Gia_Man_t</code>) targeting $10^5$–$10^6$-gate industrial netlists, plus out-of-core $256^3$–$512^3$ ($10^8$-voxel) streaming and DRAT + Lean 4 proof export.</li>
+<li><strong>Activating Track 2 (Deferred Today):</strong> Metric-weighted sparse Hodge Laplacians $L_k^{(W)}$ (<strong>Paper G</strong>) for spectral seam and cut selection once Track 1 is field-tested.</li>
+<li><strong>Year-End Audit:</strong> Every published metric still maps to an <code>established</code> / <code>tested</code> claim-ledger row — or we retract it.</li>
+</ul>
+<hr/>
+<h2>Join In: Turning a Community of One into More Than One</h2>
+<p>If any part of this intersects your research or engineering stack, we would love to work with you:</p>
+<ul>
+<li><strong>Co-Authors:</strong> Papers <strong>A/E</strong> (Horn theory, cyclic cores, TDA spines), <strong>F/H</strong> (native C11 Espresso/ABC, million-point Mayer–Vietoris), and <strong>G</strong> (weighted Hodge Laplacians) have natural extensions and open theorems ready for collaboration.</li>
+<li><strong>Contributors:</strong> Python API design, C11/SIMD/ABC internals (<code>&amp;horn_cut</code>), Lean 4 formalizations, and interactive notebooks.</li>
+<li><strong>Dataset &amp; Benchmark Partners:</strong> Send us real noisy 3D <code>.stl</code> parts, ISPD <code>.gr</code> / Verilog RTL blocks, cryo-EM / vascular volumes, or QEC syndrome lattices — we will run certified Horn benchmarks and publish the results honestly (wins and limits alike).</li>
+</ul>
+<p><strong>Start here:</strong></p>
+<ul>
+<li><strong>GitHub Repository:</strong> <a href="https://github.com/ajjcoppola/topospine" target="_blank" rel="noopener">https://github.com/ajjcoppola/topospine</a></li>
+<li><strong>Open an Issue or Discussion:</strong> <a href="https://github.com/ajjcoppola/topospine/issues" target="_blank" rel="noopener">https://github.com/ajjcoppola/topospine/issues</a></li>
+<li><strong>Email:</strong> <code>ajjcoppola@gmail.com</code></li>
+</ul>
+<p><strong>Next up in today’s launch kit:</strong> Read <strong>Episode 01 — The Original Horn Idea</strong>, open <strong>Paper A</strong>, or walk through <strong>Seminar 1</strong>. Certificates first; marketing second.</p></article>
+</main></body></html>

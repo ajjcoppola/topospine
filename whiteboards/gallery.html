@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Studio Whiteboard Gallery — TopoSpine (v0.1-horn-springboard)</title><style>
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #102A43; background: #F8FAFC; margin: 0; line-height: 1.65; }
+header { background: linear-gradient(135deg, #0B192C 0%, #102A43 100%); color: #fff; padding: 2.2rem 1.5rem; border-bottom: 4px solid #0E7C7B; }
+header .wrap { max-width: 1080px; margin: 0 auto; }
+header h1 { margin: 0 0 0.4rem 0; font-size: 1.95rem; }
+header p { margin: 0; color: #CBD5E1; font-size: 1.02rem; }
+main { max-width: 1080px; margin: 2rem auto; padding: 0 1.5rem 3rem 1.5rem; }
+.card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.15rem; margin: 1.2rem 0 2rem 0; }
+.card { background: #fff; border: 1px solid #E2E8F0; border-radius: 12px; padding: 1.15rem 1.25rem; box-shadow: 0 2px 8px rgba(16,42,67,0.05); }
+.card h3 { margin: 0 0 0.4rem 0; font-size: 1.08rem; color: #102A43; }
+.card p { margin: 0.3rem 0 0.7rem 0; font-size: 0.92rem; color: #334E68; }
+.tag { display: inline-block; font-size: 0.75rem; font-weight: 700; padding: 0.15rem 0.5rem; border-radius: 999px; background: #E6FFFA; color: #0E7C7B; margin-bottom: 0.45rem; }
+.tag.deferred { background: #FEF3C7; color: #B45309; }
+.btn { display: inline-block; font-size: 0.85rem; font-weight: 600; color: #fff; background: #0E7C7B; padding: 0.36rem 0.72rem; border-radius: 7px; text-decoration: none; margin: 0.2rem 0.3rem 0.2rem 0; }
+.btn.sec { background: #102A43; }
+.btn.amber { background: #D97706; }
+article { background: #fff; border: 1px solid #E2E8F0; border-radius: 12px; padding: 2rem 2.2rem; box-shadow: 0 2px 10px rgba(16,42,67,0.05); }
+img.hero { width: 100%; border-radius: 10px; border: 1px solid #CBD5E1; margin: 1rem 0; }
+video { width: 100%; border-radius: 10px; border: 1px solid #1E293B; background: #0B192C; margin: 0.8rem 0; }
+table { width: 100%; border-collapse: collapse; margin: 1.1rem 0; font-size: 0.92rem; }
+th, td { border: 1px solid #CBD5E1; padding: 0.5rem 0.65rem; text-align: left; }
+th { background: #102A43; color: #fff; }
+tr:nth-child(even) { background: #F8FAFC; }
+pre { background: #0F172A; color: #E2E8F0; padding: 1rem; border-radius: 8px; overflow-x: auto; font-size: 0.88rem; }
+code { background: #EEF2F6; color: #0F172A; padding: 0.1rem 0.32rem; border-radius: 4px; font-size: 0.88em; }
+pre code { background: transparent; color: inherit; padding: 0; }
+blockquote { border-left: 4px solid #0E7C7B; background: #F0FDFA; margin: 1rem 0; padding: 0.65rem 1rem; color: #134E4A; border-radius: 0 8px 8px 0; }
+nav.top { margin-bottom: 1.2rem; font-size: 0.92rem; }
+nav.top a { color: #0E7C7B; font-weight: 600; text-decoration: none; margin-right: 1rem; }
+
+.banner{background:#0e7c7b;color:#fff;padding:.35rem .8rem;border-radius:999px;font-size:.82rem;font-weight:700;display:inline-block;margin-bottom:.6rem}
+.banner.oss{background:#1E293B;border:1px solid #38BDF8;color:#E0F2FE;margin-left:.45rem}
+.hero-actions{margin-top:1rem;display:flex;flex-wrap:wrap;gap:.55rem;align-items:center}
+.btn.gh{background:#24292F;border:1px solid #64748B}
+.btn.gh:hover{background:#334155}
+.btn:hover{filter:brightness(1.08)}
+.callout-oss{background:linear-gradient(135deg,#F0FDFA 0%,#EFF6FF 100%);border:2px solid #0E7C7B;border-radius:12px;padding:1.25rem 1.4rem;margin:0 0 1.8rem 0}
+.callout-oss h2{margin:0 0 .45rem 0;font-size:1.22rem;color:#0F172A}
+.callout-oss p{margin:.35rem 0;color:#1E293B;font-size:.96rem}
+.section-pill{display:inline-block;font-size:.78rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;padding:.22rem .7rem;border-radius:999px;margin-bottom:.35rem}
+.pill-today{background:#DCFCE7;color:#166534}
+.pill-future{background:#FEF3C7;color:#92400E}
+.part-head{border-bottom:2px solid #CBD5E1;padding-bottom:.5rem;margin:2.1rem 0 1.1rem 0}
+.part-head h2{margin:.15rem 0 .25rem 0;font-size:1.45rem;color:#0F172A}
+.part-head p{margin:0;color:#475569;font-size:.95rem}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:1.1rem;margin:.9rem 0 1.6rem 0}
+.pdf-frame{width:100%;height:78vh;min-height:620px;border:1px solid #CBD5E1;border-radius:10px;background:#fff}
+.wb-thumb{width:100%;border-radius:8px;border:1px solid #CBD5E1;margin:.6rem 0;display:block}
+.wave-card{border-top:4px solid #D97706;background:#FFFBEB}
+.wave-card h3{color:#78350F}
+.oss-strip{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:.75rem}
+</style></head>
+<body>
+<header><div class="wrap">
+  <span class="banner">WHITEBOARD GALLERY · v0.1-horn-springboard</span>
+  <h1>TopoSpine Studio Whiteboards (16:9 High-Res)</h1>
+  <p>Click any board to open or download the full-resolution image for talks, blogs, or video thumbnails.</p>
+</div></header>
+<main>
+<nav class="top"><a href="../index.html">&larr; Back to Springboard Launch Page (v0.1-horn-springboard)</a> <a href="https://github.com/ajjcoppola/topospine" target="_blank" rel="noopener">GitHub Repo (Open Source) &nearr;</a></nav>
+<div class="grid2"><div class="card"><h3>WB 00 — Announcing TopoSpine &amp; 1-Year Push</h3><p>Today&#x27;s launch overview: Horn retraction, claim-ledger contracts, what ships today, and the Q1–Q4 rollout calendar.</p><a href="wb00_announcing_topospine.jpg" target="_blank" rel="noopener"><img class="hero" src="wb00_announcing_topospine.jpg" alt="WB 00 — Announcing TopoSpine &amp; 1-Year Push"/></a><a class="btn" href="wb00_announcing_topospine.jpg" target="_blank" rel="noopener">Open Full Resolution</a> <a class="btn sec" href="wb00_announcing_topospine.jpg" download>Download JPG</a></div><div class="card"><h3>WB 01 — From Horn Retraction to Million-Point Optimization</h3><p>Visual bridge from a single free-face cubical horn R_f to parallel million-point skeletons across CAD, Bio, and Quantum.</p><a href="wb01_horn_to_million_point.jpg" target="_blank" rel="noopener"><img class="hero" src="wb01_horn_to_million_point.jpg" alt="WB 01 — From Horn Retraction to Million-Point Optimization"/></a><a class="btn" href="wb01_horn_to_million_point.jpg" target="_blank" rel="noopener">Open Full Resolution</a> <a class="btn sec" href="wb01_horn_to_million_point.jpg" download>Download JPG</a></div><div class="card"><h3>WB 02 — Zero-Axiom Lean 4 Cover Non-Invariance (Future Wave 1 Preview)</h3><p>Why topology-blind prime covers in Q_4 silently alter beta_0 and beta_1 — motivating certified synthesis.</p><a href="wb02_cover_noninvariance_q4.jpg" target="_blank" rel="noopener"><img class="hero" src="wb02_cover_noninvariance_q4.jpg" alt="WB 02 — Zero-Axiom Lean 4 Cover Non-Invariance (Future Wave 1 Preview)"/></a><a class="btn" href="wb02_cover_noninvariance_q4.jpg" target="_blank" rel="noopener">Open Full Resolution</a> <a class="btn sec" href="wb02_cover_noninvariance_q4.jpg" download>Download JPG</a></div><div class="card"><h3>WB 05 — Three-Pillar CAD Expansion (Future Wave 2 Preview)</h3><p>Physical CAD (3-manifolds + STL), VLSI CAD (1M-gcell M1–M16 + ISPD .gr), and Functional CAD (Verilog -&gt; Yosys -&gt; ABC).</p><a href="wb05_three_pillar_cad.jpg" target="_blank" rel="noopener"><img class="hero" src="wb05_three_pillar_cad.jpg" alt="WB 05 — Three-Pillar CAD Expansion (Future Wave 2 Preview)"/></a><a class="btn" href="wb05_three_pillar_cad.jpg" target="_blank" rel="noopener">Open Full Resolution</a> <a class="btn sec" href="wb05_three_pillar_cad.jpg" download>Download JPG</a></div></div>
+</main></body></html>

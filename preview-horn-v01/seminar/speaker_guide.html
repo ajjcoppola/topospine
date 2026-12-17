@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TopoSpine Seminar Speaker Guide &amp; Q&amp;A Prep — TopoSpine (v0.1-horn-springboard)</title><style>
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #102A43; background: #F8FAFC; margin: 0; line-height: 1.65; }
+header { background: linear-gradient(135deg, #0B192C 0%, #102A43 100%); color: #fff; padding: 2.2rem 1.5rem; border-bottom: 4px solid #0E7C7B; }
+header .wrap { max-width: 1080px; margin: 0 auto; }
+header h1 { margin: 0 0 0.4rem 0; font-size: 1.95rem; }
+header p { margin: 0; color: #CBD5E1; font-size: 1.02rem; }
+main { max-width: 1080px; margin: 2rem auto; padding: 0 1.5rem 3rem 1.5rem; }
+.card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.15rem; margin: 1.2rem 0 2rem 0; }
+.card { background: #fff; border: 1px solid #E2E8F0; border-radius: 12px; padding: 1.15rem 1.25rem; box-shadow: 0 2px 8px rgba(16,42,67,0.05); }
+.card h3 { margin: 0 0 0.4rem 0; font-size: 1.08rem; color: #102A43; }
+.card p { margin: 0.3rem 0 0.7rem 0; font-size: 0.92rem; color: #334E68; }
+.tag { display: inline-block; font-size: 0.75rem; font-weight: 700; padding: 0.15rem 0.5rem; border-radius: 999px; background: #E6FFFA; color: #0E7C7B; margin-bottom: 0.45rem; }
+.tag.deferred { background: #FEF3C7; color: #B45309; }
+.btn { display: inline-block; font-size: 0.85rem; font-weight: 600; color: #fff; background: #0E7C7B; padding: 0.36rem 0.72rem; border-radius: 7px; text-decoration: none; margin: 0.2rem 0.3rem 0.2rem 0; }
+.btn.sec { background: #102A43; }
+.btn.amber { background: #D97706; }
+article { background: #fff; border: 1px solid #E2E8F0; border-radius: 12px; padding: 2rem 2.2rem; box-shadow: 0 2px 10px rgba(16,42,67,0.05); }
+img.hero { width: 100%; border-radius: 10px; border: 1px solid #CBD5E1; margin: 1rem 0; }
+video { width: 100%; border-radius: 10px; border: 1px solid #1E293B; background: #0B192C; margin: 0.8rem 0; }
+table { width: 100%; border-collapse: collapse; margin: 1.1rem 0; font-size: 0.92rem; }
+th, td { border: 1px solid #CBD5E1; padding: 0.5rem 0.65rem; text-align: left; }
+th { background: #102A43; color: #fff; }
+tr:nth-child(even) { background: #F8FAFC; }
+pre { background: #0F172A; color: #E2E8F0; padding: 1rem; border-radius: 8px; overflow-x: auto; font-size: 0.88rem; }
+code { background: #EEF2F6; color: #0F172A; padding: 0.1rem 0.32rem; border-radius: 4px; font-size: 0.88em; }
+pre code { background: transparent; color: inherit; padding: 0; }
+blockquote { border-left: 4px solid #0E7C7B; background: #F0FDFA; margin: 1rem 0; padding: 0.65rem 1rem; color: #134E4A; border-radius: 0 8px 8px 0; }
+nav.top { margin-bottom: 1.2rem; font-size: 0.92rem; }
+nav.top a { color: #0E7C7B; font-weight: 600; text-decoration: none; margin-right: 1rem; }
+
+.banner{background:#0e7c7b;color:#fff;padding:.35rem .8rem;border-radius:999px;font-size:.82rem;font-weight:700;display:inline-block;margin-bottom:.6rem}
+.banner.oss{background:#1E293B;border:1px solid #38BDF8;color:#E0F2FE;margin-left:.45rem}
+.hero-actions{margin-top:1rem;display:flex;flex-wrap:wrap;gap:.55rem;align-items:center}
+.btn.gh{background:#24292F;border:1px solid #64748B}
+.btn.gh:hover{background:#334155}
+.btn:hover{filter:brightness(1.08)}
+.callout-oss{background:linear-gradient(135deg,#F0FDFA 0%,#EFF6FF 100%);border:2px solid #0E7C7B;border-radius:12px;padding:1.25rem 1.4rem;margin:0 0 1.8rem 0}
+.callout-oss h2{margin:0 0 .45rem 0;font-size:1.22rem;color:#0F172A}
+.callout-oss p{margin:.35rem 0;color:#1E293B;font-size:.96rem}
+.section-pill{display:inline-block;font-size:.78rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;padding:.22rem .7rem;border-radius:999px;margin-bottom:.35rem}
+.pill-today{background:#DCFCE7;color:#166534}
+.pill-future{background:#FEF3C7;color:#92400E}
+.part-head{border-bottom:2px solid #CBD5E1;padding-bottom:.5rem;margin:2.1rem 0 1.1rem 0}
+.part-head h2{margin:.15rem 0 .25rem 0;font-size:1.45rem;color:#0F172A}
+.part-head p{margin:0;color:#475569;font-size:.95rem}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:1.1rem;margin:.9rem 0 1.6rem 0}
+.pdf-frame{width:100%;height:78vh;min-height:620px;border:1px solid #CBD5E1;border-radius:10px;background:#fff}
+.wb-thumb{width:100%;border-radius:8px;border:1px solid #CBD5E1;margin:.6rem 0;display:block}
+.wave-card{border-top:4px solid #D97706;background:#FFFBEB}
+.wave-card h3{color:#78350F}
+.oss-strip{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:.75rem}
+</style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'$',right:'$',display:false}]});"></script>
+</head>
+<body>
+<header><div class="wrap">
+  <span class="banner">v0.1-horn-springboard</span>
+  <h1>TopoSpine Seminar Speaker Guide &amp; Q&amp;A Prep</h1>
+  <p>Minute-by-minute timings, live demo cues, and honest answers to tough audience questions</p>
+</div></header>
+<main>
+<nav class="top"><a href="../index.html">&larr; Back to Springboard Launch Page (v0.1-horn-springboard)</a> <a href="seminar_speaker_guide.md">Download Raw Markdown</a> <a href="https://github.com/ajjcoppola/topospine" target="_blank" rel="noopener">GitHub Repo (Open Source) &nearr;</a></nav>
+<article><h1>TopoSpine Seminar Series Pack — Track 1: The Million-Point &amp; Million-Cube Trace</h1>
+<p><strong>Format:</strong> Three modular 45-minute talks (Academic Colloquium, EDA/CAD Engineering Seminar, or Industrial Applied-TDA Workshop)</p>
+<p><strong>Companion Slides:</strong> <code>docs/talks/siam_topospine_tda.pdf</code> &amp; <code>docs/talks/siam_topospine_tda.html</code></p>
+<p><strong>Companion Paper:</strong> <code>papers/H-million-point-abc-horn/main.pdf</code></p>
+<p><strong>Whiteboard Gallery:</strong> <code>series/track1-million-point/whiteboards/wb00..wb05</code></p>
+<p><strong>Launch Blog:</strong> <code>series/track1-million-point/blogs/ep00_announcing_topospine.md</code> (what TopoSpine is + 1-year push)</p>
+<hr/>
+<h2>Optional 10-min Opener (any venue): Announcing TopoSpine</h2>
+<table>
+<tr><th>Time</th><th>Segment</th><th>Visual</th><th>Key Point</th></tr>
+<tr><td>0:00–0:03</td><td>What it is</td><td><code>wb00_announcing_topospine.jpg</code></td><td>Horn + claim-ledger certificates (<code>EXACT</code> / <code>APPROX-EPS</code>).</td></tr>
+<tr><td>0:03–0:07</td><td>What ships</td><td><code>wb05_three_pillar_cad.jpg</code></td><td>Physical / VLSI / Functional CAD (C67) + million-point industries.</td></tr>
+<tr><td>0:07–0:10</td><td>1-year push</td><td><code>wb00</code> Q1–Q4 column</td><td>Publish → engines → field proofs → Track-2 + million-gate.</td></tr>
+</table>
+<hr/>
+<h2>Lecture 1 (45 min): From Horn Retraction to Zero-Axiom Lean 4 Cover Non-Invariance</h2>
+<p><strong>Target Audience:</strong> Applied Topology (SIAM/AATRN), Formal Methods, Combinatorics.</p>
+<table>
+<tr><th>Time</th><th>Segment</th><th>Visual / Live Asset</th><th>Key Proof or Metric</th></tr>
+<tr><td>0:00–0:08</td><td>Hook: Why compressing cubes breaks topology if you&#x27;re careless</td><td><code>wb01_horn_to_million_point.jpg</code></td><td>Free-face pair $(f, p) \to$ horn $\Lambda_f(p) = \partial p \setminus \{f\}$.</td></tr>
+<tr><td>0:08–0:18</td><td>From Coppola–Weiss (2007) to active Horn Retraction $R_f=\{f, f_{\mathrm{top}}\}$</td><td><code>ep01_horn_retraction.mp4</code></td><td>Preserves 100% ON-set + $H^*$; strictly beats single-face swaps (<code>94.3% vs 92.6%</code>, $5\times 4$ Lean proof).</td></tr>
+<tr><td>0:18–0:32</td><td><strong>Main Negative Result:</strong> Cover Non-Invariance in $\{0,1\}^4$</td><td><code>wb02_cover_noninvariance_q4.jpg</code>, <code>ep02_cover_noninvariance_q4.mp4</code></td><td>Lean 4 (0 custom axioms, 0 <code>sorry</code>): two global-min prime covers differ in $\beta_0$ (<code>1 vs 2</code>); vertex-irredundant covers differ in $\beta_1$ (<code>1 vs 0</code>).</td></tr>
+<tr><td>0:32–0:40</td><td>Live Terminal Demo: <code>lake build TopoSpine.CoverNonInvariance</code> + <code>reduce_2007_horn()</code></td><td>Live IDE / terminal</td><td>Reproducible machine-checked proof + 2007 core reduction.</td></tr>
+<tr><td>0:40–0:45</td><td>Q&amp;A: Contract separation (<code>EXACT</code> vs <code>APPROX-EPS</code>)</td><td>Claim Ledger C45–C67</td><td>Why every downstream pipeline needs an explicit certificate.</td></tr>
+</table>
+<hr/>
+<h2>Lecture 2 (45 min): Native C11 Espresso-Horn &amp; Patched Berkeley ABC</h2>
+<p><strong>Target Audience:</strong> EDA / CAD Logic Synthesis (DAC / ICCAD / IWLS / Berkeley ABC group).</p>
+<table>
+<tr><th>Time</th><th>Segment</th><th>Visual / Live Asset</th><th>Key Proof or Metric</th></tr>
+<tr><td>0:00–0:08</td><td>The two CAD walls: prime explosion ($n=20..32$) &amp; <code>sccc</code>-lock</td><td><code>wb03_cad_abc_h3_duality.jpg</code></td><td><code>sccc</code>-stall escape (<code>5×4</code> witness: stuck cost <code>3</code> $\to$ Horn cost <code>2</code>).</td></tr>
+<tr><td>0:08–0:18</td><td>H3 Complement-Boundary Free-Face Duality</td><td>Slide 5 (<code>siam_topospine_tda.pdf</code>)</td><td>Free-face decision in $\le n - \dim(p)$ OFF-set queries; 0/14,682 mismatches; zero prime enumeration.</td></tr>
+<tr><td>0:18–0:30</td><td>Thread-Safe <code>ESP_TLS</code> C11 Espresso + Patched ABC 1.01 <code>horn_sop</code></td><td><code>fig5_espresso_abc_benchmarks.png</code></td><td>0 TSan races, 369/369 SHA-256 bit-identical PLAs; <code>misex3 -10</code>, <code>ex1010 -7</code>, <code>pdc -6</code>; ABC <code>3.0–4.5×</code> throughput + 100% SAT <code>cec</code>.</td></tr>
+<tr><td>0:30–0:36</td><td>Honest Fuzzy-DC Results + Co-Selected Factoring + Conjecture E1</td><td>Live <code>abc -c &quot;horn_sop ...&quot;</code></td><td><code>-12</code> to <code>-131</code> AIG ANDs (<code>alu4</code>, <code>ex1010</code>, <code>table5</code>); non-monotone <code>misex3</code>/<code>5xp1</code> motivation for <code>&amp;horn_cut</code>.</td></tr>
+<tr><td>0:36–0:42</td><td>Three-Pillar CAD (C67): Physical / VLSI / Functional</td><td><code>run_cad_three_pillars.py</code>, <code>fig_cad_three_pillars.png</code></td><td>Verilog→Yosys→ABC <strong>100% <code>cec</code></strong>; ISPD skeleton <strong>12/12</strong>, <strong>56×</strong>; Layer-0 $n=20$/$n=32$ <code>18→9</code>.</td></tr>
+<tr><td>0:42–0:45</td><td>Q&amp;A: Integrating <code>&amp;horn_cut</code> on <code>Gia_Man_t</code> 64-bit truth tables</td><td>Paper H §5 Table 4</td><td>Open collaboration pitch (see <code>docs/outreach/mishchenko-abc-horn-pitch.md</code>).</td></tr>
+</table>
+<hr/>
+<h2>Lecture 3 (45 min): Breaking the Million-Point Barrier Across CAD, CompBio &amp; Quantum</h2>
+<p><strong>Target Audience:</strong> Computational Biology, Scientific Computing, Quantum Error Correction, Industry R&amp;D.</p>
+<table>
+<tr><th>Time</th><th>Segment</th><th>Visual / Live Asset</th><th>Key Proof or Metric</th></tr>
+<tr><td>0:00–0:08</td><td>Why exact $\varepsilon=0$ collapses stall at <code>0.4–3.3%</code> on real sensor noise</td><td><code>fig_million_point_scaling.png</code></td><td>Real data ripples break strict equality $g(f)=g(p)$ everywhere.</td></tr>
+<tr><td>0:08–0:18</td><td>$\varepsilon$-Persistence + 2-Pass Mayer–Vietoris Halo-Locked Tile Parallelism</td><td><code>ep04_million_point_mayer_vietoris.mp4</code>, <code>wb04_industrial_1M_workflow.jpg</code></td><td>Exact $\chi$ + fail-closed <code>ApproxHomologyCertificate</code> ($d_B \le \varepsilon$); $128^3$ (<code>2.1M</code> pts) in <code>8.5–33.5 ms</code> (<code>3.79×</code>).</td></tr>
+<tr><td>0:18–0:30</td><td>Live Demo: <code>python series/examples/run_industrial_million_point.py</code></td><td><code>fig_industrial_million_point.png</code></td><td><strong>CAD Manifold</strong> <code>99.6%</code> (<code>17.3 ms</code>, $\chi=-2$); <strong>Cryo-EM Capsid</strong> <code>97.5%</code> (<code>16.6 ms</code>); <strong>Vascular</strong> <code>89.0%</code> (<code>3.0 ms</code>); <strong>Quantum Surface Code</strong> <code>96.6%</code> (<code>4.2 ms</code>, $\chi=-1$).</td></tr>
+<tr><td>0:30–0:38</td><td>Three-Pillar CAD live (C67): <code>run_cad_three_pillars.py</code></td><td><code>fig_cad_three_pillars.png</code>, <code>applications/cad/</code></td><td>Physical $46$–$99.1\%$; VLSI 1M gcells $92.3\%$ + ISPD <strong>12/12</strong>/<strong>56×</strong>; Functional RTL <strong>100% <code>cec</code></strong>.</td></tr>
+<tr><td>0:38–0:42</td><td>Drop-in Python API: <code>reduce_volume_native(mask, filt, eps=0.15, nthreads=8)</code></td><td><code>python/topospine/applications/million_point.py</code></td><td>Zero-copy binary I/O for any 3D NumPy array.</td></tr>
+<tr><td>0:42–0:45</td><td>Q&amp;A + Teaser for Deferred Track 2 (Weighted Hodge Laplacians)</td><td><code>papers/G-weighted-hodge-laplacians/main.pdf</code></td><td>How $L_k^{(W)}$ guides seam &amp; cut partitioning next.</td></tr>
+</table>
+<hr/>
+<h2>Anticipated Tough Audience Questions (and Exact Honest Answers)</h2>
+<ol>
+<li><strong>&quot;Does $\varepsilon &gt; 0$ break persistence diagrams?&quot;</strong></li>
+</ol>
+<p><em>Answer:</em> Yes, by at most the declared upper bound $d_B \le \Delta_{\max} \le \varepsilon$—and our fail-closed checker (<code>verify_approx_homology_cert</code>) <strong>refuses</strong> any certificate claiming <code>exact_persistence_isomorphism=true</code> when $\varepsilon &gt; 0$. Meanwhile, every single step is still a genuine topological simple-point collapse, so *<em>total-space homology $H^</em>$ and Euler characteristic $\chi$ remain strictly exact**.</p>
+<ol>
+<li><strong>&quot;Why didn&#x27;t ABC fuzzy-DC improve <code>misex3</code> AIG ANDs even though SOP cubes dropped?&quot;</strong></li>
+</ol>
+<p><em>Answer:</em> Because ABC&#x27;s algebraic factoring (<code>fx; strash</code>) is non-monotone in SOP cube count. That&#x27;s why we publish <code>misex3 (+29)</code> and <code>5xp1 (+7)</code> right alongside <code>table5 (-15)</code> and <code>alu4 (-131 vs raw)</code>, and why gating proposals on post-<code>fx</code> AIG cost is Step 1 of our roadmap.</p>
+<ol>
+<li><strong>&quot;Can I run <code>horn_geo</code> on my own 3D MRI / cryo-EM / CAD numpy array today?&quot;</strong></li>
+</ol>
+<p><em>Answer:</em> Yes! Call <code>topospine.applications.million_point.reduce_volume_native(mask, filt)</code> — it streams raw <code>uint8</code>/<code>float32</code> buffers directly to <code>third_party/espresso/build/horn_geo</code> and returns both the verified JSON certificate and the reduced 3D skeleton mask.</p></article>
+</main></body></html>

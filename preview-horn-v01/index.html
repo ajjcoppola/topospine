@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TopoSpine (Open Source on GitHub) — v0.1-horn-springboard Launch &amp; Roadmap</title>
+<style>
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #102A43; background: #F8FAFC; margin: 0; line-height: 1.65; }
+header { background: linear-gradient(135deg, #0B192C 0%, #102A43 100%); color: #fff; padding: 2.2rem 1.5rem; border-bottom: 4px solid #0E7C7B; }
+header .wrap { max-width: 1080px; margin: 0 auto; }
+header h1 { margin: 0 0 0.4rem 0; font-size: 1.95rem; }
+header p { margin: 0; color: #CBD5E1; font-size: 1.02rem; }
+main { max-width: 1080px; margin: 2rem auto; padding: 0 1.5rem 3rem 1.5rem; }
+.card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.15rem; margin: 1.2rem 0 2rem 0; }
+.card { background: #fff; border: 1px solid #E2E8F0; border-radius: 12px; padding: 1.15rem 1.25rem; box-shadow: 0 2px 8px rgba(16,42,67,0.05); }
+.card h3 { margin: 0 0 0.4rem 0; font-size: 1.08rem; color: #102A43; }
+.card p { margin: 0.3rem 0 0.7rem 0; font-size: 0.92rem; color: #334E68; }
+.tag { display: inline-block; font-size: 0.75rem; font-weight: 700; padding: 0.15rem 0.5rem; border-radius: 999px; background: #E6FFFA; color: #0E7C7B; margin-bottom: 0.45rem; }
+.tag.deferred { background: #FEF3C7; color: #B45309; }
+.btn { display: inline-block; font-size: 0.85rem; font-weight: 600; color: #fff; background: #0E7C7B; padding: 0.36rem 0.72rem; border-radius: 7px; text-decoration: none; margin: 0.2rem 0.3rem 0.2rem 0; }
+.btn.sec { background: #102A43; }
+.btn.amber { background: #D97706; }
+article { background: #fff; border: 1px solid #E2E8F0; border-radius: 12px; padding: 2rem 2.2rem; box-shadow: 0 2px 10px rgba(16,42,67,0.05); }
+img.hero { width: 100%; border-radius: 10px; border: 1px solid #CBD5E1; margin: 1rem 0; }
+video { width: 100%; border-radius: 10px; border: 1px solid #1E293B; background: #0B192C; margin: 0.8rem 0; }
+table { width: 100%; border-collapse: collapse; margin: 1.1rem 0; font-size: 0.92rem; }
+th, td { border: 1px solid #CBD5E1; padding: 0.5rem 0.65rem; text-align: left; }
+th { background: #102A43; color: #fff; }
+tr:nth-child(even) { background: #F8FAFC; }
+pre { background: #0F172A; color: #E2E8F0; padding: 1rem; border-radius: 8px; overflow-x: auto; font-size: 0.88rem; }
+code { background: #EEF2F6; color: #0F172A; padding: 0.1rem 0.32rem; border-radius: 4px; font-size: 0.88em; }
+pre code { background: transparent; color: inherit; padding: 0; }
+blockquote { border-left: 4px solid #0E7C7B; background: #F0FDFA; margin: 1rem 0; padding: 0.65rem 1rem; color: #134E4A; border-radius: 0 8px 8px 0; }
+nav.top { margin-bottom: 1.2rem; font-size: 0.92rem; }
+nav.top a { color: #0E7C7B; font-weight: 600; text-decoration: none; margin-right: 1rem; }
+
+.banner{background:#0e7c7b;color:#fff;padding:.35rem .8rem;border-radius:999px;font-size:.82rem;font-weight:700;display:inline-block;margin-bottom:.6rem}
+.banner.oss{background:#1E293B;border:1px solid #38BDF8;color:#E0F2FE;margin-left:.45rem}
+.hero-actions{margin-top:1rem;display:flex;flex-wrap:wrap;gap:.55rem;align-items:center}
+.btn.gh{background:#24292F;border:1px solid #64748B}
+.btn.gh:hover{background:#334155}
+.btn:hover{filter:brightness(1.08)}
+.callout-oss{background:linear-gradient(135deg,#F0FDFA 0%,#EFF6FF 100%);border:2px solid #0E7C7B;border-radius:12px;padding:1.25rem 1.4rem;margin:0 0 1.8rem 0}
+.callout-oss h2{margin:0 0 .45rem 0;font-size:1.22rem;color:#0F172A}
+.callout-oss p{margin:.35rem 0;color:#1E293B;font-size:.96rem}
+.section-pill{display:inline-block;font-size:.78rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;padding:.22rem .7rem;border-radius:999px;margin-bottom:.35rem}
+.pill-today{background:#DCFCE7;color:#166534}
+.pill-future{background:#FEF3C7;color:#92400E}
+.part-head{border-bottom:2px solid #CBD5E1;padding-bottom:.5rem;margin:2.1rem 0 1.1rem 0}
+.part-head h2{margin:.15rem 0 .25rem 0;font-size:1.45rem;color:#0F172A}
+.part-head p{margin:0;color:#475569;font-size:.95rem}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:1.1rem;margin:.9rem 0 1.6rem 0}
+.pdf-frame{width:100%;height:78vh;min-height:620px;border:1px solid #CBD5E1;border-radius:10px;background:#fff}
+.wb-thumb{width:100%;border-radius:8px;border:1px solid #CBD5E1;margin:.6rem 0;display:block}
+.wave-card{border-top:4px solid #D97706;background:#FFFBEB}
+.wave-card h3{color:#78350F}
+.oss-strip{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:.75rem}
+</style></head>
+<body>
+<header><div class="wrap">
+  <span class="banner">RELEASE v0.1-horn-springboard · WAVE 0 LAUNCH</span>
+  <span class="banner oss">OPEN SOURCE ON GITHUB · MIT LICENSE</span>
+  <h1>TopoSpine (Open Source on GitHub) — Certified Topology Launch Release</h1>
+  <p>A working open-source project for certified Horn retraction in CAD, EDA, CompBio &amp; Quantum — starting today with our Horn-theory breakthrough release and springboarding into the next 12 months.</p>
+  <div class="hero-actions">
+    <a class="btn gh" href="https://github.com/ajjcoppola/topospine" target="_blank" rel="noopener">Open GitHub Repository (ajjcoppola/topospine) &nearr;</a>
+    <a class="btn" href="announcement/ep00_announcing_topospine.html">Read the Full Announcement Blog</a>
+    <a class="btn sec" href="rollup_summary.html">Roll-Up Summary Index (9 Items)</a>
+    <a class="btn amber" href="#future-releases">Jump to Future Releases (Next Year) &darr;</a>
+  </div>
+</div></header>
+
+<main>
+  <section class="callout-oss">
+    <h2>An Active Open-Source Project — Community of One, Looking for More Than One</h2>
+    <p><strong>TopoSpine is live, working open-source software on GitHub:</strong> <a href="https://github.com/ajjcoppola/topospine" target="_blank" rel="noopener"><code>https://github.com/ajjcoppola/topospine</code></a>. Right now it is built by a <strong>community of one</strong> — and we are launching publicly to invite <strong>co-authors</strong>, <strong>code &amp; formal-proof contributors</strong>, and <strong>real-world dataset partners</strong> (CAD <code>.stl</code> parts, VLSI <code>.gr</code> / Verilog RTL, cryo-EM &amp; vascular volumes, quantum surface-code syndromes).</p>
+    <p>Every claim is audited in our Claim Ledger under a strict <code>EXACT</code> vs. <code>APPROX-EPS</code> honesty contract. Start with what we are releasing today below, then see what comes next over the coming year.</p>
+    <div class="oss-strip">
+      <a class="btn gh" href="https://github.com/ajjcoppola/topospine" target="_blank" rel="noopener">Browse Code on GitHub &nearr;</a>
+      <a class="btn" href="https://github.com/ajjcoppola/topospine/issues" target="_blank" rel="noopener">Propose a Dataset / Collaboration (GitHub Issues) &nearr;</a>
+      <a class="btn sec" href="mailto:ajjcoppola@gmail.com?subject=TopoSpine%20Collaboration%20%2F%20Co-Authorship%20%2F%20Dataset">Email Alan (ajjcoppola@gmail.com)</a>
+    </div>
+  </section>
+
+  <!-- ==================== PART I: RELEASING TODAY ==================== -->
+  <div class="part-head" id="releasing-today">
+    <span class="section-pill pill-today">Part I · Releasing Today (v0.1-horn-springboard)</span>
+    <h2>What We Are Releasing Right Now</h2>
+    <p>Our focused Wave-0 launch bundle: the announcement, the foundational Horn-theory breakthrough paper, the initial seminar decks, and the initial technical blog article. Every link below opens a rendered page inside this release.</p>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <span class="tag">1. ANNOUNCEMENT · EP 00</span>
+      <h3>Announcing TopoSpine (Open Source on GitHub)</h3>
+      <p>What TopoSpine is, why certified topology matters, what ships today, our call for co-authors/datasets, and the 12-month springboard plan.</p>
+      <a href="announcement/ep00_announcing_topospine.html"><img class="wb-thumb" src="whiteboards/wb00_announcing_topospine.jpg" alt="WB 00 Announcing TopoSpine"/></a>
+      <a class="btn" href="announcement/ep00_announcing_topospine.html">Read Announcement Blog</a>
+      <a class="btn sec" href="announcement/ep00_announcing_topospine-summary.html">Summary</a>
+      <a class="btn amber" href="announcement/ep00_video.html">Watch Manim Clip</a>
+      <a class="btn sec" href="announcement/ep00_youtube_script.html">Video Script</a>
+    </div>
+
+    <div class="card">
+      <span class="tag">2. INITIAL TECHNICAL BLOG · EP 01</span>
+      <h3>The Original Horn Idea: How Squeezing a Cube Preserves Every Hole</h3>
+      <p>Technical walkthrough of active Horn retraction <code>R_f = &#123;f, f_top&#125;</code>, Paper A’s Theorems H1–H4 &amp; E1, and a runnable 10-second demo.</p>
+      <a href="blog/ep01_original_horn_idea.html"><img class="wb-thumb" src="whiteboards/wb01_horn_to_million_point.jpg" alt="WB 01 Horn to Million-Point"/></a>
+      <a class="btn" href="blog/ep01_original_horn_idea.html">Read Episode 01 Blog</a>
+      <a class="btn sec" href="blog/ep01_original_horn_idea-summary.html">Summary</a>
+      <a class="btn amber" href="blog/ep01_video.html">Watch Manim Animation</a>
+      <a class="btn sec" href="blog/ep01_youtube_script.html">Video Script</a>
+    </div>
+  </div>
+
+  <div class="card-grid">
+    <div class="card">
+      <span class="tag">3. BREAKTHROUGH PAPER · PAPER A</span>
+      <h3>Horn Retraction, Roth Extremals, and Espresso-Horn</h3>
+      <p>Primary Wave-1 breakthrough paper: Layer-0 cyclic cores as cubical complexes, Theorems H1–H4, Espresso <code>sccc</code>-stall escape (E1), LP/MIS windows, and zero-<code>sorry</code> Lean 4 modules.</p>
+      <a class="btn" href="paper/paper_a.html">Read Paper A (PDF Viewer)</a>
+      <a class="btn sec" href="paper/PaperA_Horn_Retraction_Espresso_Horn-summary.html">Paper A Summary</a>
+      <a class="btn sec" href="paper/paper_a_intuition.html">2D Intuition Ancillary</a>
+      <a class="btn amber" href="paper/PaperA_intuition_examples-summary.html">Intuition Summary</a>
+    </div>
+
+    <div class="card">
+      <span class="tag">WAVE-1 COMPANION · PAPER E</span>
+      <h3>Horn Retraction &amp; Controlled Chains for Certified TDA Spines</h3>
+      <p>Program-level TDA companion wiring H1–H4 into TopoSpine’s non-vacuous <code>PassManager.covering_horn()</code>, SpineTower windows, and Espresso/ABC SOP refinement.</p>
+      <a class="btn" href="paper/paper_e.html">Read Paper E (PDF Viewer)</a>
+      <a class="btn sec" href="paper/PaperE_TDA_Horn_Programs_Companion-summary.html">Paper E Summary</a>
+    </div>
+
+    <div class="card">
+      <span class="tag">4. INITIAL SEMINARS · 16:9 BEAMER</span>
+      <h3>Seminar 1 &amp; Paper A Graduate Seminar</h3>
+      <p>Two ready-to-present slide decks introducing the announcement, Horn retraction geometry, Paper A theorems (H1–H4, E1), and Lean 4 Cover Non-Invariance.</p>
+      <a class="btn" href="seminar/seminar1.html">Open Seminar 1 Slides</a>
+      <a class="btn sec" href="seminar/Seminar1_Horn_Retraction_and_Lean4-summary.html">Seminar 1 Summary</a>
+      <a class="btn sec" href="seminar/paper_a_talk.html">Paper A Grad Talk</a>
+      <a class="btn sec" href="seminar/PaperA_Graduate_Seminar_Horn_Theory-summary.html">Grad Talk Summary</a>
+      <a class="btn amber" href="seminar/speaker_guide.html">Speaker Guide</a>
+    </div>
+  </div>
+
+  <div class="card">
+    <span class="tag">ROLL-UP INDEX · VISUALS · VERIFICATION</span>
+    <h3>Roll-Up Summary Index, Whiteboards, Release Notes &amp; SHA-256 Checksums</h3>
+    <p>Scan all 9 released collateral summaries in one place, browse high-resolution 16:9 whiteboards, read the full reproduction guide, or audit the deterministic SHA-256 manifest.</p>
+    <a class="btn" href="rollup_summary.html">Open Roll-Up Summary Index (All 9 Summaries)</a>
+    <a class="btn sec" href="whiteboards/gallery.html">Whiteboard Gallery</a>
+    <a class="btn sec" href="whiteboards/whiteboards-pack-summary.html">Whiteboards Summary</a>
+    <a class="btn sec" href="blog/video-collateral-summary.html">Video Summary</a>
+    <a class="btn sec" href="release_notes.html">Release Notes</a>
+    <a class="btn amber" href="checksums.html">SHA-256 Checksums</a>
+  </div>
+
+  <!-- ==================== PART II: FUTURE RELEASES ==================== -->
+  <div class="part-head" id="future-releases">
+    <span class="section-pill pill-future">Part II · Future Releases (Next 12 Months)</span>
+    <h2>What Future Releases Look Like — Springboarding From Here</h2>
+    <p>Today’s release establishes the Horn-theory foundation. Over the next year, TopoSpine rolls out in three planned waves (early working prototypes are already open on <a href="https://github.com/ajjcoppola/topospine" target="_blank" rel="noopener">GitHub</a> for collaborators who want to help shape them).</p>
+  </div>
+
+  <div class="card-grid">
+    <div class="card wave-card">
+      <span class="tag deferred">FUTURE WAVE 1 · Q1–Q2</span>
+      <h3>Formal Cover Non-Invariance &amp; Native C11 Espresso / ABC</h3>
+      <p><strong>Coming releases:</strong> Episode 02 (zero-axiom Lean 4 Q_4 counterexamples), Episode 03 + Seminar 2 + Paper F (thread-safe C11 <code>ESP_TLS</code> Espresso-Horn across 369 PLAs &amp; patched Berkeley ABC <code>horn_sop</code> with 100% SAT <code>cec</code> and co-selected factoring).</p>
+      <p><strong>Seeking:</strong> Lean 4 / formal-methods co-authors &amp; EDA logic-synthesis benchmarks.</p>
+      <a class="btn sec" href="https://github.com/ajjcoppola/topospine" target="_blank" rel="noopener">Follow Progress on GitHub &nearr;</a>
+    </div>
+
+    <div class="card wave-card">
+      <span class="tag deferred">FUTURE WAVE 2 · Q2–Q3</span>
+      <h3>Million-Point Geometry, Three-Pillar CAD, CompBio &amp; Quantum</h3>
+      <p><strong>Coming releases:</strong> Episodes 04–05 + Seminar 3 + Paper H (<code>horn_geo</code> Mayer–Vietoris tiling at 1M–2.1M voxels in milliseconds), Three-Pillar CAD (Physical <code>.stl</code>, VLSI 1M-gcell / ISPD <code>.gr</code>, Functional Verilog&rarr;Yosys&rarr;ABC), cryo-EM / vascular trees, and QEC spacetime lattices.</p>
+      <p><strong>Seeking:</strong> Real-world CAD meshes, ISPD/RTL designs, cryo-EM/vascular scans, and QEC datasets.</p>
+      <a class="btn sec" href="https://github.com/ajjcoppola/topospine/issues" target="_blank" rel="noopener">Share a Dataset or Pilot Idea &nearr;</a>
+    </div>
+
+    <div class="card wave-card">
+      <span class="tag deferred">FUTURE WAVE 3 · Q3–Q4</span>
+      <h3>Million-Gate ABC (Conjecture E1) &amp; Track-2 Weighted Hodge</h3>
+      <p><strong>Coming releases:</strong> Episode 06 — native AIG <em>k</em>-cut Horn rewriting (<code>&amp;horn_cut</code> on <code>Gia_Man_t</code>), out-of-core 100M-voxel streaming, DRAT + Lean 4 proof export, and activating deferred <strong>Track 2: Metric-Weighted Sparse Hodge Laplacians</strong> (Paper G) for spectral seam/cut selection.</p>
+      <p><strong>Seeking:</strong> Spectral TDA / Hodge co-authors, ABC internals hackers, and C11/SIMD contributors.</p>
+      <a class="btn sec" href="announcement/ep00_announcing_topospine.html">Read Full 1-Year Roadmap</a>
+    </div>
+  </div>
+</main></body></html>
