@@ -6,8 +6,8 @@ authors:
   - family-names: Coppola
     given-names: Alan J.
     email: ajjcoppola@gmail.com
-version: 0.1.0
-date-released: "2026-11-24"
+version: 0.2.0
+date-released: "2026-12-17"
 license: MIT
 repository-code: "https://github.com/ajjcoppola/topospine"
 url: "https://github.com/ajjcoppola/topospine"

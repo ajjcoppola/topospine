@@ -5,7 +5,13 @@ exact Layer-0 minimization (Horn retraction, Roth extremals, Espresso-Horn),
 mode-aware pass managers, Lean~4 witnesses, native C11 `horn_geo` / ABC `horn_sop`,
 and industrial CAD / CompBio / Quantum workflows.
 
-**Status (2026-12-15):** **Springboard Release `v0.1-horn-springboard`** live at
+**New to TopoSpine?** Download the [v0.2 homological applications starter pack](https://github.com/ajjcoppola/topospine/releases/tag/v0.2-homological-applications),
+extract it, and open `START-HERE.html`. Watch a gap in San Francisco transit
+coverage, compare a torus with a sphere and two rings, and rotate a shell of
+galaxies. No Python installation is needed. See [all applications](applications/)
+or [the field studies and their data sources](applications/homological/).
+
+**Previous milestone:** **Springboard Release `v0.1-horn-springboard`** at
 [`releases/v0.1-horn-springboard/index.html`](releases/v0.1-horn-springboard/index.html)
 (Announcement blog + whiteboards, breakthrough Horn theory **Paper A** + Wave-1 companion **Paper E**,
 **Seminar 1** + Paper A talk, and **Episode 01** Horn blog). Claim ledger through **C67**
@@ -51,7 +57,7 @@ TopoSpine/
   certificates/      # JSON schemas + golden traces
   tutorials/         # Runnable tutorials 01–06
   papers/            # A–E (+ A intuition companion)
-  applications/      # Medical / logic pipelines
+  applications/      # Homological field studies, medical and molecular pipelines
   third_party/       # Berkeley Espresso sources (NOTICE)
   scripts/           # release_gate.sh
 ```

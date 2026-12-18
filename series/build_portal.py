@@ -214,6 +214,14 @@ def main() -> None:
   <p><strong>Track 1 (ACTIVE):</strong> Announcing TopoSpine → Horn → Million-Point CAD / CompBio / Quantum (C45–C67) &nbsp;|&nbsp; <strong>Track 2 (DEFERRED):</strong> Weighted Hodge Laplacians</p>
 </div></header>
 <main>
+  <div class="card" style="margin-bottom:1.2rem">
+    <span class="tag">FIELD STUDIES · THREE INTERACTIVE EPISODES</span>
+    <h3>Watch the barcode form</h3>
+    <p>Grow disks around San Francisco stops, compare two noisy shapes by cup product, and rotate a shell of SDSS galaxies.</p>
+    <a class="btn" href="../../applications/homological/barcode-lab/index.html#transit">01 · Transit gaps</a>
+    <a class="btn" href="../../applications/homological/barcode-lab/index.html#shapes">02 · Two shapes</a>
+    <a class="btn" href="../../applications/homological/barcode-lab/index.html#cosmos">03 · Cosmic voids</a>
+  </div>
   <div class="card" style="border-left:4px solid var(--teal);margin-bottom:1.2rem">
     <span class="tag">SPRINGBOARD RELEASE · v0.1-horn-springboard</span>
     <h3>Launch Bundle: Announcement + Horn Theory Paper A/E + Seminar 1 + Episode 01</h3>

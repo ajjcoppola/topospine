@@ -3,6 +3,13 @@
 Open the interactive browser portal directly:
 - **Interactive HTML Portal (all blogs, playable Manim videos, whiteboards, seminar PDFs, YouTube scripts & papers):** `series/track1-million-point/index.html`
 
+## Watch the barcode form · interactive field studies
+Open the [offline viewer](../applications/homological/barcode-lab/index.html) in a browser. [Rebuild, data credits and limitations](../applications/homological/barcode-lab/README.md).
+
+- [01 · San Francisco transit gaps](../applications/homological/barcode-lab/index.html#transit) · [MP4](../applications/homological/barcode-lab/01-transit.mp4)
+- [02 · Two shapes, different cup products](../applications/homological/barcode-lab/index.html#shapes) · [MP4](../applications/homological/barcode-lab/02-shapes.mp4)
+- [03 · Cosmic voids in SDSS](../applications/homological/barcode-lab/index.html#cosmos) · [MP4](../applications/homological/barcode-lab/03-cosmos.mp4)
+
 ---
 
 ## 0. Springboard Launch Release (`v0.1-horn-springboard`)
