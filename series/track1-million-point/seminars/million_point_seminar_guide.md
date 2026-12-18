@@ -40,7 +40,7 @@
 | 0:18–0:30 | Thread-Safe `ESP_TLS` C11 Espresso + Patched ABC 1.01 `horn_sop` | `fig5_espresso_abc_benchmarks.png` | 0 TSan races, 369/369 SHA-256 bit-identical PLAs; `misex3 -10`, `ex1010 -7`, `pdc -6`; ABC `3.0–4.5×` throughput + 100% SAT `cec`. |
 | 0:30–0:36 | Honest Fuzzy-DC Results + Co-Selected Factoring + Conjecture E1 | Live `abc -c "horn_sop ..."` | `-12` to `-131` AIG ANDs (`alu4`, `ex1010`, `table5`); non-monotone `misex3`/`5xp1` motivation for `&horn_cut`. |
 | 0:36–0:42 | Three-Pillar CAD (C67): Physical / VLSI / Functional | `run_cad_three_pillars.py`, `fig_cad_three_pillars.png` | Verilog→Yosys→ABC **100% `cec`**; ISPD skeleton **12/12**, **56×**; Layer-0 $n=20$/$n=32$ `18→9`. |
-| 0:42–0:45 | Q&A: Integrating `&horn_cut` on `Gia_Man_t` 64-bit truth tables | Paper H §5 Table 4 | Open collaboration pitch (see `docs/outreach/mishchenko-abc-horn-pitch.md`). |
+| 0:42–0:45 | Q&A: Integrating `&horn_cut` on `Gia_Man_t` 64-bit truth tables | Paper H §5 Table 4 | Which benchmark circuits would you use to test the proposed integration? |
 
 ---
 

@@ -1,0 +1,51 @@
+<p class="label">TopoSpine · Homological applications · v0.2</p>
+<h1>What can we take away without losing the hole?</h1>
+<p class="lead">A city map, a noisy surface and a patch of the night sky pose the same question. Can we simplify the calculation and still tell when a hole opens and when it closes?</p>
+<div class="first">
+  <div>
+    <h2>Try this first</h2>
+    <p>Open the San Francisco map at 350 meters. The amber loop surrounds part of Golden Gate Park. Check <strong>Add one hypothetical stop</strong>. The loop disappears.</p>
+    <p>Undo that change. Now check <strong>Filtered spine</strong>. Some edges disappear, but the loop and its bar survive. Changing the data and simplifying the calculation have very different consequences.</p>
+    <p><a class="action" href="applications/index.html#transit">Open the interactive map →</a></p>
+    <p>Everything here works offline after extraction. If your browser blocks scripts, open the films below.</p>
+  </div>
+  <a href="applications/index.html#shapes"><img src="applications/preview.jpg" alt="Three experiments with selected barcode intervals"></a>
+</div>
+<h2>Read the barcode</h2>
+<p>Imagine a disk growing around each stop. The moment a ring closes, a bar starts. When the last uncovered point inside the ring is reached, the bar ends. Its length measures the range of radii over which the hole survived. The horizontal axis is <em>distance</em>, not elapsed time.</p>
+<p>H₀ counts connected pieces, H₁ detects independent loops, and H₂ detects closed shells that do not yet bound a filling. Select a bar to see one way to trace the feature. In the 3D views, drag to turn the cloud.</p>
+<ol class="studies">
+  <li><a href="applications/index.html#transit"><strong>Transit gaps</strong></a> · What does a new stop change? <a href="applications/01-transit.mp4">22 s film</a> · <a href="applications/01-transit-summary.html">Explanation</a></li>
+  <li><a href="applications/index.html#shapes"><strong>Two shapes</strong></a> · Two loops and a cavity need not mean a torus. <a href="applications/02-shapes.mp4">23 s film</a> · <a href="applications/02-shapes-summary.html">Explanation</a></li>
+  <li><a href="applications/index.html#cosmos"><strong>Cosmic voids</strong></a> · Isolate 24 triangles around a pocket of space. <a href="applications/03-cosmos.mp4">22 s film</a> · <a href="applications/03-cosmos-summary.html">Explanation</a></li>
+</ol>
+<h2>Why the smaller calculation works</h2>
+<p>Think of a triangle with an edge that belongs to no other triangle. Remove the triangle and that free edge together. For a barcode there is one more condition: both must enter at the same radius. Otherwise the edge might have closed a loop before the triangle filled it, and deleting the pair would erase a bar.</p>
+<p>In the galaxy example, TopoSpine reduced 22,569 simplices to 14,325. We recomputed the intervals and matched all 2,547 through the displayed cutoff. This is a check on this sample, not a speed estimate. <a href="applications/README.html">Methods, observations and limitations →</a></p>
+<h2>Choose a reading path</h2>
+<ul>
+  <li><strong>New to topology?</strong> Start with the <a href="papers/grids.pdf">illustrated grid examples</a> and the <a href="seminars/overview.pdf">short slide overview</a>.</li>
+  <li><strong>Interested in the mathematics?</strong> Read <a href="papers/paper-a.pdf">Paper A · Horn retraction and covering</a> (<a href="papers/paper-a-summary.html">summary</a>), then <a href="papers/paper-e.pdf">Paper E · Certified TDA spines</a> (<a href="papers/paper-e-summary.html">summary</a>).</li>
+  <li><strong>Building applications?</strong> See <a href="articles/05.html">CAD, computational biology and quantum examples</a> and <a href="papers/paper-h.pdf">Paper H · Million-point experiments</a>. Those experiments include approximate methods; the barcode comparisons above use exact equal-grade removals.</li>
+</ul>
+<h2>Articles &amp; whiteboards</h2>
+<p>The original series records the project as it developed. Episode 00 describes the earlier springboard release. Paths in code examples refer to the full repository.</p>
+<ul>
+  <li><a href="articles/00.html">00 · The open-source invitation</a></li>
+  <li><a href="articles/01.html">01 · The original Horn idea</a></li>
+  <li><a href="articles/02.html">02 · Same Boolean function, different holes</a></li>
+  <li><a href="articles/03.html">03 · From geometry to logic synthesis</a></li>
+  <li><a href="articles/04.html">04 · A million points in pieces</a></li>
+  <li><a href="articles/05.html">05 · Three industries</a></li>
+  <li><a href="articles/06.html">06 · Where the project could go next</a></li>
+</ul>
+<h2>Teach a seminar</h2>
+<p>Choose the <a href="seminars/guide.html">speaker guide</a> for timings and discussion questions. The <a href="seminars/paper-a.pdf">graduate seminar</a> follows Paper A in depth. The three lecture decks can also be used independently:</p>
+<ol>
+  <li><a href="seminars/01.pdf">Horn retraction and Lean 4</a></li>
+  <li><a href="seminars/02.pdf">Computer-aided design, Espresso and ABC</a></li>
+  <li><a href="seminars/03.pdf">Million-point applications</a></li>
+</ol>
+<h2>Bring a question or a dataset</h2>
+<p>Which loop, cavity or connection must survive when you simplify your data? Tell us how you recognize it. Contact <a href="mailto:ajjcoppola@gmail.com">Alan J. Coppola</a> or visit <a href="https://github.com/ajjcoppola/topospine">TopoSpine on GitHub</a> when online.</p>
+<p><a href="LICENSE.txt">Software license</a> · <a href="NOTICE.txt">Notices</a> · <a href="CITATION.cff">Citation</a> · <a href="SHA256SUMS.txt">File checksums</a></p>
