@@ -1,27 +1,30 @@
 <p class="label">TopoSpine · Homological applications · v0.2</p>
 <h1>What can we take away without losing the hole?</h1>
-<p class="lead">A city map, a noisy surface and a patch of the night sky pose the same question. Can we simplify the calculation and still tell when a hole opens and when it closes?</p>
+<p class="lead">A cubical grid, a city map, five surfaces with cup-product signatures, a patch of the night sky, paired 3D chairs and a silica glass network all pose the same question. Can we peel away equal-grade Horn pairs and still tell when every hole opens and closes?</p>
 <div class="first">
   <div>
     <h2>Try this first</h2>
-    <p>Open the San Francisco map at 350 meters. The amber loop surrounds part of Golden Gate Park. Check <strong>Add one hypothetical stop</strong>. The loop disappears.</p>
-    <p>Undo that change. Now check <strong>Filtered spine</strong>. Some edges disappear, but the loop and its bar survive. Changing the data and simplifying the calculation have very different consequences.</p>
-    <p><a class="action" href="applications/index.html#transit">Open the interactive map →</a></p>
+    <p>Open the <strong>Cubical grid</strong> in <strong>Horn moves</strong> mode: 362 cells (181 equal-grade Horn pairs) light up in <strong>rose</strong> around a 205-cell <strong>emerald</strong> spine. Drag <strong>Peel pairs</strong> to 181—all 16 H₀ and H₁ bars never move.</p>
+    <p>Then open <strong>Cup product II</strong> to compare a <strong>Klein bottle</strong> and a <strong>Torus</strong> with nearly identical barcodes—separated on the diagonal of the 𝔽₂ cup-product matrix (<code>b ∪ b ≠ 0</code>)—while Horn moves strip 68% of the Klein bottle’s 12,637 cells.</p>
+    <p><a class="action" href="applications/index.html#grid">Launch Watch the Barcode Form →</a></p>
     <p>Everything here works offline after extraction. If your browser blocks scripts, open the films below.</p>
   </div>
-  <a href="applications/index.html#shapes"><img src="applications/preview.jpg" alt="Three experiments with selected barcode intervals"></a>
+  <a href="applications/index.html#selfcup"><img src="applications/preview.jpg" alt="Color-coded Horn moves, F2 cup-product matrices, and persistence barcodes"></a>
 </div>
-<h2>Read the barcode</h2>
-<p>Imagine a disk growing around each stop. The moment a ring closes, a bar starts. When the last uncovered point inside the ring is reached, the bar ends. Its length measures the range of radii over which the hole survived. The horizontal axis is <em>distance</em>, not elapsed time.</p>
-<p>H₀ counts connected pieces, H₁ detects independent loops, and H₂ detects closed shells that do not yet bound a filling. Select a bar to see one way to trace the feature. In the 3D views, drag to turn the cloud.</p>
+<h2>Seven interactive studies · watch the barcode form</h2>
+<p>Imagine a disk or ball growing around each site. The moment a ring or shell closes, a bar starts; when it fills, the bar ends. In every study below, switch between <strong>Full complex</strong> (cyan), <strong>Horn moves</strong> (emerald spine vs. rose removed pairs) and <strong>Horn spine</strong> (emerald spine alone) to see exact reduction in color.</p>
 <ol class="studies">
-  <li><a href="applications/index.html#transit"><strong>Transit gaps</strong></a> · What does a new stop change? <a href="applications/01-transit.mp4">22 s film</a> · <a href="applications/01-transit-summary.html">Explanation</a></li>
-  <li><a href="applications/index.html#shapes"><strong>Two shapes</strong></a> · Two loops and a cavity need not mean a torus. <a href="applications/02-shapes.mp4">23 s film</a> · <a href="applications/02-shapes-summary.html">Explanation</a></li>
-  <li><a href="applications/index.html#cosmos"><strong>Cosmic voids</strong></a> · Isolate 24 triangles around a pocket of space. <a href="applications/03-cosmos.mp4">22 s film</a> · <a href="applications/03-cosmos-summary.html">Explanation</a></li>
+  <li><a href="applications/index.html#grid"><strong>Cubical grid &amp; Horn peeling</strong></a> · 15 sites on a 13 × 10 grid; peel 181 equal-grade Horn pairs (−63.8%) live. <a href="applications/00-grid.mp4">22 s film</a> · <a href="applications/00-grid-summary.html">Explanation</a></li>
+  <li><a href="applications/index.html#transit"><strong>Transit gaps</strong></a> · San Francisco Muni (513 stops): counterfactual stop vs. Horn spine. <a href="applications/01-transit.mp4">22 s film</a> · <a href="applications/01-transit-summary.html">Explanation</a></li>
+  <li><a href="applications/index.html#shapes"><strong>Cup product I · Torus vs. Sphere + rings</strong></a> · Same β = (1, 2, 1), opposite 𝔽₂ cup products <code>a ∪ b ≠ 0</code> vs. <code>0</code>. <a href="applications/02-shapes.mp4">23 s film</a> · <a href="applications/02-shapes-summary.html">Explanation</a></li>
+  <li><a href="applications/index.html#selfcup"><strong>Cup product II · Klein bottle &amp; ℝP²</strong></a> · Diagonal self-cup <code>b ∪ b ≠ 0</code> and <code>a ∪ a ≠ 0</code> detect non-orientability; −68% Horn reduction. <a href="applications/04-selfcup.mp4">24 s film</a> · <a href="applications/04-selfcup-summary.html">Explanation</a></li>
+  <li><a href="applications/index.html#cosmos"><strong>Cosmic voids</strong></a> · SDSS DR18 (909 galaxies): isolate 24 triangles around a pocket of space; 22,569 → 14,325 cells. <a href="applications/03-cosmos.mp4">22 s film</a> · <a href="applications/03-cosmos-summary.html">Explanation</a></li>
+  <li><a href="applications/index.html#chairs"><strong>Open vs. bridged 3D chair</strong></a> · One center backrest slat splits one H₁ loop into two; −67% Horn reduction. <a href="applications/05-chairs.mp4">20 s film</a> · <a href="applications/05-chairs-summary.html">Explanation</a></li>
+  <li><a href="applications/index.html#glass"><strong>Silica glass rings</strong></a> · 102-atom disordered Si–O network: six medium-range atomic H₁ rings; −35% Horn reduction. <a href="applications/06-glass.mp4">20 s film</a> · <a href="applications/06-glass-summary.html">Explanation</a></li>
 </ol>
 <h2>Why the smaller calculation works</h2>
 <p>Think of a triangle with an edge that belongs to no other triangle. Remove the triangle and that free edge together. For a barcode there is one more condition: both must enter at the same radius. Otherwise the edge might have closed a loop before the triangle filled it, and deleting the pair would erase a bar.</p>
-<p>In the galaxy example, TopoSpine reduced 22,569 simplices to 14,325. We recomputed the intervals and matched all 2,547 through the displayed cutoff. This is a check on this sample, not a speed estimate. <a href="applications/README.html">Methods, observations and limitations →</a></p>
+<p>Every study above verifies its full and Horn-reduced persistence intervals against GUDHI over 𝔽₂: 12,637 → 4,043 cells (−68.0%) on the Klein bottle, 2,209 → 725 (−67.2%) on the bridged chair, 567 → 205 (−63.8%) on the cubical grid, and 22,569 → 14,325 (−36.5%) on the SDSS galaxy cutout. <a href="applications/README.html">Methods, observations and limitations →</a></p>
 <h2>Choose a reading path</h2>
 <ul>
   <li><strong>New to topology?</strong> Start with the <a href="papers/grids.pdf">illustrated grid examples</a> and the <a href="seminars/overview.pdf">short slide overview</a>.</li>

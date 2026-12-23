@@ -13,10 +13,14 @@
   <div class="wrap mast"><strong>TopoSpine<span> / </span>Field Studies</strong><a href="#method">How it works ↓</a></div>
 </header>
 <main class="wrap">
-  <nav aria-label="Choose an episode">
-    <a href="#transit"><b>01</b> Transit gaps</a>
-    <a href="#shapes"><b>02</b> Two shapes</a>
-    <a href="#cosmos"><b>03</b> Cosmic voids</a>
+  <nav aria-label="Choose a study">
+    <a href="#grid"><b>01</b> Cubical grid</a>
+    <a href="#transit"><b>02</b> Transit gaps</a>
+    <a href="#shapes"><b>03</b> Cup product I</a>
+    <a href="#selfcup"><b>04</b> Cup product II</a>
+    <a href="#cosmos"><b>05</b> Cosmic voids</a>
+    <a href="#chairs"><b>06</b> Open vs. bridged</a>
+    <a href="#glass"><b>07</b> Silica rings</a>
   </nav>
   <article>
     <div id="kicker" class="eyebrow"></div>
@@ -35,23 +39,34 @@
       </div>
       <div id="plots"></div>
       <div class="tools">
-        <label><input type="checkbox" id="spine"> Filtered spine</label>
-        <label id="stopOption"><input type="checkbox" id="stop"> Add one hypothetical stop</label>
-        <label id="spinOption"><input type="checkbox" id="spin" checked> Rotate during play</label>
-        <label id="zoomOption"><input type="checkbox" id="zoom"> Isolate shell</label>
+        <div id="hornMode" class="seg" role="group" aria-label="Horn-move reduction view">
+          <button type="button" data-mode="full" aria-pressed="true"><i class="swatch full"></i>Full complex</button>
+          <button type="button" data-mode="diff" aria-pressed="false"><i class="swatch diff"></i>Horn moves</button>
+          <button type="button" data-mode="spine" aria-pressed="false"><i class="swatch spine"></i>Horn spine</button>
+        </div>
+        <label id="peelOption" hidden>Peel pairs <input id="peel" type="range" min="0" max="181" value="0" aria-label="Number of Horn pairs peeled"><output id="peelOut" for="peel">0/181</output></label>
+        <label id="stopOption" hidden><input type="checkbox" id="stop"> Add one hypothetical stop</label>
+        <label id="pairOption" hidden><input type="checkbox" id="pairToggle"> Switch to ℝP² vs. S² ∨ S¹</label>
+        <label id="spinOption" hidden><input type="checkbox" id="spin" checked> Rotate during play</label>
+        <label id="zoomOption" hidden><input type="checkbox" id="zoom"> Isolate shell</label>
         <button id="moment"></button>
+      </div>
+      <div id="colorKey" class="colorkey" hidden>
+        <span><i class="swatch spine"></i>Surviving Horn spine</span>
+        <span><i class="swatch removed"></i>Removed by equal-grade Horn pairs</span>
+        <span><i class="swatch cycle"></i>Selected cycle representative</span>
       </div>
       <p id="legend"></p>
     </section>
     <div class="notes">
       <section><h2 id="lesson"></h2><p id="conclusion"></p></section>
-      <section><h2>What did we remove?</h2><p id="results"></p></section>
+      <section><h2>What did Horn moves remove?</h2><p id="results"></p></section>
     </div>
     <details id="method">
       <summary>Computation, data credits &amp; references</summary>
-      <p>We grow equal-radius balls and compute the corresponding alpha filtration over 𝔽₂. A bar starts when a class appears and stops when it dies. Its right endpoint is excluded. The counters count <em>all</em> live classes. The interactive rows show selected finite intervals only. A faint track previews each lifetime; the solid segment shows progress. Click a row to jump inside its interval.</p>
-      <p>Amber shows one representative from the original complex, not a unique physical boundary. We reveal its edges or triangles as they enter, and briefly show the killing simplex in coral. Switching to the spine changes the background complex; the original sites and reference cycle remain as landmarks. Thin lines show active edges. Faces and higher simplices count even when hidden for clarity.</p>
-      <p>TopoSpine reduces the simplicial boundary matrix and checks every interval against GUDHI. On the displayed radius window it removes free face/coface pairs of identical grade and checks the resulting barcode again, treating survivors at the end as unpaired. The counts are cells of all dimensions across that window, not timing benchmarks.</p>
+      <p>We grow equal-radius balls and compute the corresponding alpha or cubical filtration over 𝔽₂. A bar starts when a class appears and stops when it dies. Its right endpoint is excluded. The counters count <em>all</em> live classes. The interactive rows show selected finite intervals only. A faint track previews each lifetime; the solid segment shows progress. Click a row to jump inside its interval.</p>
+      <p><strong>Color-coded Horn moves:</strong> In <em>Full complex</em> mode, active background cells appear in cyan. Switch to <em>Horn moves</em> to see surviving spine cells in <strong>emerald</strong> and cells removed by equal-grade free-face/coface Horn pairs in <strong>rose</strong>. Switch to <em>Horn spine</em> to hide the removed pairs completely—leaving only the emerald spine while every barcode interval remains identical. Amber shows one cycle representative from the original complex; coral briefly marks the killing simplex.</p>
+      <p>TopoSpine reduces the boundary matrix over 𝔽₂ and checks every interval against GUDHI. On the displayed radius window it removes free face/coface pairs of identical grade and checks the resulting barcode again, treating survivors at the end as unpaired. The counts are cells of all dimensions across that window, not timing benchmarks. Cup-product matrices are computed directly on 𝔽₂ cochains restricted from the upper to the lower endpoint of the test window.</p>
       <p id="credit"></p>
       <p>Visual precedent: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2924880/#F4">Singh et al., Fig. 4</a>. Filtered reductions: <a href="https://doi.org/10.1007/s00454-013-9529-6">Mischaikow &amp; Nanda</a>. <a href="README.md">Data notes and rebuild instructions</a>.</p>
     </details>

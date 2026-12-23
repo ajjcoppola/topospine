@@ -89,8 +89,10 @@ class Links(HTMLParser):
                 raise ValueError(f"Invalid or nonlocal dependency: {self.source.name}: {value}")
 
 
-def collect(commit):
+def collect(commit, working_tree=False):
     def read(path):
+        if working_tree:
+            return (ROOT / path).read_bytes()
         return git("show", f"{commit}:{path}")
 
     files = {name: read(src) for name, src in PDFS.items()}
@@ -116,7 +118,7 @@ def collect(commit):
         "seminars/guide": f"{TRACK}/seminars/million_point_seminar_guide.md",
         "applications/README": f"{LAB}/README.md",
     }
-    for stem in ("01-transit", "02-shapes", "03-cosmos"):
+    for stem in ("00-grid", "01-transit", "02-shapes", "03-cosmos", "04-selfcup", "05-chairs", "06-glass"):
         files[f"applications/{stem}.mp4"] = read(f"{LAB}/{stem}.mp4")
         documents[f"applications/{stem}-summary"] = f"{LAB}/{stem}-summary.md"
     for dest, src in documents.items():
@@ -140,9 +142,9 @@ def collect(commit):
     return files
 
 
-def build(ref, out):
+def build(ref, out, working_tree=False):
     commit = git("rev-parse", "--verify", "--end-of-options", f"{ref}^{{commit}}").decode().strip()
-    files = collect(commit)
+    files = collect(commit, working_tree=working_tree)
     out.mkdir(exist_ok=True, parents=True)
     with TemporaryDirectory(dir=out) as tmp:
         archive = Path(tmp) / (NAME + ".zip")
@@ -170,5 +172,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--ref", default="HEAD")
     parser.add_argument("--out", type=Path, default=ROOT / PACK / "build")
+    parser.add_argument("--working-tree", action="store_true",
+                        help="Read curated files from the working tree instead of git show")
     args = parser.parse_args()
-    build(args.ref, args.out)
+    build(args.ref, args.out, working_tree=args.working_tree)
