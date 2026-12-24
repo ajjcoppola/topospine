@@ -1,6 +1,6 @@
 # 03 · When does empty space acquire a boundary?
 
-[Interactive study](index.html#cosmos) · [22-second film](03-cosmos.mp4)
+[Interactive study](index.html#cosmos) · [34-second film](03-cosmos.mp4)
 
 Select the first bar and isolate its shell. At about 7.565 Mpc, 24
 triangles close around an empty region. Each edge occurs an even number

@@ -1,6 +1,6 @@
 # 04 · Same barcode, same a ∪ b. Now check the diagonal (Cup product II)
 
-[Interactive study](index.html#selfcup) · [24-second film](04-selfcup.mp4)
+[Interactive study](index.html#selfcup) · [36-second film](04-selfcup.mp4)
 
 Two surfaces can share identical Betti numbers, nearly identical F₂
 barcodes, and even a nonzero cross-cup `a ∪ b ≠ 0`—yet still differ

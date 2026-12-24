@@ -1,6 +1,6 @@
 # 01 · How far is the nearest stop?
 
-[Interactive study](index.html#transit) · [22-second film](01-transit.mp4)
+[Interactive study](index.html#transit) · [32-second film](01-transit.mp4)
 
 Look at the eastern end of Golden Gate Park. At about 248 m, the disks
 around transit stops close a ring. The last point inside is not covered

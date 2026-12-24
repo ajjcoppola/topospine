@@ -1,6 +1,6 @@
 # 06 · One vertical slat splits one loop into two (Open vs. bridged chair)
 
-[Interactive study](index.html#chairs) · [20-second film](05-chairs.mp4)
+[Interactive study](index.html#chairs) · [32-second film](05-chairs.mp4)
 
 Compare two paired 3D chair point clouds in ℝ³ (seed 42, Gaussian jitter
 σ = 0.018): an open rectangular backrest frame (119 points) and the same

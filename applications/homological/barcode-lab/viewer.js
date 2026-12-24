@@ -225,7 +225,7 @@ function drawGrid(p, ctx, w, h) {
   let activeKept = 0, activeRemoved = 0, peeledNow = 0;
   for (const [x, y, t, keep, stepNum] of data.cells) {
     if (t > radius) continue;
-    if (hornMode === "spine" && !keep) continue;
+    if (hornMode === "spine" && !keep) { peeledNow++; continue; }
     if (hornMode === "diff" && !keep && stepNum > 0 && stepNum <= peelSteps) {
       peeledNow++;
       continue;
@@ -280,11 +280,13 @@ function drawGrid(p, ctx, w, h) {
       ctx.stroke();
       shown++;
     }
+    const totalAtR = activeKept + activeRemoved + peeledNow;
+    const pctAtR = totalAtR ? (100 * (totalAtR - activeKept) / totalAtR).toFixed(1) : "0.0";
     p.hint = hornMode === "diff"
-      ? `Spine: ${activeKept} emerald · Horn-removed: ${activeRemoved} rose${peeledNow ? ` (${peeledNow} peeled)` : ""}`
+      ? `At r: ${totalAtR} → ${activeKept} emerald (−${pctAtR}%) · ${activeRemoved} rose${peeledNow ? ` · ${peeledNow} peeled` : ""}`
       : hornMode === "spine"
-        ? `Horn spine: ${activeKept} emerald cells active · identical 16-bar barcode`
-        : `${activeKept + activeRemoved} active cells · ${shown}/${f.cycle.length} cycle edges (${active(f) ? "closed" : "forming"})`;
+        ? `Horn spine at r: ${activeKept}/${totalAtR} emerald cells (−${pctAtR}%) · 16 bars exact`
+        : `${totalAtR} active cells · ${shown}/${f.cycle.length} cycle edges (${active(f) ? "closed" : "forming"})`;
   } else {
     const recent = radius - f.d < end * .06;
     if (recent && f.killer) {
@@ -296,9 +298,13 @@ function drawGrid(p, ctx, w, h) {
       ctx.fillRect(cx - step / 2, cy - step / 2, step, step);
       ctx.strokeRect(cx - step / 2, cy - step / 2, step, step);
     }
+    const totalAtR = activeKept + activeRemoved + peeledNow;
+    const pctAtR = totalAtR ? (100 * (totalAtR - activeKept) / totalAtR).toFixed(1) : "0.0";
     p.hint = hornMode === "diff"
-      ? `Spine: ${activeKept} emerald · Horn-removed: ${activeRemoved} rose${peeledNow ? ` (${peeledNow} peeled)` : ""}`
-      : recent ? "Gap filled by killing square" : `Selected gap has filled · ${activeKept + activeRemoved} active cells`;
+      ? `At r: ${totalAtR} → ${activeKept} emerald (−${pctAtR}%) · ${activeRemoved} rose${peeledNow ? ` · ${peeledNow} peeled` : ""}`
+      : hornMode === "spine"
+        ? `Horn spine at r: ${activeKept}/${totalAtR} emerald cells (−${pctAtR}%) · 16 bars exact`
+        : recent ? "Gap filled by killing square" : `Selected gap has filled · ${totalAtR} active cells`;
   }
 
   // Input sites
@@ -376,14 +382,14 @@ function draw(p) {
 
   const local = zoom ? data.points.map(v => Math.hypot(...v.map((x, k) => x - center[k])) < 1.4 * extent) : null;
 
-  // In "Horn moves" diff mode, softly tint Horn-removed triangles in rose so (tri, tet) and (edge, tri) collapses pop!
-  let removedTris = 0;
+  // Count active triangles (and softly tint removed ones in rose during diff mode)
+  let keptTris = 0, removedTris = 0;
   if (hornMode === "diff") {
     ctx.beginPath();
     for (const [t, keep, a, b, c] of data.triangles) {
       if (t > radius) break;
-      if (keep) continue;
       if (local && !(local[a] && local[b] && local[c])) continue;
+      if (keep) { keptTris++; continue; }
       ctx.moveTo(pts[a][0], pts[a][1]);
       ctx.lineTo(pts[b][0], pts[b][1]);
       ctx.lineTo(pts[c][0], pts[c][1]);
@@ -392,6 +398,12 @@ function draw(p) {
     }
     ctx.fillStyle = isSky() ? "rgba(244,114,182,.09)" : isMap() ? "rgba(244,114,182,.26)" : "rgba(244,114,182,.15)";
     ctx.fill();
+  } else if (hornMode === "spine") {
+    for (const [t, keep, a, b, c] of data.triangles) {
+      if (t > radius) break;
+      if (local && !(local[a] && local[b] && local[c])) continue;
+      if (keep) keptTris++; else removedTris++;
+    }
   }
 
   // Edges: split by Horn-move survival when in diff or spine mode
@@ -409,7 +421,7 @@ function draw(p) {
     ctx.lineWidth = .85;
     ctx.stroke();
   } else {
-    // 1. Removed edges in rose-magenta (diff mode only)
+    // 1. Removed edges in rose-magenta (diff mode only; still counted in spine mode)
     if (hornMode === "diff") {
       ctx.beginPath();
       for (const [t, keep, a, b] of data.edges) {
@@ -423,6 +435,13 @@ function draw(p) {
       ctx.strokeStyle = isSky() ? "rgba(244,114,182,.42)" : "rgba(244,114,182,.82)";
       ctx.lineWidth = isMap() ? 1.55 : 1.15;
       ctx.stroke();
+    } else {
+      for (const [t, keep, a, b] of data.edges) {
+        if (t > radius) break;
+        if (keep) continue;
+        if (local && !(local[a] && local[b])) continue;
+        removedEdges++;
+      }
     }
     // 2. Surviving Horn spine edges in crisp emerald green
     ctx.beginPath();
@@ -474,10 +493,13 @@ function draw(p) {
       ctx.stroke();
       shown++;
     }
+    const totET = keptEdges + removedEdges + keptTris + removedTris;
+    const keptET = keptEdges + keptTris;
+    const pctET = totET ? (100 * (totET - keptET) / totET).toFixed(1) : "0.0";
     p.hint = hornMode === "diff"
-      ? `Emerald spine: ${keptEdges.toLocaleString()} edges · Rose Horn-removed: ${removedEdges.toLocaleString()} edges, ${removedTris.toLocaleString()} faces`
+      ? `At r: ${totET.toLocaleString()} → ${keptET.toLocaleString()} spine (−${pctET}%) · rose: ${removedEdges.toLocaleString()}e, ${removedTris.toLocaleString()}f`
       : hornMode === "spine"
-        ? `Emerald Horn spine: ${keptEdges.toLocaleString()} active edges · barcode unchanged`
+        ? `Horn spine at r: ${keptET.toLocaleString()}/${totET.toLocaleString()} edges+faces (−${pctET}%) · barcode exact`
         : `${shown}/${f.cycle.length} ${f.k === 1 ? "edges" : "triangles"} · ${active(f) ? "closed representative" : "forming"}`;
     if (f.center && active(f)) {
       const c = project(f.center); ctx.beginPath(); dot(c, 4); ctx.fillStyle = "#ffc463"; ctx.fill();
@@ -489,9 +511,14 @@ function draw(p) {
       ctx.beginPath(); path(s); if (s.length === 4) path([s[0], s[2], s[1], s[3]]);
       ctx.fillStyle = "#ff846d69"; ctx.strokeStyle = "#ff846d"; ctx.lineWidth = 2; ctx.fill(); ctx.stroke();
     }
+    const totET = keptEdges + removedEdges + keptTris + removedTris;
+    const keptET = keptEdges + keptTris;
+    const pctET = totET ? (100 * (totET - keptET) / totET).toFixed(1) : "0.0";
     p.hint = hornMode === "diff"
-      ? `Emerald spine: ${keptEdges.toLocaleString()} edges · Rose Horn-removed: ${removedEdges.toLocaleString()} edges, ${removedTris.toLocaleString()} faces`
-      : recent ? `Filling completed · ${f.k === 1 ? "triangle" : "tetrahedron"}` : "Selected class has died";
+      ? `At r: ${totET.toLocaleString()} → ${keptET.toLocaleString()} spine (−${pctET}%) · rose: ${removedEdges.toLocaleString()}e, ${removedTris.toLocaleString()}f`
+      : hornMode === "spine"
+        ? `Horn spine at r: ${keptET.toLocaleString()}/${totET.toLocaleString()} edges+faces (−${pctET}%) · barcode exact`
+        : recent ? `Filling completed · ${f.k === 1 ? "triangle" : "tetrahedron"}` : "Selected class has died";
   }
 
   if (isMap()) {
@@ -649,6 +676,18 @@ function setup(mode = false) {
     const pct = (100 * (d.count - d.kept) / d.count).toFixed(1);
     return `${names[i]}: ${d.count.toLocaleString()} → ${d.kept.toLocaleString()} cells (${d.pairs.toLocaleString()} Horn pairs, −${pct}%).`;
   }).join(" ") + ` Same ${panels.reduce((n, p) => n + p.data.bars.length, 0).toLocaleString()} intervals across the displayed window. Toggle Full complex · Horn moves · Horn spine above to compare.`;
+
+  $("hornStats").innerHTML = panels.length === 1
+    ? (() => {
+        const d = panels[0].data;
+        const pct = (100 * (d.count - d.kept) / d.count).toFixed(1);
+        return `Cells processed: ${d.count.toLocaleString()} → <strong>${d.kept.toLocaleString()}</strong> (<em>−${pct}%</em> · ${d.pairs.toLocaleString()} Horn pairs)`;
+      })()
+    : panels.map(({ data: d }, i) => {
+        const pct = (100 * (d.count - d.kept) / d.count).toFixed(1);
+        const shortName = names[i].split(/[·(]/)[0].trim();
+        return `${shortName}: ${d.count.toLocaleString()}→<strong>${d.kept.toLocaleString()}</strong> (<em>−${pct}%</em>)`;
+      }).join(" &nbsp;|&nbsp; ");
 
   for (const btn of document.querySelectorAll("#hornMode button")) {
     btn.setAttribute("aria-pressed", btn.dataset.mode === hornMode);

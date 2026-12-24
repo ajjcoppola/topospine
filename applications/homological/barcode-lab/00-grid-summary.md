@@ -1,6 +1,6 @@
 # 01 · When does a gap become a hole? (Cubical grid & Horn moves)
 
-[Interactive study](index.html#grid) · [22-second film](00-grid.mp4)
+[Interactive study](index.html#grid) · [32-second film](00-grid.mp4)
 
 Fifteen synthetic sites sit on a 13 × 10 grid in ℝ². Each unit square enters
 the cubical filtration when its center reaches the nearest site's growing

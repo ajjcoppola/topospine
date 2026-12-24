@@ -50,6 +50,9 @@ output {min-width:80px;font-size:.92rem;text-align:center}
 .swatch.cycle {background:#ffc463}
 .colorkey {display:flex;flex-wrap:wrap;gap:8px 18px;padding:0 18px 10px;font-size:.79rem;color:var(--muted);font-weight:550}
 .colorkey span {display:inline-flex;align-items:center;gap:6px}
+.horn-stats {font:600 .78rem/1.35 ui-monospace,monospace;padding:5px 10px;border-radius:6px;background:#edf7f4;border:1px solid #b5ddd1;color:var(--ink);font-variant-numeric:tabular-nums}
+.horn-stats strong {color:#057a55}
+.horn-stats em {font-style:normal;color:#be185d;font-weight:700}
 #plots,.panel {display:grid}
 .panel {grid-template-columns:1.45fr 1fr;border-block:1px solid var(--rule)}
 #plots.dual {grid-template-columns:1fr 1fr}

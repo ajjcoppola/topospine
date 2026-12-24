@@ -1,6 +1,6 @@
 # 07 · Finding medium-range rings in disordered silica (Silica rings)
 
-[Interactive study](index.html#glass) · [20-second film](06-glass.mp4)
+[Interactive study](index.html#glass) · [32-second film](06-glass.mp4)
 
 Amorphous glass has no long-range crystal lattice, yet local tetrahedral
 Si–O bonding still produces characteristic medium-range atomic rings. This

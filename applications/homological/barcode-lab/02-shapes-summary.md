@@ -1,6 +1,6 @@
 # 02 · Two loops and a cavity. A torus?
 
-[Interactive study](index.html#shapes) · [23-second film](02-shapes.mp4)
+[Interactive study](index.html#shapes) · [34-second film](02-shapes.mp4)
 
 At radius 0.70, count the loops and cavities before looking at the names
 of the shapes. Each cloud has Betti numbers (1, 2, 1). Those counts stay
