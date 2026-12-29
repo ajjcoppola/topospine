@@ -11,6 +11,10 @@ coverage, compare a torus with a sphere and two rings, and rotate a shell of
 galaxies. No Python installation is needed. See [all applications](applications/)
 or [the field studies and their data sources](applications/homological/).
 
+**How did logic minimization lead to TopoSpine?** The [historical archive](archive/README.md)
+traces the question from Cover Homology at IWLS in 1998 through the Coppola–Weiss
+cyclic-core drafts and the 2022 PNW SIAM talk. It also preserves the related PDCRC benchmark work.
+
 **Previous milestone:** **Springboard Release `v0.1-horn-springboard`** at
 [`releases/v0.1-horn-springboard/index.html`](releases/v0.1-horn-springboard/index.html)
 (Announcement blog + whiteboards, breakthrough Horn theory **Paper A** + Wave-1 companion **Paper E**,
@@ -50,7 +54,7 @@ Classic Espresso: build under `third_party/espresso` (see `NOTICE`) or put `espr
 
 ```
 TopoSpine/
-  archive/           # 2006/2007/2022 provenance
+  archive/           # historical papers, benchmark work and slides, 1998–2022
   docs/              # Claim ledger, camera-ready, Sherlock, arXiv freeze
   python/topospine/  # Certificate-first Python package
   lean/TopoSpine/    # Lean 4 formalization
