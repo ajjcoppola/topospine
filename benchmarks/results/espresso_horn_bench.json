@@ -13,7 +13,7 @@
         "sccc_stalled": false,
         "horn_splits": 0,
         "covers": true,
-        "time_s": 0.0017229169607162476,
+        "time_s": 0.003805195970926434,
         "meta": {}
       },
       "espresso_signature": {
@@ -24,7 +24,7 @@
         "sccc_stalled": false,
         "horn_splits": 0,
         "covers": true,
-        "time_s": 0.0009075000416487455,
+        "time_s": 0.0023295930004678667,
         "meta": {}
       },
       "boom_cd": {
@@ -35,20 +35,20 @@
         "sccc_stalled": false,
         "horn_splits": 0,
         "covers": true,
-        "time_s": 0.0012020838912576437,
+        "time_s": 0.002705806982703507,
         "meta": {}
       },
       "abc_isop": {
-        "cost": 5,
+        "cost": -1,
         "L": 0,
-        "U": 5,
+        "U": 0,
         "certified": false,
         "sccc_stalled": false,
         "horn_splits": 0,
-        "covers": true,
-        "time_s": 0.048141750041395426,
+        "covers": false,
+        "time_s": 0.00018582004122436047,
         "meta": {
-          "available": true
+          "available": false
         }
       },
       "highs_lp_ilp": {
@@ -59,7 +59,7 @@
         "sccc_stalled": false,
         "horn_splits": 0,
         "covers": true,
-        "time_s": 0.35844724997878075,
+        "time_s": 0.17809195001609623,
         "meta": {
           "z_lp": 5.0,
           "ceil_lp": 5,
@@ -74,8 +74,9 @@
         "sccc_stalled": false,
         "horn_splits": 0,
         "covers": true,
-        "time_s": 0.003313082968816161,
+        "time_s": 0.006425417959690094,
         "meta": {
+          "mode": "exact",
           "L_MIS": 0,
           "ceil_LP": 0
         }
@@ -95,7 +96,7 @@
         "sccc_stalled": false,
         "horn_splits": 0,
         "covers": true,
-        "time_s": 0.00206091720610857,
+        "time_s": 0.0039859890239313245,
         "meta": {}
       },
       "espresso_signature": {
@@ -106,7 +107,7 @@
         "sccc_stalled": false,
         "horn_splits": 0,
         "covers": true,
-        "time_s": 0.0007476669270545244,
+        "time_s": 0.0020648979698307812,
         "meta": {}
       },
       "boom_cd": {
@@ -117,20 +118,20 @@
         "sccc_stalled": false,
         "horn_splits": 0,
         "covers": true,
-        "time_s": 0.0009416248649358749,
+        "time_s": 0.0023664599866606295,
         "meta": {}
       },
       "abc_isop": {
-        "cost": 6,
+        "cost": -1,
         "L": 0,
-        "U": 6,
+        "U": 0,
         "certified": false,
         "sccc_stalled": false,
         "horn_splits": 0,
-        "covers": true,
-        "time_s": 0.05010291584767401,
+        "covers": false,
+        "time_s": 0.00014239095617085695,
         "meta": {
-          "available": true
+          "available": false
         }
       },
       "highs_lp_ilp": {
@@ -141,7 +142,7 @@
         "sccc_stalled": false,
         "horn_splits": 0,
         "covers": true,
-        "time_s": 0.002150916028767824,
+        "time_s": 0.004861397028435022,
         "meta": {
           "z_lp": 6.0,
           "ceil_lp": 6,
@@ -156,8 +157,9 @@
         "sccc_stalled": false,
         "horn_splits": 0,
         "covers": true,
-        "time_s": 0.003288916079327464,
+        "time_s": 0.006082784966565669,
         "meta": {
+          "mode": "exact",
           "L_MIS": 0,
           "ceil_LP": 0
         }
@@ -177,7 +179,7 @@
         "sccc_stalled": false,
         "horn_splits": 0,
         "covers": true,
-        "time_s": 0.0017152908258140087,
+        "time_s": 0.003489291004370898,
         "meta": {}
       },
       "espresso_signature": {
@@ -188,7 +190,7 @@
         "sccc_stalled": false,
         "horn_splits": 0,
         "covers": true,
-        "time_s": 0.0007102920208126307,
+        "time_s": 0.0020386920077726245,
         "meta": {}
       },
       "boom_cd": {
@@ -199,20 +201,20 @@
         "sccc_stalled": false,
         "horn_splits": 0,
         "covers": true,
-        "time_s": 0.0008904580026865005,
+        "time_s": 0.002248341974336654,
         "meta": {}
       },
       "abc_isop": {
-        "cost": 5,
+        "cost": -1,
         "L": 0,
-        "U": 5,
+        "U": 0,
         "certified": false,
         "sccc_stalled": false,
         "horn_splits": 0,
-        "covers": true,
-        "time_s": 0.04740554094314575,
+        "covers": false,
+        "time_s": 0.0001417259918525815,
         "meta": {
-          "available": true
+          "available": false
         }
       },
       "highs_lp_ilp": {
@@ -223,7 +225,7 @@
         "sccc_stalled": false,
         "horn_splits": 0,
         "covers": true,
-        "time_s": 0.0018548329826444387,
+        "time_s": 0.004011626995634288,
         "meta": {
           "z_lp": 5.0,
           "ceil_lp": 5,
@@ -238,8 +240,9 @@
         "sccc_stalled": false,
         "horn_splits": 0,
         "covers": true,
-        "time_s": 0.0027220831252634525,
+        "time_s": 0.005426006042398512,
         "meta": {
+          "mode": "exact",
           "L_MIS": 0,
           "ceil_LP": 0
         }
@@ -259,7 +262,7 @@
         "sccc_stalled": false,
         "horn_splits": 0,
         "covers": true,
-        "time_s": 0.002678541000932455,
+        "time_s": 0.005761866981629282,
         "meta": {}
       },
       "espresso_signature": {
@@ -270,7 +273,7 @@
         "sccc_stalled": false,
         "horn_splits": 0,
         "covers": true,
-        "time_s": 0.0013588748406618834,
+        "time_s": 0.004235259024426341,
         "meta": {}
       },
       "boom_cd": {
@@ -281,20 +284,20 @@
         "sccc_stalled": false,
         "horn_splits": 0,
         "covers": true,
-        "time_s": 0.0016235830262303352,
+        "time_s": 0.004197644011583179,
         "meta": {}
       },
       "abc_isop": {
-        "cost": 7,
+        "cost": -1,
         "L": 0,
-        "U": 7,
+        "U": 0,
         "certified": false,
         "sccc_stalled": false,
         "horn_splits": 0,
-        "covers": true,
-        "time_s": 0.04706725012511015,
+        "covers": false,
+        "time_s": 0.00013073201989755034,
         "meta": {
-          "available": true
+          "available": false
         }
       },
       "highs_lp_ilp": {
@@ -305,7 +308,7 @@
         "sccc_stalled": false,
         "horn_splits": 0,
         "covers": true,
-        "time_s": 0.0018030840437859297,
+        "time_s": 0.0052514050039462745,
         "meta": {
           "z_lp": 6.0,
           "ceil_lp": 6,
@@ -320,8 +323,9 @@
         "sccc_stalled": false,
         "horn_splits": 0,
         "covers": true,
-        "time_s": 0.004091792041435838,
+        "time_s": 0.010356589045841247,
         "meta": {
+          "mode": "exact",
           "L_MIS": 0,
           "ceil_LP": 0
         }
@@ -341,7 +345,7 @@
         "sccc_stalled": false,
         "horn_splits": 0,
         "covers": true,
-        "time_s": 0.0021546247880905867,
+        "time_s": 0.004399192053824663,
         "meta": {}
       },
       "espresso_signature": {
@@ -352,7 +356,7 @@
         "sccc_stalled": false,
         "horn_splits": 0,
         "covers": true,
-        "time_s": 0.0008728329557925463,
+        "time_s": 0.00245305203134194,
         "meta": {}
       },
       "boom_cd": {
@@ -363,20 +367,20 @@
         "sccc_stalled": false,
         "horn_splits": 0,
         "covers": true,
-        "time_s": 0.0012128748930990696,
+        "time_s": 0.002960564976092428,
         "meta": {}
       },
       "abc_isop": {
-        "cost": 6,
+        "cost": -1,
         "L": 0,
-        "U": 6,
+        "U": 0,
         "certified": false,
         "sccc_stalled": false,
         "horn_splits": 0,
-        "covers": true,
-        "time_s": 0.0473625420127064,
+        "covers": false,
+        "time_s": 0.00014708400703966618,
         "meta": {
-          "available": true
+          "available": false
         }
       },
       "highs_lp_ilp": {
@@ -387,7 +391,7 @@
         "sccc_stalled": false,
         "horn_splits": 0,
         "covers": true,
-        "time_s": 0.001787541899830103,
+        "time_s": 0.00470231199869886,
         "meta": {
           "z_lp": 6.0,
           "ceil_lp": 6,
@@ -402,8 +406,9 @@
         "sccc_stalled": false,
         "horn_splits": 0,
         "covers": true,
-        "time_s": 0.00328745786100626,
+        "time_s": 0.006691216956824064,
         "meta": {
+          "mode": "exact",
           "L_MIS": 0,
           "ceil_LP": 0
         }
@@ -423,7 +428,7 @@
         "sccc_stalled": false,
         "horn_splits": 0,
         "covers": true,
-        "time_s": 0.0020841669756919146,
+        "time_s": 0.00415623898152262,
         "meta": {}
       },
       "espresso_signature": {
@@ -434,7 +439,7 @@
         "sccc_stalled": false,
         "horn_splits": 0,
         "covers": true,
-        "time_s": 0.0008318750187754631,
+        "time_s": 0.0022397859720513225,
         "meta": {}
       },
       "boom_cd": {
@@ -445,20 +450,20 @@
         "sccc_stalled": false,
         "horn_splits": 0,
         "covers": true,
-        "time_s": 0.0009991659317165613,
+        "time_s": 0.0024923880118876696,
         "meta": {}
       },
       "abc_isop": {
-        "cost": 5,
+        "cost": -1,
         "L": 0,
-        "U": 5,
+        "U": 0,
         "certified": false,
         "sccc_stalled": false,
         "horn_splits": 0,
-        "covers": true,
-        "time_s": 0.04705975018441677,
+        "covers": false,
+        "time_s": 0.00013529497664421797,
         "meta": {
-          "available": true
+          "available": false
         }
       },
       "highs_lp_ilp": {
@@ -469,7 +474,7 @@
         "sccc_stalled": false,
         "horn_splits": 0,
         "covers": true,
-        "time_s": 0.0019599171355366707,
+        "time_s": 0.004305658978410065,
         "meta": {
           "z_lp": 5.0,
           "ceil_lp": 5,
@@ -477,15 +482,16 @@
         }
       },
       "espresso_horn": {
-        "cost": 6,
-        "L": 6,
-        "U": 6,
+        "cost": 5,
+        "L": 5,
+        "U": 5,
         "certified": true,
         "sccc_stalled": false,
         "horn_splits": 0,
         "covers": true,
-        "time_s": 0.0030870840419083834,
+        "time_s": 0.0062998689827509224,
         "meta": {
+          "mode": "exact",
           "L_MIS": 0,
           "ceil_LP": 0
         }
@@ -505,7 +511,7 @@
         "sccc_stalled": true,
         "horn_splits": 0,
         "covers": true,
-        "time_s": 0.0013498750049620867,
+        "time_s": 0.0029358940082602203,
         "meta": {}
       },
       "espresso_signature": {
@@ -516,7 +522,7 @@
         "sccc_stalled": false,
         "horn_splits": 0,
         "covers": true,
-        "time_s": 0.0009148749522864819,
+        "time_s": 0.002170776017010212,
         "meta": {}
       },
       "boom_cd": {
@@ -527,20 +533,20 @@
         "sccc_stalled": false,
         "horn_splits": 0,
         "covers": true,
-        "time_s": 0.001251207897439599,
+        "time_s": 0.002798786968924105,
         "meta": {}
       },
       "abc_isop": {
-        "cost": 6,
+        "cost": -1,
         "L": 0,
-        "U": 6,
+        "U": 0,
         "certified": false,
         "sccc_stalled": false,
         "horn_splits": 0,
-        "covers": true,
-        "time_s": 0.048066416988149285,
+        "covers": false,
+        "time_s": 0.00015349796740338206,
         "meta": {
-          "available": true
+          "available": false
         }
       },
       "highs_lp_ilp": {
@@ -551,7 +557,7 @@
         "sccc_stalled": false,
         "horn_splits": 0,
         "covers": true,
-        "time_s": 0.0021724579855799675,
+        "time_s": 0.004133202019147575,
         "meta": {
           "z_lp": 6.0,
           "ceil_lp": 6,
@@ -564,10 +570,11 @@
         "U": 6,
         "certified": true,
         "sccc_stalled": true,
-        "horn_splits": 6,
+        "horn_splits": 0,
         "covers": true,
-        "time_s": 0.0042429578024894,
+        "time_s": 0.0059128349530510604,
         "meta": {
+          "mode": "exact",
           "L_MIS": 0,
           "ceil_LP": 0
         }
@@ -587,7 +594,7 @@
         "sccc_stalled": false,
         "horn_splits": 0,
         "covers": true,
-        "time_s": 0.002261584158986807,
+        "time_s": 0.004458552983123809,
         "meta": {}
       },
       "espresso_signature": {
@@ -598,7 +605,7 @@
         "sccc_stalled": false,
         "horn_splits": 0,
         "covers": true,
-        "time_s": 0.0007842089980840683,
+        "time_s": 0.0052171970019117,
         "meta": {}
       },
       "boom_cd": {
@@ -609,20 +616,20 @@
         "sccc_stalled": false,
         "horn_splits": 0,
         "covers": true,
-        "time_s": 0.0011006249114871025,
+        "time_s": 0.00928179401671514,
         "meta": {}
       },
       "abc_isop": {
-        "cost": 7,
+        "cost": -1,
         "L": 0,
-        "U": 7,
+        "U": 0,
         "certified": false,
         "sccc_stalled": false,
         "horn_splits": 0,
-        "covers": true,
-        "time_s": 0.048085000133141875,
+        "covers": false,
+        "time_s": 0.00022546801483258605,
         "meta": {
-          "available": true
+          "available": false
         }
       },
       "highs_lp_ilp": {
@@ -633,7 +640,7 @@
         "sccc_stalled": false,
         "horn_splits": 0,
         "covers": true,
-        "time_s": 0.001819416880607605,
+        "time_s": 0.009555724042002112,
         "meta": {
           "z_lp": 7.0,
           "ceil_lp": 7,
@@ -648,8 +655,9 @@
         "sccc_stalled": false,
         "horn_splits": 0,
         "covers": true,
-        "time_s": 0.0033541671000421047,
+        "time_s": 0.011802610009908676,
         "meta": {
+          "mode": "exact",
           "L_MIS": 0,
           "ceil_LP": 0
         }
@@ -669,7 +677,7 @@
         "sccc_stalled": false,
         "horn_splits": 0,
         "covers": true,
-        "time_s": 0.0034537501633167267,
+        "time_s": 0.015398296003695577,
         "meta": {}
       },
       "espresso_signature": {
@@ -680,7 +688,7 @@
         "sccc_stalled": false,
         "horn_splits": 0,
         "covers": true,
-        "time_s": 0.0015558749437332153,
+        "time_s": 0.007110605947673321,
         "meta": {}
       },
       "boom_cd": {
@@ -691,20 +699,20 @@
         "sccc_stalled": false,
         "horn_splits": 0,
         "covers": true,
-        "time_s": 0.002148207975551486,
+        "time_s": 0.010722549050115049,
         "meta": {}
       },
       "abc_isop": {
-        "cost": 7,
+        "cost": -1,
         "L": 0,
-        "U": 7,
+        "U": 0,
         "certified": false,
         "sccc_stalled": false,
         "horn_splits": 0,
-        "covers": true,
-        "time_s": 0.04670529090799391,
+        "covers": false,
+        "time_s": 0.005272073030937463,
         "meta": {
-          "available": true
+          "available": false
         }
       },
       "highs_lp_ilp": {
@@ -715,7 +723,7 @@
         "sccc_stalled": false,
         "horn_splits": 0,
         "covers": true,
-        "time_s": 0.0019734171219170094,
+        "time_s": 0.008452171983662993,
         "meta": {
           "z_lp": 7.0,
           "ceil_lp": 7,
@@ -730,8 +738,9 @@
         "sccc_stalled": false,
         "horn_splits": 0,
         "covers": true,
-        "time_s": 0.005312334047630429,
+        "time_s": 0.023789555008988827,
         "meta": {
+          "mode": "exact",
           "L_MIS": 0,
           "ceil_LP": 0
         }
@@ -751,7 +760,7 @@
         "sccc_stalled": false,
         "horn_splits": 0,
         "covers": true,
-        "time_s": 0.0038257078267633915,
+        "time_s": 0.016204045969061553,
         "meta": {}
       },
       "espresso_signature": {
@@ -762,7 +771,7 @@
         "sccc_stalled": false,
         "horn_splits": 0,
         "covers": true,
-        "time_s": 0.0015982920303940773,
+        "time_s": 0.004651105031371117,
         "meta": {}
       },
       "boom_cd": {
@@ -773,20 +782,20 @@
         "sccc_stalled": false,
         "horn_splits": 0,
         "covers": true,
-        "time_s": 0.00261804205365479,
+        "time_s": 0.023651624971535057,
         "meta": {}
       },
       "abc_isop": {
-        "cost": 8,
+        "cost": -1,
         "L": 0,
-        "U": 8,
+        "U": 0,
         "certified": false,
         "sccc_stalled": false,
         "horn_splits": 0,
-        "covers": true,
-        "time_s": 0.05168595816940069,
+        "covers": false,
+        "time_s": 0.00014379998901858926,
         "meta": {
-          "available": true
+          "available": false
         }
       },
       "highs_lp_ilp": {
@@ -797,7 +806,7 @@
         "sccc_stalled": false,
         "horn_splits": 0,
         "covers": true,
-        "time_s": 0.0023127500899136066,
+        "time_s": 0.014045475982129574,
         "meta": {
           "z_lp": 8.0,
           "ceil_lp": 8,
@@ -812,8 +821,9 @@
         "sccc_stalled": false,
         "horn_splits": 0,
         "covers": true,
-        "time_s": 0.006779832998290658,
+        "time_s": 0.020205801003612578,
         "meta": {
+          "mode": "exact",
           "L_MIS": 0,
           "ceil_LP": 0
         }
@@ -833,7 +843,7 @@
         "sccc_stalled": false,
         "horn_splits": 0,
         "covers": true,
-        "time_s": 0.004427457926794887,
+        "time_s": 0.016354106948710978,
         "meta": {}
       },
       "espresso_signature": {
@@ -844,7 +854,7 @@
         "sccc_stalled": false,
         "horn_splits": 0,
         "covers": true,
-        "time_s": 0.0020218328572809696,
+        "time_s": 0.012923471978865564,
         "meta": {}
       },
       "boom_cd": {
@@ -855,20 +865,20 @@
         "sccc_stalled": false,
         "horn_splits": 0,
         "covers": true,
-        "time_s": 0.00306570902466774,
+        "time_s": 0.032641843019519,
         "meta": {}
       },
       "abc_isop": {
-        "cost": 8,
+        "cost": -1,
         "L": 0,
-        "U": 8,
+        "U": 0,
         "certified": false,
         "sccc_stalled": false,
         "horn_splits": 0,
-        "covers": true,
-        "time_s": 0.049366791965439916,
+        "covers": false,
+        "time_s": 0.00014152599032968283,
         "meta": {
-          "available": true
+          "available": false
         }
       },
       "highs_lp_ilp": {
@@ -879,7 +889,7 @@
         "sccc_stalled": false,
         "horn_splits": 0,
         "covers": true,
-        "time_s": 0.002067709108814597,
+        "time_s": 0.019277488987427205,
         "meta": {
           "z_lp": 8.0,
           "ceil_lp": 8,
@@ -894,8 +904,9 @@
         "sccc_stalled": false,
         "horn_splits": 0,
         "covers": true,
-        "time_s": 0.005996874999254942,
+        "time_s": 0.02951841097092256,
         "meta": {
+          "mode": "exact",
           "L_MIS": 0,
           "ceil_LP": 0
         }
@@ -915,7 +926,7 @@
         "sccc_stalled": false,
         "horn_splits": 0,
         "covers": true,
-        "time_s": 0.003455874975770712,
+        "time_s": 0.012389292009174824,
         "meta": {}
       },
       "espresso_signature": {
@@ -926,7 +937,7 @@
         "sccc_stalled": false,
         "horn_splits": 0,
         "covers": true,
-        "time_s": 0.0017023750115185976,
+        "time_s": 0.004465042031370103,
         "meta": {}
       },
       "boom_cd": {
@@ -937,20 +948,20 @@
         "sccc_stalled": false,
         "horn_splits": 0,
         "covers": true,
-        "time_s": 0.0020608750637620687,
+        "time_s": 0.0052960930042900145,
         "meta": {}
       },
       "abc_isop": {
-        "cost": 7,
+        "cost": -1,
         "L": 0,
-        "U": 7,
+        "U": 0,
         "certified": false,
         "sccc_stalled": false,
         "horn_splits": 0,
-        "covers": true,
-        "time_s": 0.047059208853170276,
+        "covers": false,
+        "time_s": 0.00013460696209222078,
         "meta": {
-          "available": true
+          "available": false
         }
       },
       "highs_lp_ilp": {
@@ -961,7 +972,7 @@
         "sccc_stalled": false,
         "horn_splits": 0,
         "covers": true,
-        "time_s": 0.002319333143532276,
+        "time_s": 0.00576833396917209,
         "meta": {
           "z_lp": 7.0,
           "ceil_lp": 7,
@@ -976,8 +987,9 @@
         "sccc_stalled": false,
         "horn_splits": 0,
         "covers": true,
-        "time_s": 0.00560575001873076,
+        "time_s": 0.011086367012467235,
         "meta": {
+          "mode": "exact",
           "L_MIS": 0,
           "ceil_LP": 0
         }
@@ -997,7 +1009,7 @@
         "sccc_stalled": false,
         "horn_splits": 0,
         "covers": true,
-        "time_s": 0.005435500061139464,
+        "time_s": 0.011204891023226082,
         "meta": {}
       },
       "espresso_signature": {
@@ -1008,7 +1020,7 @@
         "sccc_stalled": false,
         "horn_splits": 0,
         "covers": true,
-        "time_s": 0.00242937495931983,
+        "time_s": 0.006631074997130781,
         "meta": {}
       },
       "boom_cd": {
@@ -1019,20 +1031,20 @@
         "sccc_stalled": false,
         "horn_splits": 0,
         "covers": true,
-        "time_s": 0.0036437499802559614,
+        "time_s": 0.008383163018152118,
         "meta": {}
       },
       "abc_isop": {
-        "cost": 9,
+        "cost": -1,
         "L": 0,
-        "U": 9,
+        "U": 0,
         "certified": false,
         "sccc_stalled": false,
         "horn_splits": 0,
-        "covers": true,
-        "time_s": 0.04904387495480478,
+        "covers": false,
+        "time_s": 0.00013494299491867423,
         "meta": {
-          "available": true
+          "available": false
         }
       },
       "highs_lp_ilp": {
@@ -1043,7 +1055,7 @@
         "sccc_stalled": false,
         "horn_splits": 0,
         "covers": true,
-        "time_s": 0.0021263749804347754,
+        "time_s": 0.006699462013784796,
         "meta": {
           "z_lp": 9.0,
           "ceil_lp": 9,
@@ -1058,8 +1070,9 @@
         "sccc_stalled": false,
         "horn_splits": 0,
         "covers": true,
-        "time_s": 0.007748000090941787,
+        "time_s": 0.01634461199864745,
         "meta": {
+          "mode": "exact",
           "L_MIS": 0,
           "ceil_LP": 0
         }
@@ -1079,7 +1092,7 @@
         "sccc_stalled": false,
         "horn_splits": 0,
         "covers": true,
-        "time_s": 0.004689417080953717,
+        "time_s": 0.009816735982894897,
         "meta": {}
       },
       "espresso_signature": {
@@ -1090,7 +1103,7 @@
         "sccc_stalled": false,
         "horn_splits": 0,
         "covers": true,
-        "time_s": 0.0019164171535521746,
+        "time_s": 0.005573360016569495,
         "meta": {}
       },
       "boom_cd": {
@@ -1101,20 +1114,20 @@
         "sccc_stalled": false,
         "horn_splits": 0,
         "covers": true,
-        "time_s": 0.0026080410461872816,
+        "time_s": 0.0066977779497392476,
         "meta": {}
       },
       "abc_isop": {
-        "cost": 9,
+        "cost": -1,
         "L": 0,
-        "U": 9,
+        "U": 0,
         "certified": false,
         "sccc_stalled": false,
         "horn_splits": 0,
-        "covers": true,
-        "time_s": 0.04759749979712069,
+        "covers": false,
+        "time_s": 0.0001413240097463131,
         "meta": {
-          "available": true
+          "available": false
         }
       },
       "highs_lp_ilp": {
@@ -1125,7 +1138,7 @@
         "sccc_stalled": false,
         "horn_splits": 0,
         "covers": true,
-        "time_s": 0.002059041988104582,
+        "time_s": 0.006212181004229933,
         "meta": {
           "z_lp": 9.0,
           "ceil_lp": 9,
@@ -1140,8 +1153,9 @@
         "sccc_stalled": false,
         "horn_splits": 0,
         "covers": true,
-        "time_s": 0.007113207830116153,
+        "time_s": 0.022621074982453138,
         "meta": {
+          "mode": "exact",
           "L_MIS": 0,
           "ceil_LP": 0
         }
@@ -1161,7 +1175,7 @@
         "sccc_stalled": true,
         "horn_splits": 0,
         "covers": true,
-        "time_s": 0.0002583339810371399,
+        "time_s": 0.0032613640069030225,
         "meta": {}
       },
       "espresso_signature": {
@@ -1172,7 +1186,7 @@
         "sccc_stalled": false,
         "horn_splits": 0,
         "covers": true,
-        "time_s": 0.0001637497916817665,
+        "time_s": 0.00035078602377325296,
         "meta": {}
       },
       "boom_cd": {
@@ -1183,20 +1197,20 @@
         "sccc_stalled": false,
         "horn_splits": 0,
         "covers": true,
-        "time_s": 0.00014404114335775375,
+        "time_s": 0.00030226196395233274,
         "meta": {}
       },
       "abc_isop": {
-        "cost": 2,
+        "cost": -1,
         "L": 0,
-        "U": 2,
+        "U": 0,
         "certified": false,
         "sccc_stalled": false,
         "horn_splits": 0,
-        "covers": true,
-        "time_s": 0.04806916695088148,
+        "covers": false,
+        "time_s": 0.0001275970134884119,
         "meta": {
-          "available": true
+          "available": false
         }
       },
       "highs_lp_ilp": {
@@ -1207,7 +1221,7 @@
         "sccc_stalled": false,
         "horn_splits": 0,
         "covers": true,
-        "time_s": 0.001557457959279418,
+        "time_s": 0.006051493983250111,
         "meta": {
           "z_lp": 2.0,
           "ceil_lp": 2,
@@ -1222,8 +1236,9 @@
         "sccc_stalled": true,
         "horn_splits": 6,
         "covers": true,
-        "time_s": 0.00130929215811193,
+        "time_s": 0.00558457599254325,
         "meta": {
+          "mode": "exact",
           "L_MIS": 0,
           "ceil_LP": 0
         }
@@ -1242,7 +1257,7 @@
         "sccc_stalled": true,
         "horn_splits": 0,
         "covers": true,
-        "time_s": 0.0010512920562177896,
+        "time_s": 0.005372788000386208,
         "meta": {}
       },
       "espresso_signature": {
@@ -1253,7 +1268,7 @@
         "sccc_stalled": false,
         "horn_splits": 0,
         "covers": true,
-        "time_s": 0.001070499885827303,
+        "time_s": 0.0052654939936473966,
         "meta": {}
       },
       "boom_cd": {
@@ -1264,20 +1279,20 @@
         "sccc_stalled": false,
         "horn_splits": 0,
         "covers": true,
-        "time_s": 0.002385667059570551,
+        "time_s": 0.009847447043284774,
         "meta": {}
       },
       "abc_isop": {
-        "cost": 4,
+        "cost": -1,
         "L": 0,
-        "U": 4,
+        "U": 0,
         "certified": false,
         "sccc_stalled": false,
         "horn_splits": 0,
-        "covers": true,
-        "time_s": 0.05018545896746218,
+        "covers": false,
+        "time_s": 0.0001380440080538392,
         "meta": {
-          "available": true
+          "available": false
         }
       },
       "highs_lp_ilp": {
@@ -1288,7 +1303,7 @@
         "sccc_stalled": false,
         "horn_splits": 0,
         "covers": true,
-        "time_s": 0.013264958979561925,
+        "time_s": 0.05076528596691787,
         "meta": {
           "z_lp": 3.0,
           "ceil_lp": 3,
@@ -1303,8 +1318,9 @@
         "sccc_stalled": true,
         "horn_splits": 6,
         "covers": true,
-        "time_s": 0.025087417103350163,
+        "time_s": 0.09081947203958407,
         "meta": {
+          "mode": "exact",
           "L_MIS": 0,
           "ceil_LP": 0
         }
@@ -1316,9 +1332,8 @@
     "espresso_ii": 6.25,
     "espresso_signature": 6.3125,
     "boom_cd": 6.25,
-    "abc_isop": 6.3125,
     "highs_lp_ilp": 6.1875,
-    "espresso_horn": 6.25
+    "espresso_horn": 6.1875
   },
   "horn_certified_rate": 1.0
 }

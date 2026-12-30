@@ -1,5 +1,17 @@
 # TopoSpine
 
+[Try the live studies at MathNgn](https://mathngn.pplx.app/topospine/START-HERE.html).
+The v0.2 starter pack is a historical release. The source changes here are
+not a new release. In Boolean covering, every ON-set point must be covered,
+every OFF-set point excluded, and don't-care points may be covered or left
+out. Horn reduction does not delete required points. No performance advantage
+over ABC's shuffled restarts is claimed.
+
+**Reading the earlier papers:** For current qualifications see
+[claims C49, C53 and C54](docs/claim-ledger.md). In particular, the E1
+example compares finite covers. It does not establish escape from a local
+minimum. The earlier paper and release files are retained as historical records.
+
 Certificate-carrying cubical / simplicial synthesis and Boolean covering solvers:
 exact Layer-0 minimization (Horn retraction, Roth extremals, Espresso-Horn),
 mode-aware pass managers, Lean~4 witnesses, native C11 `horn_geo` / ABC `horn_sop`,
@@ -17,7 +29,7 @@ cyclic-core drafts and the 2022 PNW SIAM talk. It also preserves the related PDC
 
 **Previous milestone:** **Springboard Release `v0.1-horn-springboard`** at
 [`releases/v0.1-horn-springboard/index.html`](releases/v0.1-horn-springboard/index.html)
-(Announcement blog + whiteboards, breakthrough Horn theory **Paper A** + Wave-1 companion **Paper E**,
+(Announcement blog + whiteboards, Horn theory **Paper A** + Wave-1 companion **Paper E**,
 **Seminar 1** + Paper A talk, and **Episode 01** Horn blog). Claim ledger through **C67**
 (three-pillar CAD). Papers **A**/**E** are Wave~1; **H** covers million-point ABC Horn;
 **G** (weighted Hodge) is Track-2 deferred. Full media portal:
@@ -47,7 +59,8 @@ cd ../lean && lake build
 # bash ../scripts/release_gate.sh
 ```
 
-Optional extras: `pip install -e ".[scipy,gudhi]"` for HiGHS LP and GUDHI baselines.
+SciPy and NetworkX are installed by default. Add `pip install -e ".[gudhi]"`
+for the optional GUDHI baselines.
 Classic Espresso: build under `third_party/espresso` (see `NOTICE`) or put `espresso` on `PATH`.
 
 ## Layout

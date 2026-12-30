@@ -237,6 +237,11 @@ class HornRetractionCollapsePass(Pass):
         if not inserted and all(any(str(t) == str(h) for t in state.complex.top_cells if str(t) != str(cell)) for h in active):
             return reject("horn faces already present; nothing to insert")
 
+        if state.mode == "covering" and isinstance(cell, BooleanCube):
+            from topospine.cover.cube_array import cube_contained_in_union
+
+            if not cube_contained_in_union(cell, new_tops):
+                return reject("horn would remove a required Boolean point")
         new_state = state.snapshot()
         new_state.complex = CubicalComplex(top_cells=new_tops, name=state.complex.name)
         g = new_state.grades.pop(str(cell), None)

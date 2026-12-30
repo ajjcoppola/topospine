@@ -6,10 +6,9 @@ Machine-checked companions to `python/topospine/cover/espresso_variants.py`:
 1. **`roth_extremal_hierarchy`**: unifies Roth's 0-dimensional extremals
    (`p` forced into every cover, offset `1 + opt(K/p)`) with codimension-1
    zero-loss free-face extremals (`F_p(f) = ∅`, offset `0`, dimension `-1`).
-2. **`sccc_stall_escaped_by_horn`**: concrete `native_decide` witness of an
-   irredundant prime cover where classical Espresso `REDUCE` stalls
-   (`sccc(p \\ others) = p` on every cube, stuck at suboptimal cost 3) while a
-   single free-face Horn split + irredundant selection drops to `opt = 2`.
+2. **`sccc_stall_escaped_by_horn`** (historical name): finite comparison of
+   an irredundant triple with two tables of optimum two. No fixed-point
+   or algorithmic transition claim is proved.
 3. **`tightened_lp_mis_window`**: proves
    `max L_MIS ⌈z_LP⌉ ≤ opt ≤ U_chain`, with immediate optimality certification
    whenever `U_chain = max L_MIS ⌈z_LP⌉`.
@@ -41,18 +40,18 @@ theorem zero_loss_is_roth_codim1
     optPush = optK + 0 := by
   simpa using h
 
-/-! ## 2. Concrete `sccc`-stall escaped by Horn split
+/-! ## 2. Irredundant triple and finite Horn comparison
 
 Residual covering table with 5 rows (`univ = 31`) and 4 prime columns
 (masks `[26, 21, 12, 3]`, the HornChains `5×4` Layer-0 core).
 
-* Irredundant stuck cover `{1,2,3}` (bits `0b1110 = 14`) has cost 3 and covers
-  all rows; each column retains a nonempty private residual, so classical
-  Espresso `REDUCE`/`sccc` cannot drop any column (stall at cost 3).
+* Irredundant cover `{1,2,3}` (bits `0b1110 = 14`) has cost 3 and covers
+  all rows; each column retains a nonempty private residual, so
+  no column can be deleted. This does not preclude shrinking.
 * Optimal cover `{0,1}` (bits `0b0011 = 3`) has cost 2.
 * Horn replacement of column 0 inserts side faces (masks ending with the
-  HornChains horn pack); selecting `{1,7}` in the horn table (bitmask `129`)
-  recovers cost 2 — escaping the stall.
+  HornChains horn pack); selecting zero-based indices `{0,7}` (bitmask `129`)
+  gives cost 2. Column 0 was not selected in the triple.
 -/
 
 def univ5 : Nat := 31
