@@ -242,6 +242,7 @@ def covering_table_from_cube_array(
     remaining_cubes: Sequence[BooleanCube],
     already_covered: Sequence[BooleanCube] = (),
     *,
+    required: Sequence[BooleanCube] | None = None,
     max_active_vars: int = 16,
 ) -> CoveringMatrix:
     """Build an exact typed subcube-row CoveringMatrix for ``remaining_cubes`` outside
@@ -266,6 +267,10 @@ def covering_table_from_cube_array(
             bits[v] = val
         atom = BooleanCube(tuple(bits))
         if any(atom.is_face_of(e) for e in already_covered):
+            continue
+        # Columns are constant over this atom. Only an intersection with
+        # the mandatory ON region creates an obligation, not a DC-only row.
+        if required is not None and not any(cube_intersection(atom, r) is not None for r in required):
             continue
         if any(atom.is_face_of(p) for p in remaining_cubes):
             rows_cubes.append(atom)

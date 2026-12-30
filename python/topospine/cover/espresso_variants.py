@@ -13,9 +13,9 @@ Implements six comparable cube-array / ``.pla`` minimizers for Paper A benchmark
 * ``highs_lp_ilp_bound`` — SciPy HiGHS LP relaxation ``ceil(z_LP)`` (zero-gap /
   TU detection) and optional exact MILP comparator.
 * ``espresso_horn_minimize`` — Complement Free-Face Duality (H3), Zero-Loss Roth
-  Push-Down (L0-A), Horn-Guided ``REDUCE`` escaping ``sccc`` stalls, and
+  Push-Down (L0-A), coverage-checked Horn proposals, and
   Controlled Collapsible Horn Chains (H4) with tightened window
-  ``L = max(L_MIS, ceil(z_LP)) ≤ opt ≤ U``.
+  checked packing and LP-dual bounds.
 """
 
 from __future__ import annotations
@@ -738,6 +738,8 @@ def _horn_guided_reduce(
     Returns ``(new_cover, n_splits, still_stalled)``.
     """
     reduced, stalled = _sccc_reduce(cover, on_cubes)
+    if not cover_contains_on(reduced, on_cubes) or not cover_avoids_off(reduced, off):
+        return list(cover), 0, True
     if not stalled:
         return reduced, 0, False
 
@@ -763,6 +765,9 @@ def _horn_guided_reduce(
         private = absorb_cubes(private)
         for f in frees:
             horn = horn_faces(p, f)
+            # A free endpoint can still be a mandatory private point.
+            if not cover_contains_on(horn, private):
+                continue
             score = sum(
                 1
                 for h in horn
@@ -784,13 +789,33 @@ def _horn_guided_reduce(
             active = list(horn)
         # Expand horn faces vs OFF and replace p
         active = _expand_vs_off(active, off)
-        cur = [c for j, c in enumerate(cur) if j != i] + active
+        if not cover_contains_on(active, private) or not cover_avoids_off(active, off):
+            continue
+        cur = others + active
         splits += 1
         stalled = False
         break
 
     cur = _irredundant_cubes(absorb_cubes(cur), on_cubes)
+    if not cover_contains_on(cur, on_cubes) or not cover_avoids_off(cur, off):
+        return list(cover), 0, True
     return cur, splits, stalled and splits == 0
+
+
+def _checked_dual_bound(cm: CoveringMatrix) -> int:
+    """Turn a floating LP suggestion into an integer-checked dual bound."""
+    try:
+        from scipy.optimize import linprog
+    except ImportError:
+        return 0
+    lp = linprog([1] * cm.n_cols(), A_ub=[[-int(x) for x in row] for row in cm.matrix],
+                 b_ub=[-1] * cm.n_rows(), method="highs")
+    if not lp.success or not all(math.isfinite(x) for x in lp.ineqlin.marginals):
+        return 0
+    weights = [max(0, round(-float(x) * 10**8)) for x in lp.ineqlin.marginals]
+    # Scale by the maximum column load so every dual constraint holds.
+    load = max(sum(w for w, hit in zip(weights, col) if hit) for col in zip(*cm.matrix))
+    return (sum(weights) + load - 1) // load if load else 0
 
 
 def espresso_horn_minimize(
@@ -804,7 +829,8 @@ def espresso_horn_minimize(
 ) -> EspressoResult:
     """Espresso-Horn: H3 duality + L0-A push-down + Horn-Guided REDUCE + H4 chains.
 
-    Certified window ``L = max(L_MIS, ceil(z_LP)) ≤ opt ≤ U``; optimality when ``U = L``.
+    Certify only by agreement of checked bounds on the original ON problem.
+    Resource limits return a feasible incumbent without certification.
     """
     t0 = time.perf_counter()
     on = coerce_cubes(on_cubes)
@@ -813,115 +839,69 @@ def espresso_horn_minimize(
     care = absorb_cubes(on + coerce_cubes(dc_cubes))
     off = complement_cubes(care)
 
-    # Seed with Espresso-II then Horn-escape sccc stalls
+    def feasible(candidate):
+        return cover_contains_on(candidate, on) and cover_avoids_off(candidate, off)
+
     seed_res = espresso_ii_minimize(on, dc_cubes=dc_cubes)
-    cover = list(seed_res.cover)
+    cover = list(seed_res.cover) if feasible(seed_res.cover) else absorb_cubes(on)
+    incumbent = cover
     total_splits = 0
     for _ in range(6):
-        cover, splits, still = _horn_guided_reduce(cover, on, off)
+        proposal, splits, still = _horn_guided_reduce(cover, on, off)
+        proposal = _irredundant_cubes(_expand_vs_off(proposal, off), on)
+        if not feasible(proposal):
+            break
+        cover = proposal
         total_splits += splits
-        cover = _expand_vs_off(cover, off)
-        cover = _irredundant_cubes(cover, on)
-        if still or splits == 0:
+        if len(cover) < len(incumbent):
+            incumbent = cover
+        if still or not splits:
             break
 
-    # Build covering table on Blake primes (or seed cover if prime expansion is huge)
     try:
         primes = expand_to_primes_blake(care, max_primes=1024)
-    except ValueError:
-        primes = absorb_cubes(cover + list(on))
-    cm = covering_table_from_cube_array(primes)
-    # Zero-loss Roth push-down
-    cm, _, n_push = zero_loss_free_face_pushdown(cm)
-    cm, _, ess = reduce_to_cyclic_core(cm)
-
-    # LP / MIS lower bound
-    masks, univ = _masks_from_cm(cm) if cm.n_rows() else ([], 0)
-    C = cm.n_cols()
-    row_cols = (
-        [sum((1 << j) for j in range(C) if (masks[j] >> r) & 1) for r in range(cm.n_rows())]
-        if C
-        else []
-    )
-    l_mis = _mis_lower_bound(row_cols, univ) if univ else 0
-    ceil_lp = 0
-    if use_lp_bound and cm.n_rows() and cm.n_cols():
-        try:
-            import numpy as np
-            from scipy.optimize import linprog
-
-            A = np.array(cm.matrix, dtype=float)
-            lp = linprog(
-                np.ones(cm.n_cols()),
-                A_ub=-A,
-                b_ub=-np.ones(cm.n_rows()),
-                bounds=(0, 1),
-                method="highs",
-            )
-            if lp.success:
-                ceil_lp = int(math.ceil(float(lp.fun) - 1e-9))
-        except Exception:
-            ceil_lp = 0
-    L = max(l_mis, ceil_lp) + len(ess)
-
-    if cm.n_rows() == 0:
-        final = absorb_cubes(cover)
-        cost = len(final)
+        table = covering_table_from_cube_array(primes, required=on)
+    except ValueError as exc:
+        if not str(exc).startswith(("prime expansion exceeded", "active variable count")):
+            raise
+        if not feasible(incumbent):
+            raise RuntimeError("No feasible incumbent") from exc
         return EspressoResult(
-            variant="espresso_horn",
-            cover=final,
-            cost=cost,
-            lower_bound=cost,
-            upper_bound=cost,
-            certified_optimal=True,
-            sccc_stalled=seed_res.sccc_stalled,
-            horn_splits=total_splits,
-            wall_time_s=time.perf_counter() - t0,
-            meta={"n_push": n_push, "essentials": len(ess), "L_MIS": l_mis, "ceil_LP": ceil_lp},
+            "espresso_horn", incumbent, len(incumbent), 0, len(incumbent), False,
+            sccc_stalled=seed_res.sccc_stalled, horn_splits=total_splits,
+            wall_time_s=time.perf_counter() - t0, meta={"mode": mode, "fallback": str(exc)},
         )
 
+    cm, roots, n_push = zero_loss_free_face_pushdown(table)
+    cm, _, ess = reduce_to_cyclic_core(cm)
+    by_name = {str(p): p for p in primes}
+    masks, univ = _masks_from_cm(cm)
+    row_cols = [sum(1 << j for j, mask in enumerate(masks) if mask >> i & 1)
+                for i in range(cm.n_rows())]
+    l_mis = _mis_lower_bound(row_cols, univ) if univ else 0
+    ceil_lp = _checked_dual_bound(cm) if use_lp_bound and univ else 0
+    lower = len(ess) + max(l_mis, ceil_lp)
     chain = controlled_horn_chain_cover(cm, mode=mode, num_chains=num_chains, seed=seed)
-    # Decode column names → cubes; add essentials (already removed from cyclic core)
-    chosen = [cm.col_cubes[i] for i in chain.cover_indices if isinstance(cm.col_cubes[i], BooleanCube)]
-    # Essentials were extracted; re-add by name lookup on original primes table
-    # Rebuild with essentials included via covering of ON
-    merged = absorb_cubes(list(chosen) + list(cover))
-    merged = _irredundant_cubes(merged, on)
-    # If chain cover alone is better and covers ON, prefer it
-    chain_only = absorb_cubes(list(chosen))
-    if chain_only and cover_contains_on(chain_only, on) and len(chain_only) <= len(merged):
-        merged = chain_only
-
-    U = len(merged)
-    L_final = min(L, U)  # L cannot exceed a feasible U for reporting sanity
-    # Recompute L against full problem: max(L_MIS_full sense, ceil_lp) — keep L from core + ess
-    certified = U <= L or (chain.certified_optimal and cover_contains_on(merged, on))
-    # Tighten: if U == L then certified
-    if U == L:
-        certified = True
-
+    names = ess + [cm.cols[i] for i in chain.cover_indices]
+    decoded = absorb_cubes([by_name[roots[name]] for name in names])
+    valid = cm.is_cover(chain.cover_indices) and feasible(decoded)
+    if valid and len(decoded) <= len(incumbent):
+        incumbent = decoded
+    if not feasible(incumbent):
+        raise RuntimeError("ON/OFF validation failed after decode")
+    upper = len(incumbent)
+    if lower > upper:
+        raise RuntimeError("Cover lower bound exceeds verified incumbent")
     return EspressoResult(
-        variant="espresso_horn",
-        cover=merged,
-        cost=U,
-        lower_bound=L if L <= U else U,
-        upper_bound=U,
-        certified_optimal=certified and U == (L if L <= U else U),
-        sccc_stalled=seed_res.sccc_stalled,
-        horn_splits=total_splits,
+        variant="espresso_horn", cover=incumbent, cost=upper,
+        lower_bound=lower, upper_bound=upper, certified_optimal=(lower == upper),
+        sccc_stalled=seed_res.sccc_stalled, horn_splits=total_splits,
         wall_time_s=time.perf_counter() - t0,
-        meta={
-            "mode": mode,
-            "n_push": n_push,
-            "essentials": len(ess),
-            "L_MIS": l_mis,
-            "ceil_LP": ceil_lp,
-            "L": L,
-            "chain_cost": chain.cost,
-            "chain_certified": chain.certified_optimal,
-            "horn_steps": chain.total_horn_steps,
-            "bb_nodes": chain.bb_nodes,
-        },
+        meta={"mode": mode, "n_push": n_push, "essentials": len(ess),
+              "L_MIS": l_mis, "ceil_LP": ceil_lp, "L": lower,
+              "chain_cost": chain.cost, "chain_certified": chain.certified_optimal,
+              "decoded_feasible": valid, "horn_steps": chain.total_horn_steps,
+              "bb_nodes": chain.bb_nodes},
     )
 
 

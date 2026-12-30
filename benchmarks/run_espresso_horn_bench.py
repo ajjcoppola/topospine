@@ -10,10 +10,12 @@ from pathlib import Path
 
 from topospine.core.cubes import BooleanCube
 from topospine.cover.cube_array import minimize_cube_array
+from topospine.cover.horn_chains import complement_cubes
 from topospine.cover.espresso_variants import (
     abc_isop_minimize,
     boom_cd_minimize,
     cover_contains_on,
+    cover_avoids_off,
     espresso_horn_minimize,
     espresso_ii_minimize,
     espresso_signature_minimize,
@@ -55,7 +57,8 @@ def _run_family(on: list[BooleanCube]) -> dict:
         t0 = time.perf_counter()
         try:
             res = fn()
-            ok = res.cost >= 0 and cover_contains_on(res.cover, on) if res.cover else res.cost == 0
+            ok = (res.cost == len(res.cover) and cover_contains_on(res.cover, on)
+                  and cover_avoids_off(res.cover, complement_cubes(on)))
             row[name] = {
                 "cost": res.cost,
                 "L": res.lower_bound,
@@ -131,9 +134,18 @@ def main() -> None:
             if cell.get("covers") and isinstance(cell.get("cost"), int) and cell["cost"] >= 0:
                 agg.setdefault(name, []).append(float(cell["cost"]))
     summary["mean_cost"] = {k: sum(v) / len(v) for k, v in agg.items() if v}
-    summary["horn_certified_rate"] = sum(
-        1 for r in rows if (r.get("espresso_horn") or {}).get("certified")
-    ) / max(1, len(rows))
+    checked = 0
+    for r in rows:
+        cell = r["espresso_horn"]
+        if not cell.get("covers") or r["opt"] < 0 or not (
+            cell["L"] <= r["opt"] <= cell["U"] == cell["cost"]
+        ):
+            raise RuntimeError(f"Invalid Horn result or unavailable reference: {r}")
+        if cell["certified"]:
+            if not cell["L"] == cell["U"] == r["opt"]:
+                raise RuntimeError(f"False Horn certificate: {r}")
+            checked += 1
+    summary["horn_certified_rate"] = checked / max(1, len(rows))
 
     OUT_JSON.write_text(json.dumps(summary, indent=2))
 
@@ -143,7 +155,7 @@ def main() -> None:
         r"\centering",
         r"\caption{Espresso-family head-to-head mean cover sizes "
         rf"(${summary['n_instances']}$ instances; "
-        rf"Espresso-Horn certified rate "
+        rf"Espresso-Horn certificates matching the reference: {checked}/{len(rows)}, rate "
         + f"${summary['horn_certified_rate']:.2f}$" + r").}",
         r"\label{tab:espresso-horn}",
         r"\begin{tabular}{lrr}",
@@ -157,7 +169,7 @@ def main() -> None:
         "boom_cd": "Fiser--Hlavicka",
         "abc_isop": "yosys-abc ISOP",
         "highs_lp_ilp": "HiGHS LP/MILP",
-        "espresso_horn": "H1--H4 + E1",
+        "espresso_horn": "ON/OFF checked",
     }
     for name in (
         "espresso_ii",

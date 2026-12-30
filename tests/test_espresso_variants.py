@@ -85,12 +85,13 @@ def test_highs_lp_mis_window_sound():
 def test_espresso_horn_window_and_coverage():
     on = _on_equal_bits()
     res = espresso_horn_minimize(on, mode="exact")
+    assert res.horn_splits > 0
     assert cover_contains_on(res.cover, on)
     assert res.lower_bound <= res.cost <= res.upper_bound
     assert res.cost == 2
 
 
-def test_sccc_stall_escaped_by_horn_on_covering_table():
+def test_irredundant_table_vs_horn_alternative():
     """Layer-0 5×4 residual: stuck irredundant cost 3 → horn faces → opt 2.
 
     Matches Lean ``sccc_stall_escaped_by_horn`` / HornChains ``5×4`` masks.
@@ -113,7 +114,10 @@ def test_sccc_stall_escaped_by_horn_on_covering_table():
     stuck = [1, 2, 3]
     assert cm.is_cover(stuck)
     assert irredundant_cover(cm, stuck) == stuck
-    # Each stuck column has nonempty private residual (sccc cannot drop it)
+    # A private point prevents deletion, not shrinking.
+    rows = [P(x) for x in ("01011", "01110", "10011", "10110", "11010")]
+    _, stalled = _sccc_reduce([cols[j] for j in stuck], rows)
+    assert not stalled
     for j in stuck:
         others = 0
         for k in stuck:
@@ -127,6 +131,62 @@ def test_sccc_stall_escaped_by_horn_on_covering_table():
     hmasks = [21, 12, 3, 2, 8, 18, 16, 10]
     hsol, _ = _solve_unit_bitmask_bb(hmasks, univ)
     assert len(hsol) == 2
+
+
+def test_private_endpoint_survives_the_step_itself():
+    from topospine.cover.espresso_variants import _horn_guided_reduce
+    from topospine.cover.horn_chains import horn_replace_once
+    from topospine.core.covering import CoveringMatrix
+    edge = P("1-")
+    on = [P("10"), P("11")]
+    reduced, _, _ = _horn_guided_reduce([edge], on, [P("00")])
+    assert cover_contains_on(reduced, on)
+    cm = CoveringMatrix(["10", "11"], ["1-"], [[True], [True]],
+                        row_cubes=on, col_cubes=[edge])
+    with pytest.raises(ValueError, match="uncover"):
+        horn_replace_once(cm, 0, P("10"))
+    st = SynthesisState(complex=CubicalComplex([edge]), mode="covering")
+    assert not HornRetractionCollapsePass().try_apply(st).accepted
+
+
+@pytest.mark.parametrize("mode", ["exact", "approx", "probabilistic"])
+@pytest.mark.parametrize("on,dc,opt", [
+    (["10", "11"], ["01"], 1),
+    (["010", "011", "101", "111"], [], 2),
+    (["110", "111"], ["011", "100"], 1),
+    (["000", "001", "011", "111"], ["110"], 2),
+    (["0-"], ["-1"], 1),
+    (["000", "001", "011", "111", "110", "100"], [], 3),
+    ("00101 11010 01111 11111 10110 11101 10010 01110 10101 10100".split(), [], 5),
+])
+def test_horn_regressions(mode, on, dc, opt):
+    from topospine.cover.espresso_variants import cover_avoids_off
+    from topospine.cover.horn_chains import complement_cubes
+    for inputs in (on, on[::-1]):
+        r = espresso_horn_minimize(inputs, dc_cubes=dc, mode=mode)
+        assert cover_contains_on(r.cover, on)
+        assert cover_avoids_off(r.cover, complement_cubes([P(x) for x in on + dc]))
+        assert r.lower_bound <= opt <= r.upper_bound == len(r.cover)
+        assert not r.certified_optimal or r.cost == opt
+        if mode == "exact":
+            assert r.cost == opt and r.meta["decoded_feasible"]
+
+
+def test_capped_expansion_never_certifies(monkeypatch):
+    import topospine.cover.espresso_variants as ev
+    def capped(*args, **kwargs):
+        raise ValueError("prime expansion exceeded max_primes=1024")
+    monkeypatch.setattr(ev, "expand_to_primes_blake", capped)
+    r = ev.espresso_horn_minimize(["10", "11"], dc_cubes=["01"])
+    assert r.cover_strs == ["1-"] and not r.certified_optimal
+    assert r.lower_bound == 0 and "fallback" in r.meta
+
+
+def test_contradictory_bound_is_not_clipped(monkeypatch):
+    import topospine.cover.espresso_variants as ev
+    monkeypatch.setattr(ev, "_checked_dual_bound", lambda cm: 99)
+    with pytest.raises(RuntimeError, match="lower bound exceeds"):
+        ev.espresso_horn_minimize(["000", "001", "011", "111", "110", "100"])
 
 
 def test_horn_retraction_pass_nonvacuous_on_2007():

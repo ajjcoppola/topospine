@@ -12,7 +12,7 @@ Suite of constructive theorems (paired with ``lean/TopoSpine/HornChains.lean``):
      residual ON-minterms ``R`` and induces ``H*(K; F2) ≅ H*(K \\ R_f; F2)``.
    - ``opt(CC_horn) == opt(CC)`` iff some minimum cover of ``CC`` excludes ``f_top``
      OR includes ``f_top`` while covering ``(f_top ∩ R) \\ h`` without ``f_top`` for
-     at least one horn face ``h ∈ Λ_f(f_top)`` (strictly dominating single-face swap).
+     at least one horn face ``h ∈ Λ_f(f_top)`` (can improve on single-face swap).
 
 2. **Theorem H2 — Cylinder & Ambient Cone-Prism Expansion (``cylinder_product_cubes``,
    ``ambient_cone_prism_cubes``)**:
@@ -186,6 +186,8 @@ def horn_replace_once(
 
     p_cur_idx = sub.cols.index(p_name)
     sub.remove_cols({p_cur_idx})
+    if not sub.is_cover(range(sub.n_cols())):
+        raise ValueError("Horn replacement would uncover a required row")
     return sub, p_name, horn_names
 
 
