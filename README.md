@@ -1,8 +1,20 @@
 # TopoSpine
 
-[Try the live studies at MathNgn](https://mathngn.pplx.app/topospine/START-HERE.html).
-The v0.2 starter pack is a historical release. The source changes here are
-not a new release. In Boolean covering, every ON-set point must be covered,
+How small can we make a geometric representation while keeping the features
+we want to study? TopoSpine reduces geometric data while preserving specified
+homology or cohomology information. Depending on the study, that can mean
+keeping track of components, loops and cavities, or checking how cohomology
+classes multiply. [Try the live studies at MathNgn](https://mathngn.pplx.app/topospine/START-HERE.html).
+
+This is also a way to approach **approximate optimization of representations**.
+Search for a smaller complex, then check the chosen invariants. The search
+need not find the smallest possible representation. Preserving a selected
+invariant does not mean preserving every geometric or metric property.
+
+**Where it started.** TopoSpine began as an effort to improve logic
+minimization. That line of work led to [Paper A](papers/A-cyclic-core/).
+The main application today is reducing geometric data. The two problems
+have different checks. In Boolean covering, every ON-set point must be covered,
 every OFF-set point excluded, and don't-care points may be covered or left
 out. Horn reduction does not delete required points. No performance advantage
 over ABC's shuffled restarts is claimed.
@@ -12,10 +24,8 @@ over ABC's shuffled restarts is claimed.
 example compares finite covers. It does not establish escape from a local
 minimum. The earlier paper and release files are retained as historical records.
 
-Certificate-carrying cubical / simplicial synthesis and Boolean covering solvers:
-exact Layer-0 minimization (Horn retraction, Roth extremals, Espresso-Horn),
-mode-aware pass managers, Lean~4 witnesses, native C11 `horn_geo` / ABC `horn_sop`,
-and industrial CAD / CompBio / Quantum workflows.
+The v0.2 starter pack is the existing release. These source changes do not
+replace that release.
 
 **New to TopoSpine?** Download the [v0.2 homological applications starter pack](https://github.com/ajjcoppola/topospine/releases/tag/v0.2-homological-applications),
 extract it, and open `START-HERE.html`. Watch a gap in San Francisco transit
